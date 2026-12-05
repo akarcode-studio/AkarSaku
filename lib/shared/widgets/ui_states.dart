@@ -1,0 +1,164 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_tokens.dart';
+
+/// Skeleton shimmer berbentuk identik kartu Bento (zero layout shift).
+class SkeletonBox extends StatefulWidget {
+  const SkeletonBox({
+    super.key,
+    this.height = 96,
+    this.radius = AppTokens.radiusBento,
+    this.width,
+  });
+  final double height;
+  final double? width;
+  final double radius;
+
+  @override
+  State<SkeletonBox> createState() => _SkeletonBoxState();
+}
+
+class _SkeletonBoxState extends State<SkeletonBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final base = t.textMuted.withValues(alpha: 0.10);
+    final hi = t.textMuted.withValues(alpha: 0.20);
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Container(
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(widget.radius),
+          gradient: LinearGradient(
+            begin: Alignment(-1 + 3 * _c.value - 1, 0),
+            end: Alignment(3 * _c.value - 1, 0),
+            colors: [base, hi, base],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Empty state: ikon minimalis + 1 kalimat panduan + 1 tombol CTA.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    required this.ctaLabel,
+    required this.onCta,
+  });
+
+  final IconData icon;
+  final String message;
+  final String ctaLabel;
+  final VoidCallback onCta;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.all(AppTokens.space6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppTokens.brandEmerald.withValues(alpha: 0.10),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppTokens.brandEmerald, size: 28),
+          ),
+          const SizedBox(height: AppTokens.space3),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: t.textMuted),
+          ),
+          const SizedBox(height: AppTokens.space3),
+          FilledButton(onPressed: onCta, child: Text(ctaLabel)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Banner error halus + tombol Coba Lagi.
+class ErrorBanner extends StatelessWidget {
+  const ErrorBanner({super.key, required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => _Banner(
+    color: AppTokens.semanticRose,
+    icon: Icons.error_outline,
+    message: message,
+    action: TextButton(onPressed: onRetry, child: const Text('Coba Lagi')),
+  );
+}
+
+/// Banner peringatan kuning (mis. saldo belum cocok).
+class WarningBanner extends StatelessWidget {
+  const WarningBanner({super.key, required this.message, this.action});
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => _Banner(
+    color: AppTokens.semanticAmber,
+    icon: Icons.warning_amber_rounded,
+    message: message,
+    action: action,
+  );
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({
+    required this.color,
+    required this.icon,
+    required this.message,
+    this.action,
+  });
+  final Color color;
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
+      border: Border.all(color: color.withValues(alpha: 0.35)),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(message, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        ?action,
+      ],
+    ),
+  );
+}

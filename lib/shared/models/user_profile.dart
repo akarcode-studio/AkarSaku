@@ -1,0 +1,49 @@
+import 'package:flutter/foundation.dart';
+
+/// Jenis penghasilan → faktor cadangan Jatah Harian (SPEC.md §1.1).
+enum IncomeType {
+  fixed('fixed', 'Tetap', 0.10),
+  mixed('mixed', 'Campuran', 0.15),
+  irregular('irregular', 'Tidak Tentu', 0.20);
+
+  const IncomeType(this.wire, this.label, this.reserveFactor);
+  final String wire;
+  final String label;
+
+  /// Faktor cadangan r.
+  final double reserveFactor;
+
+  /// r dalam basis point (untuk aritmetika int).
+  int get reserveBps => (reserveFactor * 10000).round();
+
+  static IncomeType fromWire(String v) =>
+      values.firstWhere((t) => t.wire == v, orElse: () => IncomeType.fixed);
+}
+
+@immutable
+class UserProfile {
+  const UserProfile({
+    required this.displayName,
+    this.incomeType = IncomeType.fixed,
+    this.paydayDate = 25,
+    this.displayCurrency = 'IDR',
+  });
+
+  final String displayName;
+  final IncomeType incomeType;
+
+  /// Tanggal gajian (1–31).
+  final int paydayDate;
+  final String displayCurrency;
+
+  UserProfile copyWith({
+    IncomeType? incomeType,
+    int? paydayDate,
+    String? displayName,
+  }) => UserProfile(
+    displayName: displayName ?? this.displayName,
+    incomeType: incomeType ?? this.incomeType,
+    paydayDate: paydayDate ?? this.paydayDate,
+    displayCurrency: displayCurrency,
+  );
+}

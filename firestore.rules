@@ -1,0 +1,169 @@
+rules_version = '2';
+
+// AkarSaku — Firestore Security Rules (SECURITY.md §1)
+// - Seluruh data terisolasi di users/{uid}/** dan hanya bisa diakses pemiliknya.
+// - Nominal uang (amount, balance, dst.) WAJIB int.
+// - Enum `type` divalidasi.
+// - Path lain ditolak secara default.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function optString(d, k) { return !(k in d) || d[k] == null || d[k] is string; }
+    function optInt(d, k)    { return !(k in d) || d[k] == null || d[k] is int; }
+    function optBool(d, k)   { return !(k in d) || d[k] == null || d[k] is bool; }
+    function optTs(d, k)     { return !(k in d) || d[k] == null || d[k] is timestamp; }
+    function isCurrency(v)   { return v is string && v.matches('^[A-Z]{3}$'); }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['displayName', 'incomeType', 'paydayDate', 'displayCurrency',
+                               'privacyMode', 'themePreset', 'createdAt', 'updatedAt'])
+        && optString(d, 'displayName')
+        && (!('incomeType' in d) || d.incomeType in ['fixed', 'mixed', 'irregular'])
+        && (!('paydayDate' in d) || (d.paydayDate is int && d.paydayDate >= 1 && d.paydayDate <= 31))
+        && (!('displayCurrency' in d) || isCurrency(d.displayCurrency))
+        && optBool(d, 'privacyMode')
+        && optString(d, 'themePreset')
+        && optTs(d, 'createdAt') && optTs(d, 'updatedAt');
+    }
+
+    function validCcMeta(m) {
+      return m == null || (m is map
+        && m.billingDate is int && m.billingDate >= 1 && m.billingDate <= 31
+        && m.dueDate is int && m.dueDate >= 1 && m.dueDate <= 31
+        && optInt(m, 'rewardCapMonthly') && optInt(m, 'rewardEarnedThisMonth')
+        && optInt(m, 'defaultRewardBps') && optInt(m, 'consecutiveFullPaidCycles')
+        && optBool(m, 'isLooseDebtMode') && optInt(m, 'creditLimit')
+        && optInt(m, 'monthlyInterestBps')
+        && (!('rewardRatesBps' in m) || m.rewardRatesBps is map));
+    }
+
+    function validAccount(d) {
+      return d.keys().hasOnly(['name', 'type', 'currency', 'balance', 'order', 'maskedNumber',
+                               'expiry', 'cardTheme', 'completenessPct', 'lastReconciledAt',
+                               'ccMeta', 'bankCode'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.type in ['bank', 'ewallet', 'cash', 'credit_card', 'debt']
+        && isCurrency(d.currency)
+        && d.balance is int
+        && d.order is int
+        && (!('maskedNumber' in d) || d.maskedNumber == null
+            || (d.maskedNumber is string && d.maskedNumber.size() <= 20))
+        && (!('expiry' in d) || d.expiry == null
+            || (d.expiry is string && d.expiry.matches('^(0[1-9]|1[0-2])/[0-9]{2}$')))
+        && optString(d, 'cardTheme')
+        && (!('completenessPct' in d)
+            || (d.completenessPct is int && d.completenessPct >= 0 && d.completenessPct <= 100))
+        && optTs(d, 'lastReconciledAt')
+        && (!('ccMeta' in d) || validCcMeta(d.ccMeta))
+        && optString(d, 'bankCode');
+    }
+
+    function validTransaction(d) {
+      return d.keys().hasOnly(['accountId', 'type', 'amount', 'currency', 'categoryId', 'title',
+                               'note', 'date', 'isVerifiedByPdf', 'pairedTransferId', 'mood'])
+        && d.accountId is string && d.accountId.size() > 0
+        && d.type in ['expense', 'income', 'transfer']
+        && d.amount is int && d.amount > 0
+        && isCurrency(d.currency)
+        && d.categoryId is string
+        && d.title is string && d.title.size() <= 200
+        && (!('note' in d) || d.note == null || (d.note is string && d.note.size() <= 1000))
+        && d.date is timestamp
+        && d.isVerifiedByPdf is bool
+        && optString(d, 'pairedTransferId')
+        && optString(d, 'mood');
+    }
+
+    function validCommitment(d) {
+      return d.keys().hasOnly(['title', 'type', 'amount', 'frequency', 'nextDueDate',
+                               'remainingTenor', 'isPaidThisCycle'])
+        && d.title is string && d.title.size() <= 100
+        && d.type in ['bill', 'installment', 'paylater', 'subscription']
+        && d.amount is int && d.amount > 0
+        && d.frequency in ['daily', 'weekly', 'monthly', 'yearly', 'once']
+        && d.nextDueDate is timestamp
+        && optInt(d, 'remainingTenor')
+        && d.isPaidThisCycle is bool;
+    }
+
+    function validBudget(d) {
+      return d.keys().hasOnly(['categoryId', 'limitAmount', 'period', 'alert80Sent', 'alert100Sent'])
+        && d.categoryId is string
+        && d.limitAmount is int && d.limitAmount > 0
+        && d.period in ['weekly', 'monthly', 'yearly']
+        && d.alert80Sent is bool && d.alert100Sent is bool;
+    }
+
+    function validGoal(d) {
+      return d.keys().hasOnly(['title', 'targetAmount', 'currentAmount', 'monthlyContribution',
+                               'payYourselfFirstPct', 'isEmergencyFund'])
+        && d.title is string && d.title.size() <= 100
+        && d.targetAmount is int && d.targetAmount > 0
+        && d.currentAmount is int && d.currentAmount >= 0
+        && d.monthlyContribution is int && d.monthlyContribution >= 0
+        && (!('payYourselfFirstPct' in d) || d.payYourselfFirstPct == null
+            || (d.payYourselfFirstPct is int && d.payYourselfFirstPct >= 0 && d.payYourselfFirstPct <= 100))
+        && d.isEmergencyFund is bool;
+    }
+
+    function validCategory(d) {
+      return d.keys().hasOnly(['name', 'icon', 'group'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && optInt(d, 'icon')
+        && (!('group' in d) || d.group in ['needs', 'wants', 'savings', 'income', 'transfer']);
+    }
+
+    function validSummary(d) {
+      // Pra-agregasi: hanya angka int per field.
+      return d.keys().hasOnly(['income', 'expense', 'byCategory', 'updatedAt'])
+        && optInt(d, 'income') && optInt(d, 'expense')
+        && (!('byCategory' in d) || d.byCategory is map)
+        && optTs(d, 'updatedAt');
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+
+      match /accounts/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validAccount(request.resource.data);
+      }
+      match /transactions/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validTransaction(request.resource.data);
+      }
+      match /commitments/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validCommitment(request.resource.data);
+      }
+      match /budgets/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBudget(request.resource.data);
+      }
+      match /goals/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validGoal(request.resource.data);
+      }
+      match /categories/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validCategory(request.resource.data);
+      }
+      match /monthly_summaries/{month} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && month.matches('^[0-9]{4}-[0-9]{2}$')
+          && validSummary(request.resource.data);
+      }
+    }
+
+    // Tolak semua path lain.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
