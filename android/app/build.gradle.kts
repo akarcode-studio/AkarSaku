@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.akarcode.akarsaku"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 & androidx.core 1.19 butuh compileSdk >= 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
