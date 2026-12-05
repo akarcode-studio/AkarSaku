@@ -15,29 +15,42 @@ enum BankCode {
   final String label;
 }
 
-/// Satu baris mutasi hasil parse. [amount] selalu positif; arah ditentukan
-/// oleh [isCredit] (true = uang masuk).
+/// Satu baris mutasi hasil parse.
+///
+/// Nominal disimpan dalam **sen** (1/100 Rupiah) karena e-statement bank
+/// mencantumkan desimal (mis. saldo `72,172.70`, bunga kantong `0,04`).
+/// Validasi saldo dihitung dalam sen; nominal transaksi app memakai
+/// [amount] (Rupiah, dibulatkan) agar konsisten dengan `int` Rupiah.
 @immutable
 class ParsedRow {
   const ParsedRow({
     required this.date,
     required this.description,
-    required this.amount,
+    required this.amountCents,
     required this.isCredit,
-    this.balanceAfter,
+    this.balanceAfterCents,
     this.pocket,
-  }) : assert(amount > 0);
+    this.isInternal = false,
+  }) : assert(amountCents > 0);
 
   final DateTime date;
   final String description;
-  final int amount;
+  final int amountCents;
   final bool isCredit;
-  final int? balanceAfter;
+  final int? balanceAfterCents;
 
   /// Nama kantong (Bank Jago multi-pocket), null jika tidak relevan.
   final String? pocket;
 
+  /// Pergerakan internal (mis. antar kantong Jago) — tidak diimpor sebagai
+  /// transaksi, tapi tetap dihitung untuk validasi saldo.
+  final bool isInternal;
+
+  /// Nominal dalam Rupiah (pembulatan half-up). Bisa 0 untuk baris < Rp 0,50.
+  int get amount => (amountCents + 50) ~/ 100;
+
   int get signed => isCredit ? amount : -amount;
+  int get signedCents => isCredit ? amountCents : -amountCents;
 }
 
 /// Hasil parse satu dokumen e-statement.
@@ -45,8 +58,8 @@ class ParsedRow {
 class ParsedStatement {
   const ParsedStatement({
     required this.bank,
-    required this.openingBalance,
-    required this.closingBalance,
+    required this.openingBalanceCents,
+    required this.closingBalanceCents,
     required this.rows,
     this.accountNumberMasked,
     this.periodStart,
@@ -54,8 +67,8 @@ class ParsedStatement {
   });
 
   final BankCode bank;
-  final int openingBalance;
-  final int closingBalance;
+  final int openingBalanceCents;
+  final int closingBalanceCents;
   final List<ParsedRow> rows;
   final String? accountNumberMasked;
   final DateTime? periodStart;

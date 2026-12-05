@@ -1,0 +1,54 @@
+Halaman 1 dari 1
+Page 1 of 1
+LAPORAN TRANSAKSI FINANSIAL
+STATEMENT OF FINANCIAL TRANSACTION
+No. Rekening
+Account No
+: 000100020003004 Unit Kerja
+Business Unit
+: KCP CONTOH
+Valuta
+Currency
+: IDR
+Tanggal Transaksi
+Transaction Date
+Uraian Transaksi
+Transaction Description
+Teller
+User ID
+Debet
+Debit
+Kredit
+Credit
+Saldo
+Balance
+03/11/26 12:31:26 SETORTUNAI#0000111122223333#000000000001 9890001 0.00 1,000,000.00 1,050,000.00
+03/11/26 12:41:30 Transfer Ke Andi Contoh via BRImo 8888001 111,550.00 0.00 938,450.00
+03/11/26 12:50:42 Transfer BI-Fast ke Bank Lain - 000011112222 -
+Budi Contoh
+8888002 500,000.00 0.00 438,450.00
+03/11/26 12:50:42 Transfer BI-Fast ke Bank Lain - 000011112222 -
+Budi Contoh
+8888002 2,500.00 0.00 435,950.00
+Kepada Yth. / To :
+Tanggal Laporan
+Statement Date
+: 30/11/26
+BUDI CONTOH
+Periode Transaksi
+Transaction Period
+: 01/11/26 - 30/11/26
+29/11/26 08:47:47 TUNAI ; ESB:INDS:0000000A:000000000000 039900001
+3
+0.00 300,000.00 735,950.00
+30/11/26 23:59:59 Admin Fee 6,000.00 0.00 729,950.00
+Saldo Awal
+Opening Balance
+Total Transaksi Debet
+Total Debit Transaction
+Total Transaksi Kredit
+Total Credit Transaction
+Saldo Akhir
+Closing Balance
+50,000.00 620,050.00 1,300,000.00 729,950.00
+Terbilang / In Words

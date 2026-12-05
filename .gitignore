@@ -60,3 +60,4 @@ firestore-debug.log
 *.jks
 **/key.properties
 node_modules/
+test/_local/

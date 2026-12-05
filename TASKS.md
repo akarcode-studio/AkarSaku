@@ -16,11 +16,11 @@
 - [x] **1.1** Buat Modal Bottom Sheet 2-tab (`Catat Cepat` & `Impor PDF`) yang dipicu dari center FAB (`+`).
 - [x] **1.2** Implementasi **Tab Catat Cepat**: toggle tipe, auto-rekening terakhir, 5 kategori 1-tap, keypad kalkulator (`+`, `-`, `000`), dan haptic feedback.
 - [ ] **1.3** Tambahkan **Parser Bank Jago (Multi-Pocket)** ke koleksi 7 parser bank existing.
-  - ⛔ Blocked: repo belum berisi 7 parser FinApp, dan butuh sampel e-statement asli (disamarkan). Kerangka siap: `BankDetector`, `StatementParserRegistry`, ekstraksi Syncfusion.
+  - 🟡 BCA, BRI, Bank Jago (multi-pocket) selesai & diverifikasi dengan e-statement asli (saldo cocok sampai sen). Sisa: Mandiri, BNI, SeaBank, Superbank, Jenius (butuh sampel).
 - [x] **1.4** Bangun `DeduplicationService` (deteksi duplikat ±1 hari + nominal sama) & `TransferPairingService`.
 - [x] **1.5** Bangun **Staging Review Screen** (banner validasi saldo awal–akhir, badge status Baru/Merge/Pair, koreksi kategori 1-tap, commit batch).
-- [ ] **1.6** Tulis *unit test* untuk parser Bank Jago, deduplikasi, dan pairing transfer.
-  - ✅ Deduplikasi, pairing, validasi saldo, staging · ⏳ parser Bank Jago (menunggu 1.3).
+- [x] **1.6** Tulis *unit test* untuk parser Bank Jago, deduplikasi, dan pairing transfer.
+  - ✅ Deduplikasi, pairing, validasi saldo, staging, parser BCA/BRI/Jago (fixture fiktif di `test/fixtures/statements/`).
 
 ## Fase 2: Layar Hari Ini (Home Bento)
 - [x] **2.1** Implementasi `DailyAllowanceService` (*Jatah Harian* + cadangan 10–20% + *edge case* defisit).

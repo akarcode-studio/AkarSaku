@@ -42,12 +42,12 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
               children: [
                 _BalanceRow(
                   label: 'Saldo Awal',
-                  amount: check.openingBalance,
+                  amount: check.openingRupiah,
                   ok: check.isBalanced,
                 ),
                 _BalanceRow(
                   label: 'Saldo Akhir',
-                  amount: check.closingBalance,
+                  amount: check.closingRupiah,
                   ok: check.isBalanced,
                 ),
                 const SizedBox(height: 8),
@@ -69,7 +69,7 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
               message:
                   'Saldo belum cocok. Periksa baris yang mungkin terlewat.',
               action: PrivacyAmountText(
-                check.difference,
+                check.differenceRupiah,
                 signed: true,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -165,6 +165,7 @@ class _StatusBadge extends StatelessWidget {
     StagingStatus.baru => AppTokens.brandEmerald,
     StagingStatus.merge => const Color(0xFF0EA5E9),
     StagingStatus.pair => const Color(0xFF8B5CF6),
+    StagingStatus.skip => const Color(0xFF94A3B8),
   };
 
   @override
@@ -208,7 +209,9 @@ class _StagingTile extends StatelessWidget {
         children: [
           Checkbox(
             value: item.included,
-            onChanged: (v) => onToggle(v ?? false),
+            onChanged: item.status == StagingStatus.skip
+                ? null
+                : (v) => onToggle(v ?? false),
           ),
           Expanded(
             child: Column(
@@ -241,7 +244,18 @@ class _StagingTile extends StatelessWidget {
                       count: 1,
                     ).buildLabelOnly(),
                     const SizedBox(width: 6),
-                    if (item.status != StagingStatus.merge)
+                    if (item.status == StagingStatus.skip)
+                      Flexible(
+                        child: Text(
+                          item.row.isInternal
+                              ? 'Antar kantong'
+                              : 'Di bawah Rp 1',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: t.textMuted, fontSize: 12),
+                        ),
+                      )
+                    else if (item.status != StagingStatus.merge)
                       Flexible(
                         child: InkWell(
                           onTap: () async {
