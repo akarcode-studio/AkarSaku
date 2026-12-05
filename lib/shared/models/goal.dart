@@ -28,4 +28,14 @@ class Goal {
     'payYourselfFirstPct': payYourselfFirstPct,
     'isEmergencyFund': isEmergencyFund,
   };
+
+  factory Goal.fromMap(String id, Map<String, Object?> m) => Goal(
+    id: id,
+    title: m['title'] as String,
+    targetAmount: m['targetAmount'] as int,
+    currentAmount: (m['currentAmount'] as int?) ?? 0,
+    monthlyContribution: (m['monthlyContribution'] as int?) ?? 0,
+    payYourselfFirstPct: m['payYourselfFirstPct'] as int?,
+    isEmergencyFund: (m['isEmergencyFund'] as bool?) ?? false,
+  );
 }

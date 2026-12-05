@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/ambient_backdrop.dart';
 import '../../shared/models/user_profile.dart';
+import '../../shared/providers/auth_providers.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/providers/preferences_provider.dart';
 import '../../shared/providers/privacy_mode_provider.dart';
@@ -126,12 +127,21 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const Divider(),
-          const ListTile(
-            title: Text('Mode Demo'),
-            subtitle: Text(
-              'Data contoh lokal. Sinkronisasi Firebase aktif setelah proyek Firebase dikonfigurasi.',
+          if (ref.watch(firebaseEnabledProvider))
+            ListTile(
+              key: const Key('sign-out'),
+              leading: const Icon(Icons.logout_rounded),
+              title: const Text('Keluar'),
+              subtitle: Text(ref.watch(authUserProvider).value?.email ?? ''),
+              onTap: () => ref.read(firebaseAuthProvider).signOut(),
+            )
+          else
+            const ListTile(
+              title: Text('Mode Demo'),
+              subtitle: Text(
+                'Data contoh lokal. Sinkronisasi Firebase aktif setelah proyek Firebase dikonfigurasi.',
+              ),
             ),
-          ),
         ],
       ),
     );

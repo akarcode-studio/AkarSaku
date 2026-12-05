@@ -10,7 +10,7 @@
 - [x] **0.3** Buat widget inti: `FrostedHeroCard`, `BentoCard`, `FloatingCapsuleNavBar` (4 tab + center FAB), dan `PrivacyAmountText` (wajib `tabularFigures`).
 - [x] **0.4** Implementasi `privacyModeProvider` global (UI + masking notifikasi).
 - [ ] **0.5** Audit & deploy `firestore.rules`, pastikan MFA Firebase aktif, dan tambahkan kunci biometrik lokal.
-  - ✅ `firestore.rules` + 10 uji emulator lulus · ✅ kunci biometrik (`AppLockGate`) · ⏳ deploy rules & aktivasi MFA menunggu proyek Firebase.
+  - ✅ `firestore.rules` + 10 uji emulator lulus · ✅ kunci biometrik (`AppLockGate`) · ✅ Auth Email/Password + sinkron Firestore (named database `akarsaku`) · ⏳ deploy rules & aktivasi MFA di Firebase Console (oleh user).
 
 ## Fase 1: Unified Capture Engine (Input <3 Detik & 8 Parser Bank)
 - [x] **1.1** Buat Modal Bottom Sheet 2-tab (`Catat Cepat` & `Impor PDF`) yang dipicu dari center FAB (`+`).

@@ -1,0 +1,156 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../models/account.dart';
+import '../models/budget.dart';
+import '../models/commitment.dart';
+import '../models/goal.dart';
+import '../models/transaction.dart';
+import '../models/user_profile.dart';
+import 'finance_change.dart';
+import 'finance_state.dart';
+import 'firestore_codec.dart';
+
+/// Sinkronisasi data keuangan dengan Firestore di `users/{uid}/**`
+/// (SCHEMA.md). Semua query terisolasi per uid sesuai `firestore.rules`.
+class FirestoreFinanceStore {
+  FirestoreFinanceStore(this._db, this.uid);
+
+  final FirebaseFirestore _db;
+  final String uid;
+
+  DocumentReference<Map<String, dynamic>> get _user => _db.doc('users/$uid');
+  CollectionReference<Map<String, dynamic>> _col(String name) =>
+      _user.collection(name);
+
+  /// Stream gabungan profil + 5 koleksi. Memancarkan setelah semua sumber
+  /// mengirim snapshot pertama.
+  Stream<FinanceState> watch() {
+    late final StreamController<FinanceState> ctrl;
+    final subs = <StreamSubscription<Object?>>[];
+
+    UserProfile? profile;
+    List<Account>? accounts;
+    List<TransactionRecord>? txs;
+    List<Commitment>? commitments;
+    List<Goal>? goals;
+    List<Budget>? budgets;
+
+    void emit() {
+      if (profile == null ||
+          accounts == null ||
+          txs == null ||
+          commitments == null ||
+          goals == null ||
+          budgets == null) {
+        return;
+      }
+      ctrl.add(
+        FinanceState(
+          profile: profile!,
+          accounts: accounts!,
+          transactions: txs!,
+          commitments: commitments!,
+          goals: goals!,
+          budgets: budgets!,
+        ),
+      );
+    }
+
+    List<T> docs<T>(
+      QuerySnapshot<Map<String, dynamic>> s,
+      T Function(String, Map<String, Object?>) f,
+    ) => [for (final d in s.docs) f(d.id, FirestoreCodec.decode(d.data()))];
+
+    ctrl = StreamController<FinanceState>(
+      onListen: () {
+        void onErr(Object e, StackTrace st) => ctrl.addError(e, st);
+        subs
+          ..add(
+            _user.snapshots().listen((d) {
+              profile = d.exists
+                  ? UserProfile.fromMap(FirestoreCodec.decode(d.data()!))
+                  : const UserProfile(displayName: 'Kamu');
+              emit();
+            }, onError: onErr),
+          )
+          ..add(
+            _col('accounts').snapshots().listen((s) {
+              accounts = docs(s, Account.fromMap);
+              emit();
+            }, onError: onErr),
+          )
+          ..add(
+            _col('transactions').snapshots().listen((s) {
+              txs = docs(s, TransactionRecord.fromMap);
+              emit();
+            }, onError: onErr),
+          )
+          ..add(
+            _col('commitments').snapshots().listen((s) {
+              commitments = docs(s, Commitment.fromMap);
+              emit();
+            }, onError: onErr),
+          )
+          ..add(
+            _col('goals').snapshots().listen((s) {
+              goals = docs(s, Goal.fromMap);
+              emit();
+            }, onError: onErr),
+          )
+          ..add(
+            _col('budgets').snapshots().listen((s) {
+              budgets = docs(s, Budget.fromMap);
+              emit();
+            }, onError: onErr),
+          );
+      },
+      onCancel: () async {
+        for (final s in subs) {
+          await s.cancel();
+        }
+      },
+    );
+    return ctrl.stream;
+  }
+
+  /// Tulis satu perubahan secara atomik.
+  Future<void> apply(FinanceChange c) async {
+    if (c.isEmpty) return;
+    final batch = _db.batch();
+    if (c.profile case final p?) {
+      batch.set(
+        _user,
+        FirestoreCodec.encode(p.toMap()),
+        SetOptions(merge: true),
+      );
+    }
+    for (final a in c.upsertAccounts) {
+      batch.set(_col('accounts').doc(a.id), FirestoreCodec.encode(a.toMap()));
+    }
+    for (final t in c.upsertTransactions) {
+      batch.set(
+        _col('transactions').doc(t.id),
+        FirestoreCodec.encode(t.toMap()),
+      );
+    }
+    for (final cm in c.upsertCommitments) {
+      batch.set(
+        _col('commitments').doc(cm.id),
+        FirestoreCodec.encode(cm.toMap()),
+      );
+    }
+    final written = c.upsertAccounts.map((a) => a.id).toSet();
+    for (final e in c.balanceDeltas.entries) {
+      if (e.value == 0 || written.contains(e.key)) continue;
+      batch.update(_col('accounts').doc(e.key), {
+        'balance': FieldValue.increment(e.value),
+      });
+    }
+    await batch.commit();
+  }
+
+  /// ID dokumen baru (dibuat lokal, tanpa round-trip).
+  String newId() => _col('transactions').doc().id;
+}

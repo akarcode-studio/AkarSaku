@@ -33,7 +33,10 @@ class TodayScreen extends ConsumerWidget {
       title: 'Hari Ini',
       subtitle: 'Halo, ${s.profile.displayName}',
       children: [
-        _HeroAllowance(allowance: allowance),
+        _HeroAllowance(
+          allowance: allowance,
+          hasAccounts: s.accounts.isNotEmpty,
+        ),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,23 +74,28 @@ class TodayScreen extends ConsumerWidget {
 }
 
 class _HeroAllowance extends StatelessWidget {
-  const _HeroAllowance({required this.allowance});
+  const _HeroAllowance({required this.allowance, this.hasAccounts = true});
   final DailyAllowance allowance;
+  final bool hasAccounts;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final a = allowance;
-    final accent = switch (a.status) {
-      AllowanceStatus.safe => AppTokens.brandEmerald,
-      AllowanceStatus.caution => AppTokens.semanticAmber,
-      AllowanceStatus.deficit => AppTokens.semanticRose,
-    };
-    final label = switch (a.status) {
-      AllowanceStatus.safe => 'Aman',
-      AllowanceStatus.caution => 'Waspada',
-      AllowanceStatus.deficit => 'Defisit',
-    };
+    final accent = !hasAccounts
+        ? AppTokens.brandEmerald
+        : switch (a.status) {
+            AllowanceStatus.safe => AppTokens.brandEmerald,
+            AllowanceStatus.caution => AppTokens.semanticAmber,
+            AllowanceStatus.deficit => AppTokens.semanticRose,
+          };
+    final label = !hasAccounts
+        ? 'Mulai'
+        : switch (a.status) {
+            AllowanceStatus.safe => 'Aman',
+            AllowanceStatus.caution => 'Waspada',
+            AllowanceStatus.deficit => 'Defisit',
+          };
     return FrostedHeroCard(
       accent: accent,
       child: Column(
@@ -134,20 +142,26 @@ class _HeroAllowance extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          if (a.isDeficit)
-            Row(
+          if (!hasAccounts)
+            Text(
+              'Tambah rekening di tab Dompet untuk menghitung jatah harianmu.',
+              key: const Key('hero-no-accounts'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: t.textMuted),
+            )
+          else if (a.isDeficit)
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'Defisit / Hentikan Pengeluaran Non-Esensial · ',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: AppTokens.semanticRose),
                 ),
-                Flexible(
-                  child: PrivacyAmountText(
-                    -a.deficitAmount,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    color: AppTokens.semanticRose,
-                  ),
+                PrivacyAmountText(
+                  -a.deficitAmount,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  color: AppTokens.semanticRose,
                 ),
               ],
             )

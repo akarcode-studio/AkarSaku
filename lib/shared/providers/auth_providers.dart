@@ -1,0 +1,32 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/config/firebase_env.dart';
+
+/// `true` bila Firebase berhasil diinisialisasi di `main()`.
+/// Di-override di `main()`; default `false` = mode demo.
+final firebaseEnabledProvider = Provider<bool>((_) => false);
+
+final firebaseAuthProvider = Provider<FirebaseAuth>(
+  (_) => FirebaseAuth.instance,
+);
+final firestoreProvider = Provider<FirebaseFirestore>(
+  // Named database khusus AkarSaku (lihat README: Firebase).
+  (_) => FirebaseFirestore.instanceFor(
+    app: Firebase.app(),
+    databaseId: FirebaseEnv.firestoreDatabase,
+  ),
+);
+
+/// User yang sedang login (null = belum login / mode demo).
+final authUserProvider = StreamProvider<User?>((ref) {
+  if (!ref.watch(firebaseEnabledProvider)) return Stream.value(null);
+  return ref.watch(firebaseAuthProvider).authStateChanges();
+});
+
+/// UID aktif, atau null.
+final currentUidProvider = Provider<String?>(
+  (ref) => ref.watch(authUserProvider).value?.uid,
+);

@@ -48,11 +48,20 @@ flutter run
 Tanpa konfigurasi Firebase, app berjalan dengan **data contoh lokal** (in-memory) agar seluruh UI bisa dicoba.
 
 ### Menghubungkan Firebase
+1. Aktifkan **Authentication → Email/Password** di Firebase Console.
+2. Buat database Firestore bernama **`akarsaku`** (Firestore → *Create database* → Database ID `akarsaku`).
+   Data AkarSaku disimpan di *named database* ini supaya tidak bercampur dengan app lain
+   di project Firebase yang sama, dan rules-nya bisa di-deploy tanpa menimpa rules app lain.
+3. Generate config lalu ubah jadi file env lokal:
 ```bash
 dart pub global activate flutterfire_cli
 flutterfire configure --project=<id-proyek-firebase>
+dart run tool/firebase_env_from_options.dart   # → firebase.env.json
+flutter run --dart-define-from-file=firebase.env.json
 ```
-File hasilnya (`lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) **sudah di-`.gitignore`** — jangan di-commit ke repo publik.
+`lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` dan `firebase.env.json`
+**sudah di-`.gitignore`** — jangan di-commit ke repo publik. Format env: `firebase.env.example.json`.
+Tanpa `--dart-define-from-file`, app otomatis jalan di Mode Demo.
 
 ### Uji Firestore Security Rules (emulator)
 ```bash
@@ -62,8 +71,9 @@ npm test   # butuh Java 21+
 ```
 
 ### Deploy Firestore Security Rules
+`firebase.json` hanya menarget database `akarsaku`, jadi rules database `(default)` milik app lain tidak tersentuh:
 ```bash
-npx firebase deploy --only firestore:rules
+npx firebase deploy --only firestore:akarsaku --project <id-proyek-firebase>
 ```
 
 ---
