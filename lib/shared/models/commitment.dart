@@ -102,4 +102,15 @@ class Commitment {
     'remainingTenor': remainingTenor,
     'isPaidThisCycle': isPaidThisCycle,
   };
+
+  factory Commitment.fromMap(String id, Map<String, Object?> m) => Commitment(
+    id: id,
+    title: m['title'] as String,
+    type: CommitmentType.fromWire(m['type'] as String),
+    amount: m['amount'] as int,
+    frequency: Frequency.fromWire(m['frequency'] as String),
+    nextDueDate: m['nextDueDate'] as DateTime,
+    remainingTenor: m['remainingTenor'] as int?,
+    isPaidThisCycle: (m['isPaidThisCycle'] as bool?) ?? false,
+  );
 }

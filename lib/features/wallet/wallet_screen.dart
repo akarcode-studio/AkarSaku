@@ -8,6 +8,8 @@ import '../../shared/providers/finance_providers.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/screen_scaffold.dart';
+import '../../shared/widgets/ui_states.dart';
+import 'add_account_sheet.dart';
 
 class WalletScreen extends ConsumerWidget {
   const WalletScreen({super.key});
@@ -28,6 +30,20 @@ class WalletScreen extends ConsumerWidget {
         ? 0
         : accounts.fold<int>(0, (x, a) => x + a.completenessPct) ~/
               accounts.length;
+
+    if (accounts.isEmpty) {
+      return TabScreen(
+        title: 'Dompet',
+        children: [
+          EmptyState(
+            icon: Icons.account_balance_wallet_rounded,
+            message: 'Belum ada rekening. Tambahkan rekening, e-wallet, atau kartu kreditmu dulu.',
+            ctaLabel: 'Tambah akun',
+            onCta: () => showAddAccountSheet(context),
+          ),
+        ],
+      );
+    }
 
     return TabScreen(
       title: 'Dompet',
@@ -144,6 +160,15 @@ class WalletScreen extends ConsumerWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('add-account'),
+                  onPressed: () => showAddAccountSheet(context),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Tambah akun'),
+                ),
+              ),
             ],
           ),
         ),

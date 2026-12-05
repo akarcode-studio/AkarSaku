@@ -19,4 +19,24 @@ class Budget {
   final BudgetPeriod period;
   final bool alert80Sent;
   final bool alert100Sent;
+
+  Map<String, Object?> toMap() => {
+    'categoryId': categoryId,
+    'limitAmount': limitAmount,
+    'period': period.name,
+    'alert80Sent': alert80Sent,
+    'alert100Sent': alert100Sent,
+  };
+
+  factory Budget.fromMap(String id, Map<String, Object?> m) => Budget(
+    id: id,
+    categoryId: m['categoryId'] as String,
+    limitAmount: m['limitAmount'] as int,
+    period: BudgetPeriod.values.firstWhere(
+      (p) => p.name == m['period'],
+      orElse: () => BudgetPeriod.monthly,
+    ),
+    alert80Sent: (m['alert80Sent'] as bool?) ?? false,
+    alert100Sent: (m['alert100Sent'] as bool?) ?? false,
+  );
 }

@@ -1,83 +1,144 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/capture/import/staging.dart';
 import '../../features/today/domain/best_card_recommender.dart';
 import '../../features/today/domain/daily_allowance_service.dart';
 import '../data/demo_seed.dart';
+import '../data/finance_change.dart';
 import '../data/finance_state.dart';
+import '../data/firestore_finance_store.dart';
+import '../models/account.dart';
 import '../models/transaction.dart';
 import '../models/user_profile.dart';
+import 'auth_providers.dart';
 
 /// Jam yang bisa di-override di test.
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
-/// Penyimpanan data keuangan. Saat ini in-memory + data demo;
-/// implementasi Firestore (`users/{uid}/...`) menggantikan ini setelah
-/// proyek Firebase dikonfigurasi (lihat PROGRESS.md).
+/// Penyimpanan data keuangan.
+///
+/// - Mode demo (Firebase belum dikonfigurasi): in-memory + data contoh.
+/// - Mode Firebase: state mengikuti `users/{uid}/**` di Firestore; setiap
+///   mutasi diterapkan optimistis ke state lalu ditulis sebagai satu
+///   WriteBatch (saldo via `FieldValue.increment`).
 final financeProvider = NotifierProvider<FinanceNotifier, FinanceState>(
   FinanceNotifier.new,
 );
 
+FinanceState emptyFinanceState([String name = 'Kamu']) => FinanceState(
+  profile: UserProfile(displayName: name),
+  accounts: const [],
+  transactions: const [],
+  commitments: const [],
+  goals: const [],
+  budgets: const [],
+);
+
 class FinanceNotifier extends Notifier<FinanceState> {
   var _seq = 0;
+  FirestoreFinanceStore? _store;
+
+  /// Error sinkronisasi terakhir (untuk ditampilkan UI), atau null.
+  Object? lastSyncError;
 
   @override
-  FinanceState build() => demoSeed(ref.read(clockProvider)());
+  FinanceState build() {
+    _store = null;
+    if (!ref.watch(firebaseEnabledProvider)) {
+      return demoSeed(ref.read(clockProvider)());
+    }
+    final user = ref.watch(authUserProvider).value;
+    if (user == null) return emptyFinanceState();
 
-  String newId() => 'local-${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
+    final store = FirestoreFinanceStore(ref.read(firestoreProvider), user.uid);
+    _store = store;
+    final sub = store.watch().listen(
+      (s) => state = s,
+      onError: (Object e) => lastSyncError = e,
+    );
+    ref.onDispose(sub.cancel);
+    return emptyFinanceState(user.displayName ?? 'Kamu');
+  }
+
+  String newId() =>
+      _store?.newId() ??
+      'local-${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
+
+  /// Terapkan perubahan ke Firestore (no-op di mode demo).
+  Future<void> _persist(FinanceChange change) async {
+    final store = _store;
+    if (store == null) return;
+    try {
+      await store.apply(change);
+    } on Object catch (e) {
+      // Jangan log isi data (SECURITY.md: Zero Sensitive Logging).
+      lastSyncError = e;
+      debugPrint('AkarSaku sync gagal: ${e.runtimeType}');
+    }
+  }
 
   /// Simpan transaksi + update saldo akun secara atomik.
-  void addTransaction(TransactionRecord tx, {String? toAccountId}) {
+  Future<void> addTransaction(TransactionRecord tx, {String? toAccountId}) {
+    final deltas = <String, int>{tx.accountId: tx.signedAmount()};
+    if (toAccountId != null) {
+      deltas[toAccountId] = (deltas[toAccountId] ?? 0) + tx.amount;
+    }
     final accounts = [
       for (final a in state.accounts)
-        if (a.id == tx.accountId)
-          a.copyWith(balance: a.balance + tx.signedAmount())
-        else if (toAccountId != null && a.id == toAccountId)
-          a.copyWith(balance: a.balance + tx.amount)
+        if (deltas[a.id] case final d?)
+          a.copyWith(balance: a.balance + d)
         else
           a,
     ];
-    final txs = [...state.transactions, tx];
+    var written = [tx];
     if (tx.type == TxType.transfer && toAccountId != null) {
       final inId = newId();
-      txs
-        ..removeLast()
-        ..add(tx.copyWith(pairedTransferId: inId))
-        ..add(
-          TransactionRecord(
-            id: inId,
-            accountId: toAccountId,
-            type: TxType.transfer,
-            amount: tx.amount,
-            currency: tx.currency,
-            categoryId: 'transfer',
-            title: tx.title,
-            date: tx.date,
-            pairedTransferId: tx.id,
-          ),
-        );
+      written = [
+        tx.copyWith(pairedTransferId: inId),
+        TransactionRecord(
+          id: inId,
+          accountId: toAccountId,
+          type: TxType.transfer,
+          amount: tx.amount,
+          currency: tx.currency,
+          categoryId: 'transfer',
+          title: tx.title,
+          date: tx.date,
+          pairedTransferId: tx.id,
+        ),
+      ];
     }
-    state = state.copyWith(accounts: accounts, transactions: txs);
+    state = state.copyWith(
+      accounts: accounts,
+      transactions: [...state.transactions, ...written],
+    );
+    return _persist(
+      FinanceChange(upsertTransactions: written, balanceDeltas: deltas),
+    );
   }
 
-  /// Commit hasil Staging Review (setara WriteBatch Firestore).
-  void commitStaging(StagingSession session) {
+  /// Commit hasil Staging Review sebagai satu WriteBatch.
+  Future<void> commitStaging(StagingSession session) {
     final c = StagingBuilder.toCommit(session, idGen: newId);
     final verified = c.verifiedTransactionIds.toSet();
-    final txs = [
-      for (final t in state.transactions)
-        if (verified.contains(t.id))
-          t.copyWith(isVerifiedByPdf: true)
-        else if (c.pairUpdates[t.id] case final pid?)
-          t.copyWith(
-            pairedTransferId: pid,
-            type: TxType.transfer,
-            categoryId: 'transfer',
-          )
-        else
-          t,
-      ...c.newTransactions,
-    ];
+    final changed = <TransactionRecord>[];
+    final txs = <TransactionRecord>[];
+    for (final t in state.transactions) {
+      TransactionRecord? u;
+      if (verified.contains(t.id)) {
+        u = t.copyWith(isVerifiedByPdf: true);
+      } else if (c.pairUpdates[t.id] case final pid?) {
+        u = t.copyWith(
+          pairedTransferId: pid,
+          type: TxType.transfer,
+          categoryId: 'transfer',
+        );
+      }
+      if (u != null) changed.add(u);
+      txs.add(u ?? t);
+    }
+    txs.addAll(c.newTransactions);
     final accounts = [
       for (final a in state.accounts)
         a.id == session.accountId
@@ -85,36 +146,54 @@ class FinanceNotifier extends Notifier<FinanceState> {
             : a,
     ];
     state = state.copyWith(transactions: txs, accounts: accounts);
+    return _persist(
+      FinanceChange(
+        upsertTransactions: [...changed, ...c.newTransactions],
+        balanceDeltas: {session.accountId: c.balanceDelta},
+      ),
+    );
   }
 
-  void updateProfile(UserProfile profile) =>
-      state = state.copyWith(profile: profile);
+  Future<void> updateProfile(UserProfile profile) {
+    state = state.copyWith(profile: profile);
+    return _persist(FinanceChange(profile: profile));
+  }
 
-  void reorderAccounts(List<String> orderedIds) {
-    state = state.copyWith(
-      accounts: [
-        for (final a in state.accounts)
-          a.copyWith(order: orderedIds.indexOf(a.id)),
-      ],
-    );
+  /// Tambah rekening / dompet / kartu kredit baru.
+  Future<void> addAccount(Account account) {
+    final a = account.copyWith(order: state.accounts.length);
+    state = state.copyWith(accounts: [...state.accounts, a]);
+    return _persist(FinanceChange(upsertAccounts: [a]));
+  }
+
+  Future<void> reorderAccounts(List<String> orderedIds) {
+    final accounts = [
+      for (final a in state.accounts)
+        a.copyWith(order: orderedIds.indexOf(a.id)),
+    ];
+    state = state.copyWith(accounts: accounts);
+    return _persist(FinanceChange(upsertAccounts: accounts));
   }
 
   /// Tandai tagihan lunas (1-tap) → maju ke siklus berikutnya.
-  void markCommitmentPaid(String id) {
+  Future<void> markCommitmentPaid(String id) {
+    final changed = [
+      for (final c in state.commitments)
+        if (c.id == id)
+          c.copyWith(
+            isPaidThisCycle: true,
+            remainingTenor: c.remainingTenor == null
+                ? null
+                : c.remainingTenor! - 1,
+          ),
+    ];
+    if (changed.isEmpty) return Future.value();
     state = state.copyWith(
       commitments: [
-        for (final c in state.commitments)
-          if (c.id == id)
-            c.copyWith(
-              isPaidThisCycle: true,
-              remainingTenor: c.remainingTenor == null
-                  ? null
-                  : c.remainingTenor! - 1,
-            )
-          else
-            c,
+        for (final c in state.commitments) c.id == id ? changed.single : c,
       ],
     );
+    return _persist(FinanceChange(upsertCommitments: changed));
   }
 }
 

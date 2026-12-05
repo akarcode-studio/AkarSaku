@@ -61,3 +61,7 @@ firestore-debug.log
 **/key.properties
 node_modules/
 test/_local/
+
+# Firebase config lokal (dari tool/firebase_env_from_options.dart)
+firebase.env.json
+.firebaserc

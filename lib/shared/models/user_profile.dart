@@ -46,4 +46,18 @@ class UserProfile {
     paydayDate: paydayDate ?? this.paydayDate,
     displayCurrency: displayCurrency,
   );
+
+  Map<String, Object?> toMap() => {
+    'displayName': displayName,
+    'incomeType': incomeType.wire,
+    'paydayDate': paydayDate,
+    'displayCurrency': displayCurrency,
+  };
+
+  factory UserProfile.fromMap(Map<String, Object?> m) => UserProfile(
+    displayName: (m['displayName'] as String?) ?? 'Kamu',
+    incomeType: IncomeType.fromWire((m['incomeType'] as String?) ?? 'fixed'),
+    paydayDate: (m['paydayDate'] as int?) ?? 25,
+    displayCurrency: (m['displayCurrency'] as String?) ?? 'IDR',
+  );
 }

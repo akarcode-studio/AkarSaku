@@ -6,17 +6,17 @@
 
 ## Status Terkini
 - **Fase Aktif:** Fase 1 (sisa 1.3 parser bank) → lanjut Fase 3
-- **Tugas Berikutnya:** Hubungkan Firebase (lihat Blocker), lalu `1.3` parser bank dengan sampel PDF asli, lalu `3.1` layanan kurs.
-- **Kesehatan Build:** ✅ `flutter analyze` bersih · ✅ `flutter test` 71 lulus · ✅ uji `firestore.rules` 10 lulus (emulator) · APK dibangun di CI GitHub
+- **Tugas Berikutnya:** User: buat database Firestore `akarsaku`, deploy rules, jalankan app dengan `firebase.env.json`. Lalu `1.3` parser 5 bank sisa (butuh sampel), `3.1` layanan kurs.
+- **Kesehatan Build:** ✅ `flutter analyze` bersih · ✅ `flutter test` 98 lulus · ✅ uji `firestore.rules` 10 lulus (emulator) · APK dibangun di CI GitHub
 
 ---
 
 ## Ringkasan Progres per Fase
 | Fase | Status | Catatan |
 |---|---|---|
-| **Fase 0:** Fondasi, Keamanan & Design System | 🟡 Hampir selesai | Sisa: deploy rules & MFA (butuh proyek Firebase) |
+| **Fase 0:** Fondasi, Keamanan & Design System | 🟡 Hampir selesai | Login + sinkron Firestore jadi; sisa: deploy rules & MFA di console |
 | **Fase 1:** Unified Capture Engine (<3 dtk & 8 Parser) | 🟡 Berjalan | Sisa: 1.3 parser bank (butuh sampel PDF asli) |
-| **Fase 2:** Layar Hari Ini (Home Bento) | ✅ Selesai | Data masih mode demo lokal |
+| **Fase 2:** Layar Hari Ini (Home Bento) | ✅ Selesai | Data tersinkron Firestore bila Firebase dikonfigurasi |
 | **Fase 3:** Dompet, Kartu Visual & Kartu Kredit | 🟡 Sebagian | Net Worth, dek kartu reorder, Kesehatan Akun, auto-geser libur |
 | **Fase 4:** Komitmen, Budget & Tabungan | 🟡 Sebagian | Timeline 6 bln, Simulator Cicilan, bar budget, goal |
 | **Fase 5:** Bedah Pengeluaran, Laporan PDF & Polish | ⬜ Menunggu | — |
@@ -24,6 +24,12 @@
 ---
 
 ## Log Sesi
+
+### 2026-12-06 — Firebase Auth + sinkron Firestore
+- **Selesai:** Login/Daftar Email+Password (`SignInScreen`, redirect go_router, tombol Keluar). `FirestoreFinanceStore` membaca `users/{uid}/**` secara realtime dan menulis tiap mutasi sebagai satu WriteBatch (saldo via `FieldValue.increment`). Form Tambah Akun (bank/e-wallet/tunai/kartu kredit/utang) + empty state untuk user baru. Config Firebase via `--dart-define-from-file=firebase.env.json` (tidak di-commit) + skrip `tool/firebase_env_from_options.dart`. Tanpa config → Mode Demo.
+- **Keputusan:** User memakai project `akarcode-studio` yang dipakai app lain → data AkarSaku di **named database `akarsaku`**; `firebase.json` hanya menarget database itu sehingga deploy rules tidak menimpa app lain.
+- **Perbaikan:** Hero Hari Ini overflow saat user belum punya akun (baris defisit → Wrap + pesan ajakan tambah rekening); sheet Tambah Akun tampil di root navigator (sebelumnya tertutup nav kapsul).
+- **Berikutnya:** Deploy rules ke database `akarsaku`, aktifkan MFA, uji di perangkat asli.
 
 ### 2026-12-06 — Parser BCA, BRI, Bank Jago + build iOS di CI
 - **Selesai:** `BcaParser`, `BriParser`, `JagoParser` (multi-pocket) diverifikasi dengan e-statement asli user (saldo awal/akhir & saldo berjalan cocok sampai sen; PDF asli TIDAK di-commit). Nominal impor dihitung dalam sen; status staging baru `Lewati` untuk antar-kantong & nominal < Rp 1. Job CI build iOS (simulator, tanpa signing).
