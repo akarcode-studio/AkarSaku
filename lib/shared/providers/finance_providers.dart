@@ -14,8 +14,9 @@ final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 /// Penyimpanan data keuangan. Saat ini in-memory + data demo;
 /// implementasi Firestore (`users/{uid}/...`) menggantikan ini setelah
 /// proyek Firebase dikonfigurasi (lihat PROGRESS.md).
-final financeProvider =
-    NotifierProvider<FinanceNotifier, FinanceState>(FinanceNotifier.new);
+final financeProvider = NotifierProvider<FinanceNotifier, FinanceState>(
+  FinanceNotifier.new,
+);
 
 class FinanceNotifier extends Notifier<FinanceState> {
   var _seq = 0;
@@ -42,17 +43,19 @@ class FinanceNotifier extends Notifier<FinanceState> {
       txs
         ..removeLast()
         ..add(tx.copyWith(pairedTransferId: inId))
-        ..add(TransactionRecord(
-          id: inId,
-          accountId: toAccountId,
-          type: TxType.transfer,
-          amount: tx.amount,
-          currency: tx.currency,
-          categoryId: 'transfer',
-          title: tx.title,
-          date: tx.date,
-          pairedTransferId: tx.id,
-        ));
+        ..add(
+          TransactionRecord(
+            id: inId,
+            accountId: toAccountId,
+            type: TxType.transfer,
+            amount: tx.amount,
+            currency: tx.currency,
+            categoryId: 'transfer',
+            title: tx.title,
+            date: tx.date,
+            pairedTransferId: tx.id,
+          ),
+        );
     }
     state = state.copyWith(accounts: accounts, transactions: txs);
   }
@@ -66,14 +69,20 @@ class FinanceNotifier extends Notifier<FinanceState> {
         if (verified.contains(t.id))
           t.copyWith(isVerifiedByPdf: true)
         else if (c.pairUpdates[t.id] case final pid?)
-          t.copyWith(pairedTransferId: pid, type: TxType.transfer, categoryId: 'transfer')
+          t.copyWith(
+            pairedTransferId: pid,
+            type: TxType.transfer,
+            categoryId: 'transfer',
+          )
         else
           t,
       ...c.newTransactions,
     ];
     final accounts = [
       for (final a in state.accounts)
-        a.id == session.accountId ? a.copyWith(balance: a.balance + c.balanceDelta) : a,
+        a.id == session.accountId
+            ? a.copyWith(balance: a.balance + c.balanceDelta)
+            : a,
     ];
     state = state.copyWith(transactions: txs, accounts: accounts);
   }
@@ -82,23 +91,30 @@ class FinanceNotifier extends Notifier<FinanceState> {
       state = state.copyWith(profile: profile);
 
   void reorderAccounts(List<String> orderedIds) {
-    state = state.copyWith(accounts: [
-      for (final a in state.accounts) a.copyWith(order: orderedIds.indexOf(a.id)),
-    ]);
+    state = state.copyWith(
+      accounts: [
+        for (final a in state.accounts)
+          a.copyWith(order: orderedIds.indexOf(a.id)),
+      ],
+    );
   }
 
   /// Tandai tagihan lunas (1-tap) → maju ke siklus berikutnya.
   void markCommitmentPaid(String id) {
-    state = state.copyWith(commitments: [
-      for (final c in state.commitments)
-        if (c.id == id)
-          c.copyWith(
-            isPaidThisCycle: true,
-            remainingTenor: c.remainingTenor == null ? null : c.remainingTenor! - 1,
-          )
-        else
-          c,
-    ]);
+    state = state.copyWith(
+      commitments: [
+        for (final c in state.commitments)
+          if (c.id == id)
+            c.copyWith(
+              isPaidThisCycle: true,
+              remainingTenor: c.remainingTenor == null
+                  ? null
+                  : c.remainingTenor! - 1,
+            )
+          else
+            c,
+      ],
+    );
   }
 }
 
@@ -142,7 +158,14 @@ final topCategoriesProvider = Provider<List<String>>((ref) {
   }
   final ranked = counts.keys.toList()
     ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
-  for (final fallback in ['food', 'transport', 'shopping', 'bills', 'coffee', 'other']) {
+  for (final fallback in [
+    'food',
+    'transport',
+    'shopping',
+    'bills',
+    'coffee',
+    'other',
+  ]) {
     if (!ranked.contains(fallback)) ranked.add(fallback);
   }
   return ranked.take(5).toList();

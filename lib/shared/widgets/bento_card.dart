@@ -45,9 +45,9 @@ class BentoCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: t.textMuted,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: t.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ?trailing,
@@ -64,7 +64,8 @@ class BentoCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: br,
         side: BorderSide(
-            color: accent?.withValues(alpha: 0.45) ?? t.borderSubtle),
+          color: accent?.withValues(alpha: 0.45) ?? t.borderSubtle,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),

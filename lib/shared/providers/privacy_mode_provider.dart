@@ -4,8 +4,9 @@ import 'preferences_provider.dart';
 
 /// Privacy Mode global (SECURITY.md §3). Saat `true`, seluruh nominal di UI
 /// dan teks notifikasi lokal wajib disamarkan.
-final privacyModeProvider =
-    NotifierProvider<PrivacyModeNotifier, bool>(PrivacyModeNotifier.new);
+final privacyModeProvider = NotifierProvider<PrivacyModeNotifier, bool>(
+  PrivacyModeNotifier.new,
+);
 
 class PrivacyModeNotifier extends Notifier<bool> {
   @override

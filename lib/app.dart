@@ -18,7 +18,8 @@ class AkarSakuApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => AppLockGate(child: child ?? const SizedBox()),
+      builder: (context, child) =>
+          AppLockGate(child: child ?? const SizedBox()),
     );
   }
 }

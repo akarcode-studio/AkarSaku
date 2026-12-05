@@ -32,7 +32,11 @@ class TransactionTile extends StatelessWidget {
               color: AppTokens.brandEmerald.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(categoryIcon(cat.id), size: 20, color: AppTokens.brandEmerald),
+            child: Icon(
+              categoryIcon(cat.id),
+              size: 20,
+              color: AppTokens.brandEmerald,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -42,16 +46,22 @@ class TransactionTile extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(tx.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(
+                        tx.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
                     if (tx.isVerifiedByPdf) ...[
                       const SizedBox(width: 4),
                       const Tooltip(
                         message: 'Terverifikasi PDF',
-                        child: Icon(Icons.verified_rounded, size: 14, color: AppTokens.brandEmerald),
+                        child: Icon(
+                          Icons.verified_rounded,
+                          size: 14,
+                          color: AppTokens.brandEmerald,
+                        ),
                       ),
                     ],
                   ],
@@ -60,7 +70,8 @@ class TransactionTile extends StatelessWidget {
                   [cat.name, ?accountName, '$hh:$mm'].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.textMuted),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: t.textMuted),
                 ),
               ],
             ),

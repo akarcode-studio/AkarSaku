@@ -25,7 +25,11 @@ abstract final class InstallmentSimulator {
   static InstallmentSimulation simulate(int price, int tenorMonths) {
     if (price <= 0) throw ArgumentError.value(price, 'price', 'harus > 0');
     if (!tenors.contains(tenorMonths)) {
-      throw ArgumentError.value(tenorMonths, 'tenorMonths', 'harus salah satu dari $tenors');
+      throw ArgumentError.value(
+        tenorMonths,
+        'tenorMonths',
+        'harus salah satu dari $tenors',
+      );
     }
     final monthly = ceilDiv(price, tenorMonths);
     return InstallmentSimulation(

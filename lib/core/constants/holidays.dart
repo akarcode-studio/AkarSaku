@@ -101,8 +101,10 @@ ShiftedDueDate shiftDueDateToWorkingDay(
 }) {
   final original = DateHelpers.dateOnly(due);
   var d = original;
-  while (IndonesianHolidays.isNonWorkingDay(d,
-      includeCutiBersama: includeCutiBersama)) {
+  while (IndonesianHolidays.isNonWorkingDay(
+    d,
+    includeCutiBersama: includeCutiBersama,
+  )) {
     d = DateTime(d.year, d.month, d.day + 1);
   }
   return ShiftedDueDate(original: original, effective: d);

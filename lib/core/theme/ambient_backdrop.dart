@@ -17,11 +17,11 @@ enum AmbientPreset {
 
   /// Dua warna glow radial (null untuk Minimal).
   List<Color>? get glowColors => switch (this) {
-        AmbientPreset.minimal => null,
-        AmbientPreset.aurora => const [AppTokens.brandEmerald, Color(0xFF0EA5E9)],
-        AmbientPreset.midnight => const [Color(0xFF6366F1), Color(0xFF06B6D4)],
-        AmbientPreset.forest => const [AppTokens.brandDeep, Color(0xFF14B8A6)],
-      };
+    AmbientPreset.minimal => null,
+    AmbientPreset.aurora => const [AppTokens.brandEmerald, Color(0xFF0EA5E9)],
+    AmbientPreset.midnight => const [Color(0xFF6366F1), Color(0xFF06B6D4)],
+    AmbientPreset.forest => const [AppTokens.brandDeep, Color(0xFF14B8A6)],
+  };
 }
 
 /// Latar layar: canvas polos + 2 radial glow (opacity 12–18%).
@@ -68,14 +68,14 @@ class _Glow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: alignment,
-              radius: 1.0,
-              colors: [color, color.withValues(alpha: 0)],
-            ),
-          ),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: alignment,
+          radius: 1.0,
+          colors: [color, color.withValues(alpha: 0)],
         ),
-      );
+      ),
+    ),
+  );
 }

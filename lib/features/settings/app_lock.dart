@@ -20,20 +20,27 @@ class BiometricLockEnabled extends Notifier<bool> {
     final supported = await auth.isDeviceSupported();
     if (!supported) return false;
     final ok = await auth.authenticate(
-        localizedReason: 'Konfirmasi untuk mengaktifkan kunci AkarSaku');
+      localizedReason: 'Konfirmasi untuk mengaktifkan kunci AkarSaku',
+    );
     if (!ok) return false;
     state = true;
-    await ref.read(sharedPreferencesProvider).setBool(PrefKeys.biometricLock, true);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setBool(PrefKeys.biometricLock, true);
     return true;
   }
 
   Future<void> disable() async {
     state = false;
-    await ref.read(sharedPreferencesProvider).setBool(PrefKeys.biometricLock, false);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setBool(PrefKeys.biometricLock, false);
   }
 }
 
-final localAuthProvider = Provider<LocalAuthentication>((_) => LocalAuthentication());
+final localAuthProvider = Provider<LocalAuthentication>(
+  (_) => LocalAuthentication(),
+);
 
 /// Membungkus app: saat kembali dari background (dan kunci aktif), tampilkan
 /// layar kunci biometrik + buramkan konten di app switcher.
@@ -87,7 +94,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     if (_authInProgress) return;
     _authInProgress = true;
     try {
-      final ok = await ref.read(localAuthProvider).authenticate(
+      final ok = await ref
+          .read(localAuthProvider)
+          .authenticate(
             localizedReason: 'Buka AkarSaku',
             persistAcrossBackgrounding: true,
           );
@@ -113,14 +122,27 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_rounded, color: Colors.white, size: 40),
+                    const Icon(
+                      Icons.lock_rounded,
+                      color: Colors.white,
+                      size: 40,
+                    ),
                     const SizedBox(height: 12),
-                    const Text('AkarSaku terkunci',
-                        style: TextStyle(color: Colors.white, fontSize: 18,
-                            fontWeight: FontWeight.w700, decoration: TextDecoration.none)),
+                    const Text(
+                      'AkarSaku terkunci',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
                     if (_locked) ...[
                       const SizedBox(height: 16),
-                      FilledButton(onPressed: _unlock, child: const Text('Buka')),
+                      FilledButton(
+                        onPressed: _unlock,
+                        child: const Text('Buka'),
+                      ),
                     ],
                   ],
                 ),

@@ -8,7 +8,12 @@ import '../providers/privacy_mode_provider.dart';
 /// Kerangka layar tab: judul besar, tombol Privacy Mode 1-tap & Pengaturan,
 /// konten scroll dengan padding bawah untuk nav kapsul.
 class TabScreen extends ConsumerWidget {
-  const TabScreen({super.key, required this.title, required this.children, this.subtitle});
+  const TabScreen({
+    super.key,
+    required this.title,
+    required this.children,
+    this.subtitle,
+  });
 
   final String title;
   final String? subtitle;
@@ -23,7 +28,12 @@ class TabScreen extends ConsumerWidget {
       child: CustomScrollView(
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(AppTokens.screenPadding, 12, 8, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.screenPadding,
+              12,
+              8,
+              8,
+            ),
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
@@ -32,18 +42,31 @@ class TabScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (subtitle != null)
-                          Text(subtitle!,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.textMuted)),
-                        Text(title,
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                          Text(
+                            subtitle!,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: t.textMuted),
+                          ),
+                        Text(
+                          title,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                       ],
                     ),
                   ),
                   IconButton(
                     key: const Key('privacy-toggle'),
-                    tooltip: privacy ? 'Tampilkan nominal' : 'Sembunyikan nominal',
-                    onPressed: () => ref.read(privacyModeProvider.notifier).toggle(),
-                    icon: Icon(privacy ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                    tooltip: privacy
+                        ? 'Tampilkan nominal'
+                        : 'Sembunyikan nominal',
+                    onPressed: () =>
+                        ref.read(privacyModeProvider.notifier).toggle(),
+                    icon: Icon(
+                      privacy
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Pengaturan',
@@ -55,11 +78,17 @@ class TabScreen extends ConsumerWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(AppTokens.screenPadding, 4, AppTokens.screenPadding, 120),
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.screenPadding,
+              4,
+              AppTokens.screenPadding,
+              120,
+            ),
             sliver: SliverList.separated(
               itemCount: children.length,
               itemBuilder: (_, i) => children[i],
-              separatorBuilder: (_, _) => const SizedBox(height: AppTokens.bentoGap),
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppTokens.bentoGap),
             ),
           ),
         ],

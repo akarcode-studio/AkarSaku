@@ -2,10 +2,11 @@
 abstract final class DateHelpers {
   static DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static int daysBetween(DateTime from, DateTime to) =>
-      DateTime.utc(to.year, to.month, to.day)
-          .difference(DateTime.utc(from.year, from.month, from.day))
-          .inDays;
+  static int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
   /// Jarak absolut dalam hari kalender.
   static int absDayDistance(DateTime a, DateTime b) => daysBetween(a, b).abs();

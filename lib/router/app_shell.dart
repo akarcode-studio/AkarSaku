@@ -22,7 +22,8 @@ class AppShell extends ConsumerWidget {
         bottomNavigationBar: FloatingCapsuleNavBar(
           items: FloatingCapsuleNavBar.defaultItems,
           currentIndex: shell.currentIndex,
-          onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onTap: (i) =>
+              shell.goBranch(i, initialLocation: i == shell.currentIndex),
           onCenterTap: () => CaptureBottomSheet.show(context),
         ),
       ),

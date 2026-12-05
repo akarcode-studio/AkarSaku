@@ -32,7 +32,9 @@ class SettingsScreen extends ConsumerWidget {
           ),
           SwitchListTile(
             title: const Text('Kunci Biometrik'),
-            subtitle: const Text('Face ID / sidik jari saat app dibuka kembali'),
+            subtitle: const Text(
+              'Face ID / sidik jari saat app dibuka kembali',
+            ),
             value: lock,
             onChanged: (v) async {
               final n = ref.read(biometricLockEnabledProvider.notifier);
@@ -40,7 +42,11 @@ class SettingsScreen extends ConsumerWidget {
                 final ok = await n.enable(ref.read(localAuthProvider));
                 if (!ok && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Biometrik tidak tersedia di perangkat ini')),
+                    const SnackBar(
+                      content: Text(
+                        'Biometrik tidak tersedia di perangkat ini',
+                      ),
+                    ),
                   );
                 }
               } else {
@@ -51,12 +57,19 @@ class SettingsScreen extends ConsumerWidget {
           const Divider(),
           ListTile(
             title: const Text('Jenis penghasilan'),
-            subtitle: Text('Cadangan ${(profile.incomeType.reserveFactor * 100).round()}%'),
+            subtitle: Text(
+              'Cadangan ${(profile.incomeType.reserveFactor * 100).round()}%',
+            ),
             trailing: DropdownButton<IncomeType>(
               value: profile.incomeType,
               underline: const SizedBox(),
-              items: [for (final i in IncomeType.values) DropdownMenuItem(value: i, child: Text(i.label))],
-              onChanged: (v) => ref.read(financeProvider.notifier).updateProfile(profile.copyWith(incomeType: v)),
+              items: [
+                for (final i in IncomeType.values)
+                  DropdownMenuItem(value: i, child: Text(i.label)),
+              ],
+              onChanged: (v) => ref
+                  .read(financeProvider.notifier)
+                  .updateProfile(profile.copyWith(incomeType: v)),
             ),
           ),
           ListTile(
@@ -64,8 +77,13 @@ class SettingsScreen extends ConsumerWidget {
             trailing: DropdownButton<int>(
               value: profile.paydayDate,
               underline: const SizedBox(),
-              items: [for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text('$d'))],
-              onChanged: (v) => ref.read(financeProvider.notifier).updateProfile(profile.copyWith(paydayDate: v)),
+              items: [
+                for (var d = 1; d <= 31; d++)
+                  DropdownMenuItem(value: d, child: Text('$d')),
+              ],
+              onChanged: (v) => ref
+                  .read(financeProvider.notifier)
+                  .updateProfile(profile.copyWith(paydayDate: v)),
             ),
           ),
           const Divider(),
@@ -74,29 +92,45 @@ class SettingsScreen extends ConsumerWidget {
             trailing: SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
               segments: const [
-                ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_rounded)),
-                ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_rounded)),
-                ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_rounded)),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.light_mode_rounded),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.brightness_auto_rounded),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.dark_mode_rounded),
+                ),
               ],
               selected: {mode},
-              onSelectionChanged: (v) => ref.read(themeModeProvider.notifier).set(v.first),
+              onSelectionChanged: (v) =>
+                  ref.read(themeModeProvider.notifier).set(v.first),
             ),
           ),
           ListTile(
             title: const Text('Latar ambien'),
-            subtitle: Wrap(spacing: 6, children: [
-              for (final p in AmbientPreset.values)
-                ChoiceChip(
-                  label: Text(p.label),
-                  selected: p == preset,
-                  onSelected: (_) => ref.read(ambientPresetProvider.notifier).set(p),
-                ),
-            ]),
+            subtitle: Wrap(
+              spacing: 6,
+              children: [
+                for (final p in AmbientPreset.values)
+                  ChoiceChip(
+                    label: Text(p.label),
+                    selected: p == preset,
+                    onSelected: (_) =>
+                        ref.read(ambientPresetProvider.notifier).set(p),
+                  ),
+              ],
+            ),
           ),
           const Divider(),
           const ListTile(
             title: Text('Mode Demo'),
-            subtitle: Text('Data contoh lokal. Sinkronisasi Firebase aktif setelah proyek Firebase dikonfigurasi.'),
+            subtitle: Text(
+              'Data contoh lokal. Sinkronisasi Firebase aktif setelah proyek Firebase dikonfigurasi.',
+            ),
           ),
         ],
       ),

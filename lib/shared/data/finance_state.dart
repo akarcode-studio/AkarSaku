@@ -49,13 +49,12 @@ class FinanceState {
     List<Commitment>? commitments,
     List<Goal>? goals,
     List<Budget>? budgets,
-  }) =>
-      FinanceState(
-        profile: profile ?? this.profile,
-        accounts: accounts ?? this.accounts,
-        transactions: transactions ?? this.transactions,
-        commitments: commitments ?? this.commitments,
-        goals: goals ?? this.goals,
-        budgets: budgets ?? this.budgets,
-      );
+  }) => FinanceState(
+    profile: profile ?? this.profile,
+    accounts: accounts ?? this.accounts,
+    transactions: transactions ?? this.transactions,
+    commitments: commitments ?? this.commitments,
+    goals: goals ?? this.goals,
+    budgets: budgets ?? this.budgets,
+  );
 }

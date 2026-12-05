@@ -51,8 +51,13 @@ class PrivacyAmountText extends ConsumerWidget {
     final privacy = ref.watch(privacyModeProvider);
     final base = style ?? DefaultTextStyle.of(context).style;
     final text = Text(
-      render(amount,
-          privacy: privacy, currency: currency, signed: signed, compact: compact),
+      render(
+        amount,
+        privacy: privacy,
+        currency: currency,
+        signed: signed,
+        compact: compact,
+      ),
       style: AppTheme.money(color == null ? base : base.copyWith(color: color)),
       maxLines: 1,
       softWrap: false,

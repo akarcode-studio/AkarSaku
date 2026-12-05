@@ -19,7 +19,10 @@ void main() {
 
     test('mata uang dengan minor unit', () {
       expect(CurrencyFormatter.format(1050, currency: 'USD'), r'US$ 10,50');
-      expect(CurrencyFormatter.format(123456789, currency: 'SGD'), r'S$ 1.234.567,89');
+      expect(
+        CurrencyFormatter.format(123456789, currency: 'SGD'),
+        r'S$ 1.234.567,89',
+      );
       expect(CurrencyFormatter.format(5, currency: 'EUR'), '€ 0,05');
       expect(CurrencyFormatter.format(1500, currency: 'JPY'), '¥ 1.500');
     });

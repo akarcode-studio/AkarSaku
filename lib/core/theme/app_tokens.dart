@@ -92,14 +92,13 @@ class AkarColors extends ThemeExtension<AkarColors> {
     Color? borderSubtle,
     Color? textPrimary,
     Color? textMuted,
-  }) =>
-      AkarColors(
-        bgCanvas: bgCanvas ?? this.bgCanvas,
-        bgCard: bgCard ?? this.bgCard,
-        borderSubtle: borderSubtle ?? this.borderSubtle,
-        textPrimary: textPrimary ?? this.textPrimary,
-        textMuted: textMuted ?? this.textMuted,
-      );
+  }) => AkarColors(
+    bgCanvas: bgCanvas ?? this.bgCanvas,
+    bgCard: bgCard ?? this.bgCard,
+    borderSubtle: borderSubtle ?? this.borderSubtle,
+    textPrimary: textPrimary ?? this.textPrimary,
+    textMuted: textMuted ?? this.textMuted,
+  );
 
   @override
   AkarColors lerp(AkarColors? other, double t) {

@@ -5,24 +5,28 @@ abstract final class CurrencyFormatter {
 
   /// Jumlah digit desimal (minor unit) per mata uang ISO 4217.
   static int minorDigits(String currency) => switch (currency) {
-        'IDR' || 'JPY' || 'KRW' || 'VND' => 0,
-        _ => 2,
-      };
+    'IDR' || 'JPY' || 'KRW' || 'VND' => 0,
+    _ => 2,
+  };
 
   static String symbol(String currency) => switch (currency) {
-        'IDR' => 'Rp',
-        'USD' => r'US$',
-        'SGD' => r'S$',
-        'EUR' => '€',
-        'JPY' => '¥',
-        'GBP' => '£',
-        'MYR' => 'RM',
-        _ => currency,
-      };
+    'IDR' => 'Rp',
+    'USD' => r'US$',
+    'SGD' => r'S$',
+    'EUR' => '€',
+    'JPY' => '¥',
+    'GBP' => '£',
+    'MYR' => 'RM',
+    _ => currency,
+  };
 
   /// Contoh: `format(9999999999)` → `Rp 9.999.999.999`;
   /// `format(-125000)` → `-Rp 125.000`; `format(1050, currency: 'USD')` → `US$ 10,50`.
-  static String format(int amount, {String currency = 'IDR', bool signed = false}) {
+  static String format(
+    int amount, {
+    String currency = 'IDR',
+    bool signed = false,
+  }) {
     final digits = minorDigits(currency);
     final negative = amount < 0;
     final abs = amount.abs();

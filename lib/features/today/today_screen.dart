@@ -58,7 +58,10 @@ class TodayScreen extends ConsumerWidget {
               : Column(
                   children: [
                     for (final tx in recent)
-                      TransactionTile(tx: tx, accountName: s.accountById(tx.accountId)?.name),
+                      TransactionTile(
+                        tx: tx,
+                        accountName: s.accountById(tx.accountId)?.name,
+                      ),
                   ],
                 ),
         ),
@@ -92,16 +95,29 @@ class _HeroAllowance extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Jatah Harian',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: t.textMuted, fontWeight: FontWeight.w600)),
+              Text(
+                'Jatah Harian',
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: t.textMuted, fontWeight: FontWeight.w600),
+              ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                 ),
-                child: Text(label, style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 12)),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: accent,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             ],
           ),
@@ -113,25 +129,33 @@ class _HeroAllowance extends StatelessWidget {
               key: const Key('hero-allowance'),
               fit: true,
               color: a.isDeficit ? AppTokens.semanticRose : null,
-              style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context).textTheme.displaySmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           const SizedBox(height: 6),
           if (a.isDeficit)
             Row(
               children: [
-                Text('Defisit / Hentikan Pengeluaran Non-Esensial · ',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTokens.semanticRose)),
+                Text(
+                  'Defisit / Hentikan Pengeluaran Non-Esensial · ',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppTokens.semanticRose),
+                ),
                 Flexible(
-                  child: PrivacyAmountText(-a.deficitAmount,
-                      style: Theme.of(context).textTheme.bodySmall, color: AppTokens.semanticRose),
+                  child: PrivacyAmountText(
+                    -a.deficitAmount,
+                    style: Theme.of(context).textTheme.bodySmall,
+                    color: AppTokens.semanticRose,
+                  ),
                 ),
               ],
             )
           else
             Text(
               '${a.daysUntilPayday} hari s/d gajian · cadangan ${a.reserveBps ~/ 100}% sudah disisihkan',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.textMuted),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: t.textMuted),
             ),
         ],
       ),
@@ -160,22 +184,36 @@ class _BestCardTile extends ConsumerWidget {
         child: Icon(categoryIcon(cat), size: 18, color: t.textMuted),
       ),
       child: recs.isEmpty
-          ? Text('Belum ada kartu kredit.', style: TextStyle(color: t.textMuted))
+          ? Text(
+              'Belum ada kartu kredit.',
+              style: TextStyle(color: t.textMuted),
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(recs.first.account.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  recs.first.account.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   recs.first.capReached
                       ? 'Cap reward penuh'
                       : 'Reward ${(recs.first.rewardBps / 100).toStringAsFixed(recs.first.rewardBps % 100 == 0 ? 0 : 1)}%',
-                  style: TextStyle(color: recs.first.capReached ? AppTokens.semanticAmber : AppTokens.brandEmerald, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: recs.first.capReached
+                        ? AppTokens.semanticAmber
+                        : AppTokens.brandEmerald,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                Text('${recs.first.interestFreeDays} hari bebas bunga',
-                    style: TextStyle(color: t.textMuted, fontSize: 12)),
+                Text(
+                  '${recs.first.interestFreeDays} hari bebas bunga',
+                  style: TextStyle(color: t.textMuted, fontSize: 12),
+                ),
               ],
             ),
     );
@@ -190,13 +228,27 @@ class _NearestBillTile extends ConsumerWidget {
     final s = ref.watch(financeProvider);
     final today = DateHelpers.dateOnly(ref.watch(clockProvider)());
     final t = context.tokens;
-    final upcoming = s.commitments
-        .map((c) => (c, c.occurrencesBetween(today, DateTime(today.year + 1, today.month, today.day)).firstOrNull))
-        .where((e) => e.$2 != null)
-        .toList()
-      ..sort((a, b) => a.$2!.compareTo(b.$2!));
+    final upcoming =
+        s.commitments
+            .map(
+              (c) => (
+                c,
+                c
+                    .occurrencesBetween(
+                      today,
+                      DateTime(today.year + 1, today.month, today.day),
+                    )
+                    .firstOrNull,
+              ),
+            )
+            .where((e) => e.$2 != null)
+            .toList()
+          ..sort((a, b) => a.$2!.compareTo(b.$2!));
     if (upcoming.isEmpty) {
-      return BentoCard(title: 'Tagihan Terdekat', child: Text('Tidak ada tagihan.', style: TextStyle(color: t.textMuted)));
+      return BentoCard(
+        title: 'Tagihan Terdekat',
+        child: Text('Tidak ada tagihan.', style: TextStyle(color: t.textMuted)),
+      );
     }
     final (Commitment c, DateTime? due) = upcoming.first;
     final days = DateHelpers.daysBetween(today, due!);
@@ -207,21 +259,38 @@ class _NearestBillTile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-          PrivacyAmountText(c.amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           Text(
-            days == 0 ? 'Hari ini' : '$days hari lagi${IndonesianHolidays.isNonWorkingDay(due) ? ' · hari libur' : ''}',
-            style: TextStyle(color: soon ? AppTokens.semanticAmber : t.textMuted, fontSize: 12),
+            c.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          PrivacyAmountText(
+            c.amount,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          Text(
+            days == 0
+                ? 'Hari ini'
+                : '$days hari lagi${IndonesianHolidays.isNonWorkingDay(due) ? ' · hari libur' : ''}',
+            style: TextStyle(
+              color: soon ? AppTokens.semanticAmber : t.textMuted,
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(
             height: 30,
             child: FilledButton.tonal(
-              style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
               onPressed: () {
                 HapticFeedback.mediumImpact();
                 ref.read(financeProvider.notifier).markCommitmentPaid(c.id);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${c.title} ditandai lunas')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${c.title} ditandai lunas')),
+                );
               },
               child: const Text('Lunas', style: TextStyle(fontSize: 12)),
             ),
@@ -240,26 +309,46 @@ class _SummaryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = allowance;
     Widget cell(String label, int amount, {Color? color}) => BentoCard(
-          title: label,
-          child: SizedBox(
-            width: double.infinity,
-            child: PrivacyAmountText(amount,
-                fit: true, color: color, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          ),
-        );
+      title: label,
+      child: SizedBox(
+        width: double.infinity,
+        child: PrivacyAmountText(
+          amount,
+          fit: true,
+          color: color,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
     return Column(
       children: [
-        Row(children: [
-          Expanded(child: cell('Saldo Likuid', a.liquidBalance)),
-          const SizedBox(width: AppTokens.bentoGap),
-          Expanded(child: cell('Tagihan CC', a.creditCardDue, color: a.creditCardDue > 0 ? AppTokens.semanticRose : null)),
-        ]),
+        Row(
+          children: [
+            Expanded(child: cell('Saldo Likuid', a.liquidBalance)),
+            const SizedBox(width: AppTokens.bentoGap),
+            Expanded(
+              child: cell(
+                'Tagihan CC',
+                a.creditCardDue,
+                color: a.creditCardDue > 0 ? AppTokens.semanticRose : null,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: AppTokens.bentoGap),
-        Row(children: [
-          Expanded(child: cell('Kewajiban s/d Gajian', a.commitmentsDue)),
-          const SizedBox(width: AppTokens.bentoGap),
-          Expanded(child: cell('Alokasi Tabungan', a.goalAllocation, color: AppTokens.brandEmerald)),
-        ]),
+        Row(
+          children: [
+            Expanded(child: cell('Kewajiban s/d Gajian', a.commitmentsDue)),
+            const SizedBox(width: AppTokens.bentoGap),
+            Expanded(
+              child: cell(
+                'Alokasi Tabungan',
+                a.goalAllocation,
+                color: AppTokens.brandEmerald,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

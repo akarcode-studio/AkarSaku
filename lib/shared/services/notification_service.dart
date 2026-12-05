@@ -49,7 +49,12 @@ class NotificationService {
   }) async {
     await init();
     for (final (offset, dueToday) in [(1, false), (0, true)]) {
-      final day = DateTime(dueDate.year, dueDate.month, dueDate.day - offset, 9);
+      final day = DateTime(
+        dueDate.year,
+        dueDate.month,
+        dueDate.day - offset,
+        9,
+      );
       final when = tz.TZDateTime.from(day, tz.local);
       if (when.isBefore(tz.TZDateTime.now(tz.local))) continue;
       final copy = NotificationCopy.billDue(
@@ -83,11 +88,16 @@ class NotificationService {
       privacyMode: _privacy,
     );
     await _plugin.show(
-        id: id, title: copy.title, body: copy.body, notificationDetails: _details);
+      id: id,
+      title: copy.title,
+      body: copy.body,
+      notificationDetails: _details,
+    );
   }
 
   Future<void> cancelAll() => _plugin.cancelAll();
 }
 
-final notificationServiceProvider =
-    Provider<NotificationService>(NotificationService.new);
+final notificationServiceProvider = Provider<NotificationService>(
+  NotificationService.new,
+);

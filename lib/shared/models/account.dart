@@ -71,32 +71,32 @@ class CreditCardMeta {
       : (rewardCapMonthly - rewardEarnedThisMonth).clamp(0, rewardCapMonthly);
 
   Map<String, Object?> toMap() => {
-        'billingDate': billingDate,
-        'dueDate': dueDate,
-        'rewardCapMonthly': rewardCapMonthly,
-        'rewardEarnedThisMonth': rewardEarnedThisMonth,
-        'rewardRatesBps': rewardRatesBps,
-        'defaultRewardBps': defaultRewardBps,
-        'consecutiveFullPaidCycles': consecutiveFullPaidCycles,
-        'isLooseDebtMode': isLooseDebtMode,
-        'creditLimit': creditLimit,
-        'monthlyInterestBps': monthlyInterestBps,
-      };
+    'billingDate': billingDate,
+    'dueDate': dueDate,
+    'rewardCapMonthly': rewardCapMonthly,
+    'rewardEarnedThisMonth': rewardEarnedThisMonth,
+    'rewardRatesBps': rewardRatesBps,
+    'defaultRewardBps': defaultRewardBps,
+    'consecutiveFullPaidCycles': consecutiveFullPaidCycles,
+    'isLooseDebtMode': isLooseDebtMode,
+    'creditLimit': creditLimit,
+    'monthlyInterestBps': monthlyInterestBps,
+  };
 
   factory CreditCardMeta.fromMap(Map<String, Object?> m) => CreditCardMeta(
-        billingDate: m['billingDate'] as int,
-        dueDate: m['dueDate'] as int,
-        rewardCapMonthly: (m['rewardCapMonthly'] as int?) ?? 0,
-        rewardEarnedThisMonth: (m['rewardEarnedThisMonth'] as int?) ?? 0,
-        rewardRatesBps: Map<String, int>.from(
-            (m['rewardRatesBps'] as Map?) ?? const <String, int>{}),
-        defaultRewardBps: (m['defaultRewardBps'] as int?) ?? 0,
-        consecutiveFullPaidCycles:
-            (m['consecutiveFullPaidCycles'] as int?) ?? 0,
-        isLooseDebtMode: (m['isLooseDebtMode'] as bool?) ?? false,
-        creditLimit: (m['creditLimit'] as int?) ?? 0,
-        monthlyInterestBps: (m['monthlyInterestBps'] as int?) ?? 175,
-      );
+    billingDate: m['billingDate'] as int,
+    dueDate: m['dueDate'] as int,
+    rewardCapMonthly: (m['rewardCapMonthly'] as int?) ?? 0,
+    rewardEarnedThisMonth: (m['rewardEarnedThisMonth'] as int?) ?? 0,
+    rewardRatesBps: Map<String, int>.from(
+      (m['rewardRatesBps'] as Map?) ?? const <String, int>{},
+    ),
+    defaultRewardBps: (m['defaultRewardBps'] as int?) ?? 0,
+    consecutiveFullPaidCycles: (m['consecutiveFullPaidCycles'] as int?) ?? 0,
+    isLooseDebtMode: (m['isLooseDebtMode'] as bool?) ?? false,
+    creditLimit: (m['creditLimit'] as int?) ?? 0,
+    monthlyInterestBps: (m['monthlyInterestBps'] as int?) ?? 175,
+  );
 }
 
 @immutable
@@ -142,54 +142,52 @@ class Account {
     int? completenessPct,
     DateTime? lastReconciledAt,
     CreditCardMeta? ccMeta,
-  }) =>
-      Account(
-        id: id,
-        name: name ?? this.name,
-        type: type,
-        currency: currency,
-        balance: balance ?? this.balance,
-        order: order ?? this.order,
-        maskedNumber: maskedNumber,
-        expiry: expiry,
-        cardTheme: cardTheme,
-        completenessPct: completenessPct ?? this.completenessPct,
-        lastReconciledAt: lastReconciledAt ?? this.lastReconciledAt,
-        ccMeta: ccMeta ?? this.ccMeta,
-        bankCode: bankCode,
-      );
+  }) => Account(
+    id: id,
+    name: name ?? this.name,
+    type: type,
+    currency: currency,
+    balance: balance ?? this.balance,
+    order: order ?? this.order,
+    maskedNumber: maskedNumber,
+    expiry: expiry,
+    cardTheme: cardTheme,
+    completenessPct: completenessPct ?? this.completenessPct,
+    lastReconciledAt: lastReconciledAt ?? this.lastReconciledAt,
+    ccMeta: ccMeta ?? this.ccMeta,
+    bankCode: bankCode,
+  );
 
   Map<String, Object?> toMap() => {
-        'name': name,
-        'type': type.wire,
-        'currency': currency,
-        'balance': balance,
-        'order': order,
-        'maskedNumber': maskedNumber,
-        'expiry': expiry,
-        'cardTheme': cardTheme,
-        'completenessPct': completenessPct,
-        'lastReconciledAt': lastReconciledAt,
-        'ccMeta': ccMeta?.toMap(),
-        'bankCode': bankCode,
-      };
+    'name': name,
+    'type': type.wire,
+    'currency': currency,
+    'balance': balance,
+    'order': order,
+    'maskedNumber': maskedNumber,
+    'expiry': expiry,
+    'cardTheme': cardTheme,
+    'completenessPct': completenessPct,
+    'lastReconciledAt': lastReconciledAt,
+    'ccMeta': ccMeta?.toMap(),
+    'bankCode': bankCode,
+  };
 
   factory Account.fromMap(String id, Map<String, Object?> m) => Account(
-        id: id,
-        name: m['name'] as String,
-        type: AccountType.fromWire(m['type'] as String),
-        currency: (m['currency'] as String?) ?? 'IDR',
-        balance: m['balance'] as int,
-        order: (m['order'] as int?) ?? 0,
-        maskedNumber: m['maskedNumber'] as String?,
-        expiry: m['expiry'] as String?,
-        cardTheme: (m['cardTheme'] as String?) ?? 'emerald',
-        completenessPct: (m['completenessPct'] as int?) ?? 0,
-        lastReconciledAt: m['lastReconciledAt'] as DateTime?,
-        ccMeta: m['ccMeta'] == null
-            ? null
-            : CreditCardMeta.fromMap(
-                Map<String, Object?>.from(m['ccMeta'] as Map)),
-        bankCode: m['bankCode'] as String?,
-      );
+    id: id,
+    name: m['name'] as String,
+    type: AccountType.fromWire(m['type'] as String),
+    currency: (m['currency'] as String?) ?? 'IDR',
+    balance: m['balance'] as int,
+    order: (m['order'] as int?) ?? 0,
+    maskedNumber: m['maskedNumber'] as String?,
+    expiry: m['expiry'] as String?,
+    cardTheme: (m['cardTheme'] as String?) ?? 'emerald',
+    completenessPct: (m['completenessPct'] as int?) ?? 0,
+    lastReconciledAt: m['lastReconciledAt'] as DateTime?,
+    ccMeta: m['ccMeta'] == null
+        ? null
+        : CreditCardMeta.fromMap(Map<String, Object?>.from(m['ccMeta'] as Map)),
+    bankCode: m['bankCode'] as String?,
+  );
 }

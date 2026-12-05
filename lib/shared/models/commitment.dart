@@ -67,36 +67,39 @@ class Commitment {
   }
 
   DateTime? _advance(DateTime d) => switch (frequency) {
-        Frequency.daily => DateTime(d.year, d.month, d.day + 1),
-        Frequency.weekly => DateTime(d.year, d.month, d.day + 7),
-        Frequency.monthly => DateTime(d.year, d.month + 1, d.day),
-        Frequency.yearly => DateTime(d.year + 1, d.month, d.day),
-        Frequency.once => null,
-      };
+    Frequency.daily => DateTime(d.year, d.month, d.day + 1),
+    Frequency.weekly => DateTime(d.year, d.month, d.day + 7),
+    Frequency.monthly => DateTime(d.year, d.month + 1, d.day),
+    Frequency.yearly => DateTime(d.year + 1, d.month, d.day),
+    Frequency.once => null,
+  };
 
   /// Total kewajiban yang jatuh tempo dalam rentang [from, until).
   int totalDueBetween(DateTime from, DateTime until) =>
       occurrencesBetween(from, until).length * amount;
 
-  Commitment copyWith({DateTime? nextDueDate, bool? isPaidThisCycle, int? remainingTenor}) =>
-      Commitment(
-        id: id,
-        title: title,
-        type: type,
-        amount: amount,
-        frequency: frequency,
-        nextDueDate: nextDueDate ?? this.nextDueDate,
-        remainingTenor: remainingTenor ?? this.remainingTenor,
-        isPaidThisCycle: isPaidThisCycle ?? this.isPaidThisCycle,
-      );
+  Commitment copyWith({
+    DateTime? nextDueDate,
+    bool? isPaidThisCycle,
+    int? remainingTenor,
+  }) => Commitment(
+    id: id,
+    title: title,
+    type: type,
+    amount: amount,
+    frequency: frequency,
+    nextDueDate: nextDueDate ?? this.nextDueDate,
+    remainingTenor: remainingTenor ?? this.remainingTenor,
+    isPaidThisCycle: isPaidThisCycle ?? this.isPaidThisCycle,
+  );
 
   Map<String, Object?> toMap() => {
-        'title': title,
-        'type': type.wire,
-        'amount': amount,
-        'frequency': frequency.wire,
-        'nextDueDate': nextDueDate,
-        'remainingTenor': remainingTenor,
-        'isPaidThisCycle': isPaidThisCycle,
-      };
+    'title': title,
+    'type': type.wire,
+    'amount': amount,
+    'frequency': frequency.wire,
+    'nextDueDate': nextDueDate,
+    'remainingTenor': remainingTenor,
+    'isPaidThisCycle': isPaidThisCycle,
+  };
 }

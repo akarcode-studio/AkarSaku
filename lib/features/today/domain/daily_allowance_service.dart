@@ -41,8 +41,7 @@ class DailyAllowance {
   int get deficitAmount => isDeficit ? -freeBalance : 0;
 
   /// Cadangan total yang ditahan s/d gajian.
-  int get reserveTotal =>
-      isDeficit ? 0 : freeBalance * reserveBps ~/ 10000;
+  int get reserveTotal => isDeficit ? 0 : freeBalance * reserveBps ~/ 10000;
 
   AllowanceStatus get status {
     if (isDeficit) return AllowanceStatus.deficit;
@@ -87,15 +86,17 @@ abstract final class DailyAllowanceService {
     final goalAlloc = goals
         .where((g) => g.currentAmount < g.targetAmount)
         .fold<int>(0, (s, g) {
-      final remaining = g.targetAmount - g.currentAmount;
-      return s +
-          (g.monthlyContribution < remaining
-              ? g.monthlyContribution
-              : remaining);
-    });
+          final remaining = g.targetAmount - g.currentAmount;
+          return s +
+              (g.monthlyContribution < remaining
+                  ? g.monthlyContribution
+                  : remaining);
+        });
 
     final commitDue = commitments.fold<int>(
-        0, (s, c) => s + c.totalDueBetween(t, payday));
+      0,
+      (s, c) => s + c.totalDueBetween(t, payday),
+    );
 
     final free = liquid - goalAlloc - ccDue - commitDue;
     final r = profile.incomeType.reserveBps;

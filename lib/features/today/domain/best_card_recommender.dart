@@ -46,7 +46,9 @@ abstract final class BestCardRecommender {
     if (billing.isBefore(t)) {
       billing = DateHelpers.clampedDate(t.year, t.month + 1, m.billingDate);
     }
-    final dueMonth = m.dueDate > m.billingDate ? billing.month : billing.month + 1;
+    final dueMonth = m.dueDate > m.billingDate
+        ? billing.month
+        : billing.month + 1;
     return DateHelpers.clampedDate(billing.year, dueMonth, m.dueDate);
   }
 
@@ -80,22 +82,24 @@ abstract final class BestCardRecommender {
     final maxReward = raw.fold<int>(0, (s, r) => r.$3 > s ? r.$3 : s);
     final maxDays = raw.fold<int>(0, (s, r) => r.$5 > s ? r.$5 : s);
 
-    final out = [
-      for (final r in raw)
-        CardRecommendation(
-          account: r.$1,
-          rewardBps: r.$2,
-          expectedReward: r.$3,
-          capReached: r.$4,
-          interestFreeDays: r.$5,
-          dueDate: r.$6,
-          score: (maxReward == 0 ? 0 : r.$3 * rewardWeight ~/ maxReward) +
-              (maxDays == 0 ? 0 : r.$5 * graceWeight ~/ maxDays),
-        ),
-    ]..sort((a, b) {
-        final c = b.score.compareTo(a.score);
-        return c != 0 ? c : b.interestFreeDays.compareTo(a.interestFreeDays);
-      });
+    final out =
+        [
+          for (final r in raw)
+            CardRecommendation(
+              account: r.$1,
+              rewardBps: r.$2,
+              expectedReward: r.$3,
+              capReached: r.$4,
+              interestFreeDays: r.$5,
+              dueDate: r.$6,
+              score:
+                  (maxReward == 0 ? 0 : r.$3 * rewardWeight ~/ maxReward) +
+                  (maxDays == 0 ? 0 : r.$5 * graceWeight ~/ maxDays),
+            ),
+        ]..sort((a, b) {
+          final c = b.score.compareTo(a.score);
+          return c != 0 ? c : b.interestFreeDays.compareTo(a.interestFreeDays);
+        });
     return out;
   }
 }

@@ -48,10 +48,10 @@ class TransactionRecord {
   /// Efek bertanda terhadap saldo akun: expense → -, income → +.
   /// Untuk transfer, tanda ditentukan oleh `transferOut`.
   int signedAmount({bool transferOut = true}) => switch (type) {
-        TxType.expense => -amount,
-        TxType.income => amount,
-        TxType.transfer => transferOut ? -amount : amount,
-      };
+    TxType.expense => -amount,
+    TxType.income => amount,
+    TxType.transfer => transferOut ? -amount : amount,
+  };
 
   TransactionRecord copyWith({
     String? categoryId,
@@ -59,35 +59,34 @@ class TransactionRecord {
     String? pairedTransferId,
     TxType? type,
     String? note,
-  }) =>
-      TransactionRecord(
-        id: id,
-        accountId: accountId,
-        type: type ?? this.type,
-        amount: amount,
-        currency: currency,
-        categoryId: categoryId ?? this.categoryId,
-        title: title,
-        note: note ?? this.note,
-        date: date,
-        isVerifiedByPdf: isVerifiedByPdf ?? this.isVerifiedByPdf,
-        pairedTransferId: pairedTransferId ?? this.pairedTransferId,
-        mood: mood,
-      );
+  }) => TransactionRecord(
+    id: id,
+    accountId: accountId,
+    type: type ?? this.type,
+    amount: amount,
+    currency: currency,
+    categoryId: categoryId ?? this.categoryId,
+    title: title,
+    note: note ?? this.note,
+    date: date,
+    isVerifiedByPdf: isVerifiedByPdf ?? this.isVerifiedByPdf,
+    pairedTransferId: pairedTransferId ?? this.pairedTransferId,
+    mood: mood,
+  );
 
   Map<String, Object?> toMap() => {
-        'accountId': accountId,
-        'type': type.wire,
-        'amount': amount,
-        'currency': currency,
-        'categoryId': categoryId,
-        'title': title,
-        'note': note,
-        'date': date,
-        'isVerifiedByPdf': isVerifiedByPdf,
-        'pairedTransferId': pairedTransferId,
-        'mood': mood,
-      };
+    'accountId': accountId,
+    'type': type.wire,
+    'amount': amount,
+    'currency': currency,
+    'categoryId': categoryId,
+    'title': title,
+    'note': note,
+    'date': date,
+    'isVerifiedByPdf': isVerifiedByPdf,
+    'pairedTransferId': pairedTransferId,
+    'mood': mood,
+  };
 
   factory TransactionRecord.fromMap(String id, Map<String, Object?> m) =>
       TransactionRecord(

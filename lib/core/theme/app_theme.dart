@@ -15,17 +15,18 @@ abstract final class AppTheme {
     final isDark = brightness == Brightness.dark;
     final c = isDark ? AkarColors.dark : AkarColors.light;
 
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppTokens.brandEmerald,
-      brightness: brightness,
-    ).copyWith(
-      primary: AppTokens.brandEmerald,
-      onPrimary: Colors.white,
-      secondary: AppTokens.brandDeep,
-      error: AppTokens.semanticRose,
-      surface: c.bgCard,
-      onSurface: c.textPrimary,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppTokens.brandEmerald,
+          brightness: brightness,
+        ).copyWith(
+          primary: AppTokens.brandEmerald,
+          onPrimary: Colors.white,
+          secondary: AppTokens.brandDeep,
+          error: AppTokens.semanticRose,
+          surface: c.bgCard,
+          onSurface: c.textPrimary,
+        );
 
     final base = ThemeData(
       useMaterial3: true,
@@ -35,10 +36,8 @@ abstract final class AppTheme {
       extensions: [c],
     );
 
-    final textTheme = _applyFont(base.textTheme).apply(
-      bodyColor: c.textPrimary,
-      displayColor: c.textPrimary,
-    );
+    final textTheme = _applyFont(base.textTheme)
+        .apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
 
     return base.copyWith(
       textTheme: textTheme,

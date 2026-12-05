@@ -36,11 +36,14 @@ class UserProfile {
   final int paydayDate;
   final String displayCurrency;
 
-  UserProfile copyWith({IncomeType? incomeType, int? paydayDate, String? displayName}) =>
-      UserProfile(
-        displayName: displayName ?? this.displayName,
-        incomeType: incomeType ?? this.incomeType,
-        paydayDate: paydayDate ?? this.paydayDate,
-        displayCurrency: displayCurrency,
-      );
+  UserProfile copyWith({
+    IncomeType? incomeType,
+    int? paydayDate,
+    String? displayName,
+  }) => UserProfile(
+    displayName: displayName ?? this.displayName,
+    incomeType: incomeType ?? this.incomeType,
+    paydayDate: paydayDate ?? this.paydayDate,
+    displayCurrency: displayCurrency,
+  );
 }

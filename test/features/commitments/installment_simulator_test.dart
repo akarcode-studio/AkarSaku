@@ -25,23 +25,52 @@ void main() {
     final until = DateTime(2027, 6, 1);
 
     test('bulanan selama 6 bulan', () {
-      final c = Commitment(id: 'c', title: 'x', type: CommitmentType.bill, amount: 1,
-          frequency: Frequency.monthly, nextDueDate: DateTime(2026, 12, 10));
+      final c = Commitment(
+        id: 'c',
+        title: 'x',
+        type: CommitmentType.bill,
+        amount: 1,
+        frequency: Frequency.monthly,
+        nextDueDate: DateTime(2026, 12, 10),
+      );
       expect(c.occurrencesBetween(from, until), hasLength(6));
     });
 
     test('tenor tersisa membatasi jadwal', () {
-      final c = Commitment(id: 'c', title: 'x', type: CommitmentType.installment, amount: 1,
-          frequency: Frequency.monthly, nextDueDate: DateTime(2026, 12, 10), remainingTenor: 2);
-      expect(c.occurrencesBetween(from, until).toList(), [DateTime(2026, 12, 10), DateTime(2027, 1, 10)]);
+      final c = Commitment(
+        id: 'c',
+        title: 'x',
+        type: CommitmentType.installment,
+        amount: 1,
+        frequency: Frequency.monthly,
+        nextDueDate: DateTime(2026, 12, 10),
+        remainingTenor: 2,
+      );
+      expect(c.occurrencesBetween(from, until).toList(), [
+        DateTime(2026, 12, 10),
+        DateTime(2027, 1, 10),
+      ]);
     });
 
     test('once hanya sekali; sudah dibayar dilewati', () {
-      final once = Commitment(id: 'c', title: 'x', type: CommitmentType.bill, amount: 1,
-          frequency: Frequency.once, nextDueDate: DateTime(2026, 12, 10));
+      final once = Commitment(
+        id: 'c',
+        title: 'x',
+        type: CommitmentType.bill,
+        amount: 1,
+        frequency: Frequency.once,
+        nextDueDate: DateTime(2026, 12, 10),
+      );
       expect(once.occurrencesBetween(from, until), hasLength(1));
-      final paid = Commitment(id: 'c', title: 'x', type: CommitmentType.bill, amount: 1,
-          frequency: Frequency.monthly, nextDueDate: DateTime(2026, 12, 10), isPaidThisCycle: true);
+      final paid = Commitment(
+        id: 'c',
+        title: 'x',
+        type: CommitmentType.bill,
+        amount: 1,
+        frequency: Frequency.monthly,
+        nextDueDate: DateTime(2026, 12, 10),
+        isPaidThisCycle: true,
+      );
       expect(paid.occurrencesBetween(from, until).first, DateTime(2027, 1, 10));
     });
   });

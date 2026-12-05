@@ -27,7 +27,9 @@ class FrostedHeroCard extends StatelessWidget {
       borderRadius: radius,
       child: BackdropFilter(
         filter: ImageFilter.blur(
-            sigmaX: AppTokens.frostedBlur, sigmaY: AppTokens.frostedBlur),
+          sigmaX: AppTokens.frostedBlur,
+          sigmaY: AppTokens.frostedBlur,
+        ),
         child: AnimatedContainer(
           duration: AppTokens.motionSlow,
           curve: AppTokens.motionCurve,
@@ -39,13 +41,15 @@ class FrostedHeroCard extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [
                 accent.withValues(alpha: isDark ? 0.22 : 0.16),
-                (isDark ? Colors.white : Colors.white)
-                    .withValues(alpha: isDark ? 0.04 : 0.55),
+                (isDark ? Colors.white : Colors.white).withValues(
+                  alpha: isDark ? 0.04 : 0.55,
+                ),
               ],
             ),
             border: Border.all(
-              color: (isDark ? Colors.white : Colors.white)
-                  .withValues(alpha: isDark ? 0.10 : 0.6),
+              color: (isDark ? Colors.white : Colors.white).withValues(
+                alpha: isDark ? 0.10 : 0.6,
+              ),
             ),
           ),
           child: child,

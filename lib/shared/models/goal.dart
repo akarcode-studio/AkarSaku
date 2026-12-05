@@ -21,11 +21,11 @@ class Goal {
   final bool isEmergencyFund;
 
   Map<String, Object?> toMap() => {
-        'title': title,
-        'targetAmount': targetAmount,
-        'currentAmount': currentAmount,
-        'monthlyContribution': monthlyContribution,
-        'payYourselfFirstPct': payYourselfFirstPct,
-        'isEmergencyFund': isEmergencyFund,
-      };
+    'title': title,
+    'targetAmount': targetAmount,
+    'currentAmount': currentAmount,
+    'monthlyContribution': monthlyContribution,
+    'payYourselfFirstPct': payYourselfFirstPct,
+    'isEmergencyFund': isEmergencyFund,
+  };
 }

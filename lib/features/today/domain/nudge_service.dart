@@ -18,24 +18,28 @@ abstract final class NudgeService {
   static Nudge? pick(FinanceState s, DailyAllowance a, DateTime today) {
     if (a.isDeficit) {
       return const Nudge(
-          'Saldo bebas defisit. Hentikan dulu pengeluaran non-esensial sampai gajian.',
-          NudgeTone.danger);
+        'Saldo bebas defisit. Hentikan dulu pengeluaran non-esensial sampai gajian.',
+        NudgeTone.danger,
+      );
     }
 
     // Budget bulan ini ≥ 80%.
     for (final b in s.budgets) {
       final spent = s.transactions
-          .where((t) =>
-              t.type == TxType.expense &&
-              t.categoryId == b.categoryId &&
-              t.date.year == today.year &&
-              t.date.month == today.month)
+          .where(
+            (t) =>
+                t.type == TxType.expense &&
+                t.categoryId == b.categoryId &&
+                t.date.year == today.year &&
+                t.date.month == today.month,
+          )
           .fold<int>(0, (x, t) => x + t.amount);
       if (b.limitAmount > 0 && spent * 100 >= b.limitAmount * 80) {
         final pct = spent * 100 ~/ b.limitAmount;
         return Nudge(
-            'Budget ${categoryById(b.categoryId).name} sudah $pct%. Rem sedikit, ya.',
-            pct >= 100 ? NudgeTone.danger : NudgeTone.warning);
+          'Budget ${categoryById(b.categoryId).name} sudah $pct%. Rem sedikit, ya.',
+          pct >= 100 ? NudgeTone.danger : NudgeTone.warning,
+        );
       }
     }
 
@@ -46,13 +50,17 @@ abstract final class NudgeService {
         .length;
     if (coffee >= 3) {
       return Nudge(
-          '$coffee kali jajan kopi minggu ini. Coba Tantangan Hemat 7 Hari?',
-          NudgeTone.info);
+        '$coffee kali jajan kopi minggu ini. Coba Tantangan Hemat 7 Hari?',
+        NudgeTone.info,
+      );
     }
 
     final daysLeft = DateHelpers.daysUntilPayday(today, s.profile.paydayDate);
     if (daysLeft <= 3) {
-      return Nudge('Gajian tinggal $daysLeft hari lagi. Tahan sebentar!', NudgeTone.info);
+      return Nudge(
+        'Gajian tinggal $daysLeft hari lagi. Tahan sebentar!',
+        NudgeTone.info,
+      );
     }
     return null;
   }

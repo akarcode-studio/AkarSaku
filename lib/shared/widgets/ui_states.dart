@@ -4,7 +4,12 @@ import '../../core/theme/app_tokens.dart';
 
 /// Skeleton shimmer berbentuk identik kartu Bento (zero layout shift).
 class SkeletonBox extends StatefulWidget {
-  const SkeletonBox({super.key, this.height = 96, this.radius = AppTokens.radiusBento, this.width});
+  const SkeletonBox({
+    super.key,
+    this.height = 96,
+    this.radius = AppTokens.radiusBento,
+    this.width,
+  });
   final double height;
   final double? width;
   final double radius;
@@ -81,12 +86,12 @@ class EmptyState extends StatelessWidget {
             child: Icon(icon, color: AppTokens.brandEmerald, size: 28),
           ),
           const SizedBox(height: AppTokens.space3),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: t.textMuted)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: t.textMuted),
+          ),
           const SizedBox(height: AppTokens.space3),
           FilledButton(onPressed: onCta, child: Text(ctaLabel)),
         ],
@@ -103,11 +108,11 @@ class ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Banner(
-        color: AppTokens.semanticRose,
-        icon: Icons.error_outline,
-        message: message,
-        action: TextButton(onPressed: onRetry, child: const Text('Coba Lagi')),
-      );
+    color: AppTokens.semanticRose,
+    icon: Icons.error_outline,
+    message: message,
+    action: TextButton(onPressed: onRetry, child: const Text('Coba Lagi')),
+  );
 }
 
 /// Banner peringatan kuning (mis. saldo belum cocok).
@@ -118,15 +123,20 @@ class WarningBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Banner(
-        color: AppTokens.semanticAmber,
-        icon: Icons.warning_amber_rounded,
-        message: message,
-        action: action,
-      );
+    color: AppTokens.semanticAmber,
+    icon: Icons.warning_amber_rounded,
+    message: message,
+    action: action,
+  );
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.color, required this.icon, required this.message, this.action});
+  const _Banner({
+    required this.color,
+    required this.icon,
+    required this.message,
+    this.action,
+  });
   final Color color;
   final IconData icon;
   final String message;
@@ -134,21 +144,21 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
+      border: Border.all(color: color.withValues(alpha: 0.35)),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(message, style: Theme.of(context).textTheme.bodySmall),
         ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(message, style: Theme.of(context).textTheme.bodySmall),
-            ),
-            ?action,
-          ],
-        ),
-      );
+        ?action,
+      ],
+    ),
+  );
 }

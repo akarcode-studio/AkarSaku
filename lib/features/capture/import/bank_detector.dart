@@ -8,9 +8,18 @@ abstract final class BankDetector {
     (BankCode.jenius, RegExp(r'\bjenius\b', caseSensitive: false)),
     (BankCode.seabank, RegExp(r'sea\s*bank', caseSensitive: false)),
     (BankCode.superbank, RegExp(r'super\s*bank', caseSensitive: false)),
-    (BankCode.bca, RegExp(r'bank\s+central\s+asia|\bBCA\b|klikbca', caseSensitive: false)),
-    (BankCode.bri, RegExp(r'bank\s+rakyat\s+indonesia|\bBRI\b|brimo', caseSensitive: false)),
-    (BankCode.bni, RegExp(r'bank\s+negara\s+indonesia|\bBNI\b', caseSensitive: false)),
+    (
+      BankCode.bca,
+      RegExp(r'bank\s+central\s+asia|\bBCA\b|klikbca', caseSensitive: false),
+    ),
+    (
+      BankCode.bri,
+      RegExp(r'bank\s+rakyat\s+indonesia|\bBRI\b|brimo', caseSensitive: false),
+    ),
+    (
+      BankCode.bni,
+      RegExp(r'bank\s+negara\s+indonesia|\bBNI\b', caseSensitive: false),
+    ),
     (BankCode.mandiri, RegExp(r'bank\s+mandiri|livin', caseSensitive: false)),
   ];
 

@@ -18,8 +18,21 @@ KeypadExpression type(String keys) {
 void main() {
   test('angka & 000', () {
     expect(type('25000').value, 25000);
-    expect(type('25' '000').value, 25000);
-    expect(type('1' '000' '000').value, 1000000);
+    expect(
+      type(
+        '25'
+        '000',
+      ).value,
+      25000,
+    );
+    expect(
+      type(
+        '1'
+        '000'
+        '000',
+      ).value,
+      1000000,
+    );
   });
 
   test('tidak ada nol di depan', () {
@@ -48,7 +61,13 @@ void main() {
   });
 
   test('batas digit per term', () {
-    expect(type('9999999999999' '9').raw.length, 13);
+    expect(
+      type(
+        '9999999999999'
+        '9',
+      ).raw.length,
+      13,
+    );
   });
 
   test('display dengan pemisah', () {

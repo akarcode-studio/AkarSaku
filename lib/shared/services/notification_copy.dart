@@ -34,7 +34,7 @@ class NotificationCopy {
     final body = privacyMode
         ? 'Budget $categoryName sudah terpakai $pct%.'
         : 'Budget $categoryName terpakai ${CurrencyFormatter.format(spent)} '
-            'dari ${CurrencyFormatter.format(limit)} ($pct%).';
+              'dari ${CurrencyFormatter.format(limit)} ($pct%).';
     return NotificationCopy(title: title, body: body);
   }
 }

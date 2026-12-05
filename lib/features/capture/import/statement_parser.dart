@@ -12,7 +12,7 @@ abstract interface class StatementParser {
 /// diverifikasi dengan sampel e-statement asli (lihat TASKS.md 1.3).
 class StatementParserRegistry {
   StatementParserRegistry([Iterable<StatementParser> parsers = const []])
-      : _parsers = {for (final p in parsers) p.bank: p};
+    : _parsers = {for (final p in parsers) p.bank: p};
 
   final Map<BankCode, StatementParser> _parsers;
 
@@ -26,7 +26,8 @@ class StatementParserRegistry {
     final parser = _parsers[bank];
     if (parser == null) {
       throw StatementParseException(
-          'Format e-statement ${bank.label} belum didukung.');
+        'Format e-statement ${bank.label} belum didukung.',
+      );
     }
     return parser.parse(text);
   }

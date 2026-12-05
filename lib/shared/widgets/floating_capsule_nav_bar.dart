@@ -6,7 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_tokens.dart';
 
 class CapsuleNavItem {
-  const CapsuleNavItem({required this.icon, required this.activeIcon, required this.label});
+  const CapsuleNavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+  });
   final IconData icon;
   final IconData activeIcon;
   final String label;
@@ -24,10 +28,26 @@ class FloatingCapsuleNavBar extends StatelessWidget {
   }) : assert(items.length == 4);
 
   static const defaultItems = [
-    CapsuleNavItem(icon: Icons.wb_sunny_outlined, activeIcon: Icons.wb_sunny, label: 'Hari Ini'),
-    CapsuleNavItem(icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet, label: 'Dompet'),
-    CapsuleNavItem(icon: Icons.event_note_outlined, activeIcon: Icons.event_note, label: 'Komitmen'),
-    CapsuleNavItem(icon: Icons.insights_outlined, activeIcon: Icons.insights, label: 'Bedah'),
+    CapsuleNavItem(
+      icon: Icons.wb_sunny_outlined,
+      activeIcon: Icons.wb_sunny,
+      label: 'Hari Ini',
+    ),
+    CapsuleNavItem(
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet,
+      label: 'Dompet',
+    ),
+    CapsuleNavItem(
+      icon: Icons.event_note_outlined,
+      activeIcon: Icons.event_note,
+      label: 'Komitmen',
+    ),
+    CapsuleNavItem(
+      icon: Icons.insights_outlined,
+      activeIcon: Icons.insights,
+      label: 'Bedah',
+    ),
   ];
 
   final List<CapsuleNavItem> items;
@@ -64,8 +84,12 @@ class FloatingCapsuleNavBar extends StatelessWidget {
                   AnimatedSwitcher(
                     duration: AppTokens.motionFast,
                     switchInCurve: AppTokens.motionCurve,
-                    child: Icon(active ? item.activeIcon : item.icon,
-                        key: ValueKey(active), color: color, size: 22),
+                    child: Icon(
+                      active ? item.activeIcon : item.icon,
+                      key: ValueKey(active),
+                      color: color,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -74,9 +98,9 @@ class FloatingCapsuleNavBar extends StatelessWidget {
                     overflow: TextOverflow.fade,
                     softWrap: false,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: color,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                        ),
+                      color: color,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -93,7 +117,9 @@ class FloatingCapsuleNavBar extends StatelessWidget {
         borderRadius: radius,
         child: BackdropFilter(
           filter: ImageFilter.blur(
-              sigmaX: AppTokens.frostedBlur, sigmaY: AppTokens.frostedBlur),
+            sigmaX: AppTokens.frostedBlur,
+            sigmaY: AppTokens.frostedBlur,
+          ),
           child: Container(
             height: 68,
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -125,7 +151,11 @@ class FloatingCapsuleNavBar extends StatelessWidget {
                         child: const SizedBox(
                           width: 52,
                           height: 52,
-                          child: Icon(Icons.add_rounded, color: Colors.white, size: 30),
+                          child: Icon(
+                            Icons.add_rounded,
+                            color: Colors.white,
+                            size: 30,
+                          ),
                         ),
                       ),
                     ),

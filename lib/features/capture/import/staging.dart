@@ -44,14 +44,14 @@ class StagingItem {
   final String? pairedRef;
 
   StagingItem copyWith({String? categoryId, bool? included}) => StagingItem(
-        index: index,
-        row: row,
-        status: status,
-        categoryId: categoryId ?? this.categoryId,
-        included: included ?? this.included,
-        matchedTx: matchedTx,
-        pairedRef: pairedRef,
-      );
+    index: index,
+    row: row,
+    status: status,
+    categoryId: categoryId ?? this.categoryId,
+    included: included ?? this.included,
+    matchedTx: matchedTx,
+    pairedRef: pairedRef,
+  );
 }
 
 @immutable
@@ -112,7 +112,10 @@ abstract final class StagingBuilder {
 
     final dupes = {
       for (final m in DeduplicationService.findMatches(
-          rows: rows, accountId: accountId, existing: existing))
+        rows: rows,
+        accountId: accountId,
+        existing: existing,
+      ))
         m.rowIndex: m.transaction,
     };
 
@@ -172,8 +175,10 @@ abstract final class StagingBuilder {
             index: i,
             row: rows[i],
             status: StagingStatus.baru,
-            categoryId: CategoryGuesser.guess(rows[i].description,
-                isCredit: rows[i].isCredit),
+            categoryId: CategoryGuesser.guess(
+              rows[i].description,
+              isCredit: rows[i].isCredit,
+            ),
           ),
     ];
 
@@ -207,21 +212,25 @@ abstract final class StagingBuilder {
           final pairedTxId = isPair && item.pairedRef!.startsWith('tx:')
               ? item.pairedRef!.substring(3)
               : null;
-          newTx.add(TransactionRecord(
-            id: id,
-            accountId: s.accountId,
-            type: isPair
-                ? TxType.transfer
-                : (item.row.isCredit ? TxType.income : TxType.expense),
-            amount: item.row.amount,
-            currency: currency,
-            categoryId: item.categoryId,
-            title: item.row.description,
-            note: item.row.pocket == null ? null : 'Kantong: ${item.row.pocket}',
-            date: item.row.date,
-            isVerifiedByPdf: true,
-            pairedTransferId: pairedTxId,
-          ));
+          newTx.add(
+            TransactionRecord(
+              id: id,
+              accountId: s.accountId,
+              type: isPair
+                  ? TxType.transfer
+                  : (item.row.isCredit ? TxType.income : TxType.expense),
+              amount: item.row.amount,
+              currency: currency,
+              categoryId: item.categoryId,
+              title: item.row.description,
+              note: item.row.pocket == null
+                  ? null
+                  : 'Kantong: ${item.row.pocket}',
+              date: item.row.date,
+              isVerifiedByPdf: true,
+              pairedTransferId: pairedTxId,
+            ),
+          );
           if (pairedTxId != null) pairs[pairedTxId] = id;
           delta += item.row.signed;
       }
