@@ -29,14 +29,10 @@
 - [x] **2.4** Tulis *unit test* untuk `DailyAllowanceService` & `BestCardRecommender`.
 
 ## Fase 3: Dompet, Kartu Visual & Manajemen Kartu Kredit
-- [ ] **3.1** Bangun header *Net Worth* + layanan kurs otomatis (Frankfurter API cache 24 jam) & opsi kurs manual.
-  - 🟡 Sebagian: header Net Worth (IDR). Layanan kurs belum.
-- [ ] **3.2** Bangun *Visual Card Deck* horizontal (nomor samaran, expiry, tema kartu, *drag-to-reorder*).
-  - 🟡 Sebagian: dek kartu + drag-to-reorder + nomor samaran/expiry/tema. Wallpaper custom belum.
-- [ ] **3.3** Bangun strip **Kesehatan Akun** (% kelengkapan catatan) + modal **Cocokkan Saldo**.
-  - 🟡 Sebagian: strip Kesehatan Akun. Modal Cocokkan Saldo belum.
-- [ ] **3.4** Bangun **Smart Panel Kartu Kredit**: sisa cap reward, tabel libur nasional 2026–2027 (auto-geser jatuh tempo), *Mode Utang Longgar*, dan simulasi bunga.
-  - 🟡 Sebagian: tabel libur 2026–2027 + auto-geser (teruji). Panel UI belum.
+- [x] **3.1** Bangun header *Net Worth* + layanan kurs otomatis (Frankfurter API cache 24 jam) & opsi kurs manual.
+- [x] **3.2** Bangun *Visual Card Deck* horizontal (nomor samaran, expiry, tema kartu, *drag-to-reorder*, wallpaper custom pola/foto).
+- [x] **3.3** Bangun strip **Kesehatan Akun** (% kelengkapan catatan) + modal **Cocokkan Saldo**.
+- [x] **3.4** Bangun **Smart Panel Kartu Kredit**: sisa cap reward, tabel libur nasional 2026–2027 (auto-geser jatuh tempo), *Mode Utang Longgar*, dan simulasi bunga.
 
 ## Fase 4: Komitmen, Budget & Tabungan
 - [ ] **4.1** Bangun Sub-tab **Tagihan & Cicilan**: timeline kewajiban 6 bulan, transaksi berulang otomatis, dan **Simulator Cicilan Baru**.

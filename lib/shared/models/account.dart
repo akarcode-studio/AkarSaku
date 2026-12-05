@@ -70,6 +70,31 @@ class CreditCardMeta {
       ? null
       : (rewardCapMonthly - rewardEarnedThisMonth).clamp(0, rewardCapMonthly);
 
+  CreditCardMeta copyWith({
+    int? billingDate,
+    int? dueDate,
+    int? rewardCapMonthly,
+    int? rewardEarnedThisMonth,
+    Map<String, int>? rewardRatesBps,
+    int? defaultRewardBps,
+    int? consecutiveFullPaidCycles,
+    bool? isLooseDebtMode,
+    int? creditLimit,
+    int? monthlyInterestBps,
+  }) => CreditCardMeta(
+    billingDate: billingDate ?? this.billingDate,
+    dueDate: dueDate ?? this.dueDate,
+    rewardCapMonthly: rewardCapMonthly ?? this.rewardCapMonthly,
+    rewardEarnedThisMonth: rewardEarnedThisMonth ?? this.rewardEarnedThisMonth,
+    rewardRatesBps: rewardRatesBps ?? this.rewardRatesBps,
+    defaultRewardBps: defaultRewardBps ?? this.defaultRewardBps,
+    consecutiveFullPaidCycles:
+        consecutiveFullPaidCycles ?? this.consecutiveFullPaidCycles,
+    isLooseDebtMode: isLooseDebtMode ?? this.isLooseDebtMode,
+    creditLimit: creditLimit ?? this.creditLimit,
+    monthlyInterestBps: monthlyInterestBps ?? this.monthlyInterestBps,
+  );
+
   Map<String, Object?> toMap() => {
     'billingDate': billingDate,
     'dueDate': dueDate,
@@ -111,6 +136,7 @@ class Account {
     this.maskedNumber,
     this.expiry,
     this.cardTheme = 'emerald',
+    this.cardWallpaper,
     this.completenessPct = 0,
     this.lastReconciledAt,
     this.ccMeta,
@@ -128,6 +154,9 @@ class Account {
   final String? maskedNumber;
   final String? expiry;
   final String cardTheme;
+
+  /// Preset pola (`waves`, `grid`, `topo`) atau path gambar lokal untuk latar kartu.
+  final String? cardWallpaper;
   final int completenessPct;
   final DateTime? lastReconciledAt;
   final CreditCardMeta? ccMeta;
@@ -139,6 +168,11 @@ class Account {
     String? name,
     int? balance,
     int? order,
+    String? maskedNumber,
+    String? expiry,
+    String? cardTheme,
+    String? cardWallpaper,
+    bool clearCardWallpaper = false,
     int? completenessPct,
     DateTime? lastReconciledAt,
     CreditCardMeta? ccMeta,
@@ -149,9 +183,12 @@ class Account {
     currency: currency,
     balance: balance ?? this.balance,
     order: order ?? this.order,
-    maskedNumber: maskedNumber,
-    expiry: expiry,
-    cardTheme: cardTheme,
+    maskedNumber: maskedNumber ?? this.maskedNumber,
+    expiry: expiry ?? this.expiry,
+    cardTheme: cardTheme ?? this.cardTheme,
+    cardWallpaper: clearCardWallpaper
+        ? null
+        : (cardWallpaper ?? this.cardWallpaper),
     completenessPct: completenessPct ?? this.completenessPct,
     lastReconciledAt: lastReconciledAt ?? this.lastReconciledAt,
     ccMeta: ccMeta ?? this.ccMeta,
@@ -167,6 +204,7 @@ class Account {
     'maskedNumber': maskedNumber,
     'expiry': expiry,
     'cardTheme': cardTheme,
+    'cardWallpaper': cardWallpaper,
     'completenessPct': completenessPct,
     'lastReconciledAt': lastReconciledAt,
     'ccMeta': ccMeta?.toMap(),
@@ -183,6 +221,7 @@ class Account {
     maskedNumber: m['maskedNumber'] as String?,
     expiry: m['expiry'] as String?,
     cardTheme: (m['cardTheme'] as String?) ?? 'emerald',
+    cardWallpaper: m['cardWallpaper'] as String?,
     completenessPct: (m['completenessPct'] as int?) ?? 0,
     lastReconciledAt: m['lastReconciledAt'] as DateTime?,
     ccMeta: m['ccMeta'] == null

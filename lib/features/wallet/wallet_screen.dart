@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,11 @@ import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/screen_scaffold.dart';
 import '../../shared/widgets/ui_states.dart';
 import 'add_account_sheet.dart';
+import 'domain/exchange_rate_service.dart';
+import 'widgets/card_customize_sheet.dart';
+import 'widgets/credit_card_smart_panel.dart';
+import 'widgets/exchange_rate_sheet.dart';
+import 'widgets/reconcile_balance_sheet.dart';
 
 class WalletScreen extends ConsumerWidget {
   const WalletScreen({super.key});
@@ -17,15 +24,21 @@ class WalletScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(financeProvider);
+    final fx = ref.watch(exchangeRateProvider);
     final t = context.tokens;
     final accounts = s.sortedAccounts;
-    final idr = accounts.where((a) => a.currency == 'IDR');
-    final assets = idr
-        .where((a) => a.balance > 0)
-        .fold<int>(0, (x, a) => x + a.balance);
-    final liabilities = idr
-        .where((a) => a.balance < 0)
-        .fold<int>(0, (x, a) => x - a.balance);
+
+    var assets = 0;
+    var liabilities = 0;
+    for (final a in accounts) {
+      final idrBalance = fx.convertToIdr(a.balance, a.currency);
+      if (idrBalance > 0) {
+        assets += idrBalance;
+      } else if (idrBalance < 0) {
+        liabilities += -idrBalance;
+      }
+    }
+
     final completeness = accounts.isEmpty
         ? 0
         : accounts.fold<int>(0, (x, a) => x + a.completenessPct) ~/
@@ -50,6 +63,32 @@ class WalletScreen extends ConsumerWidget {
       children: [
         BentoCard(
           title: 'Net Worth',
+          trailing: InkWell(
+            key: const Key('open-fx-sheet'),
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            onTap: () => ExchangeRateSheet.show(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: t.borderSubtle,
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.currency_exchange_rounded, size: 13),
+                  const SizedBox(width: 4),
+                  Text(
+                    fx.hasManualOverrides ? 'Kurs Manual' : 'Kurs Auto',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -104,18 +143,32 @@ class WalletScreen extends ConsumerWidget {
               index: i,
               child: Padding(
                 padding: const EdgeInsets.only(right: 12),
-                child: VisualCard(account: accounts[i]),
+                child: VisualCard(
+                  account: accounts[i],
+                  onTap: () => CardCustomizeSheet.show(context, accounts[i]),
+                ),
               ),
             ),
           ),
         ),
         Text(
-          'Tekan lama kartu untuk mengatur urutan.',
+          'Ketuk kartu untuk kustomisasi · Tekan lama untuk atur urutan.',
           style: TextStyle(color: t.textMuted, fontSize: 12),
         ),
         BentoCard(
           title: 'Kesehatan Akun',
           accent: completeness < 70 ? AppTokens.semanticAmber : null,
+          trailing: accounts.isEmpty
+              ? null
+              : TextButton(
+                  key: const Key('open-reconcile-sheet'),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  onPressed: () => ReconcileBalanceSheet.show(context),
+                  child: const Text('Cocokkan Saldo'),
+                ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -138,6 +191,7 @@ class WalletScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const CreditCardSmartPanel(),
         BentoCard(
           title: 'Semua Rekening',
           child: Column(
@@ -145,12 +199,16 @@ class WalletScreen extends ConsumerWidget {
               for (final a in accounts)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  onTap: () =>
+                      ReconcileBalanceSheet.show(context, accountId: a.id),
                   title: Text(
                     a.name,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    a.type.label,
+                    a.lastReconciledAt == null
+                        ? a.type.label
+                        : '${a.type.label} · Cocok ${a.lastReconciledAt!.day}/${a.lastReconciledAt!.month}',
                     style: TextStyle(color: t.textMuted),
                   ),
                   trailing: PrivacyAmountText(
@@ -201,10 +259,11 @@ class _Mini extends StatelessWidget {
   );
 }
 
-/// Kartu visual (solid gradient, bukan blur).
+/// Kartu visual (solid gradient + wallpaper opsional, bukan blur).
 class VisualCard extends StatelessWidget {
-  const VisualCard({super.key, required this.account});
+  const VisualCard({super.key, required this.account, this.onTap});
   final Account account;
+  final VoidCallback? onTap;
 
   static List<Color> gradientFor(String theme) => switch (theme) {
     'ocean' => const [Color(0xFF0EA5E9), Color(0xFF1E3A8A)],
@@ -218,60 +277,146 @@ class VisualCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const white = TextStyle(color: Colors.white);
-    return Container(
-      width: 260,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+    final wallpaper = account.cardWallpaper;
+    final isPattern =
+        wallpaper == 'waves' || wallpaper == 'grid' || wallpaper == 'topo';
+    final imageFile =
+        wallpaper != null && !isPattern && File(wallpaper).existsSync()
+        ? File(wallpaper)
+        : null;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTokens.radiusBento),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradientFor(account.cardTheme),
+        child: Container(
+          width: 260,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradientFor(account.cardTheme),
+            ),
+            image: imageFile == null
+                ? null
+                : DecorationImage(
+                    image: FileImage(imageFile),
+                    fit: BoxFit.cover,
+                    colorFilter: ColorFilter.mode(
+                      Colors.black.withValues(alpha: 0.42),
+                      BlendMode.darken,
+                    ),
+                  ),
+          ),
+          child: Stack(
+            children: [
+              if (isPattern)
+                Positioned.fill(
+                  child: CustomPaint(painter: _CardPatternPainter(wallpaper!)),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            account.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: white.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        Text(
+                          account.type.label,
+                          style: white.copyWith(
+                            fontSize: 11,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    PrivacyAmountText(
+                      account.balance,
+                      currency: account.currency,
+                      fit: true,
+                      style: white.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Text(
+                          account.maskedNumber ?? '',
+                          style: white.copyWith(
+                            color: Colors.white70,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (account.expiry != null)
+                          Text(
+                            account.expiry!,
+                            style: white.copyWith(color: Colors.white70),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  account.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: white.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Text(
-                account.type.label,
-                style: white.copyWith(fontSize: 11, color: Colors.white70),
-              ),
-            ],
-          ),
-          const Spacer(),
-          PrivacyAmountText(
-            account.balance,
-            currency: account.currency,
-            fit: true,
-            style: white.copyWith(fontSize: 22, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Text(
-                account.maskedNumber ?? '',
-                style: white.copyWith(color: Colors.white70, letterSpacing: 1),
-              ),
-              const Spacer(),
-              if (account.expiry != null)
-                Text(
-                  account.expiry!,
-                  style: white.copyWith(color: Colors.white70),
-                ),
-            ],
-          ),
-        ],
       ),
     );
   }
+}
+
+class _CardPatternPainter extends CustomPainter {
+  const _CardPatternPainter(this.pattern);
+  final String pattern;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    if (pattern == 'grid') {
+      for (var x = 20.0; x < size.width; x += 24) {
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+      }
+      for (var y = 20.0; y < size.height; y += 24) {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      }
+    } else if (pattern == 'topo') {
+      for (var r = 28.0; r < size.width; r += 26) {
+        canvas.drawCircle(
+          Offset(size.width * 0.85, size.height * 0.2),
+          r,
+          paint,
+        );
+      }
+    } else {
+      // waves
+      for (var i = 0; i < 4; i++) {
+        final y = size.height * (0.28 + i * 0.18);
+        final path = Path()
+          ..moveTo(0, y)
+          ..quadraticBezierTo(size.width * 0.25, y - 16, size.width * 0.5, y)
+          ..quadraticBezierTo(size.width * 0.75, y + 16, size.width, y);
+        canvas.drawPath(path, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CardPatternPainter oldDelegate) =>
+      oldDelegate.pattern != pattern;
 }

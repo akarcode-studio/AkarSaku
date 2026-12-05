@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/capture/import/staging.dart';
 import '../../features/today/domain/best_card_recommender.dart';
 import '../../features/today/domain/daily_allowance_service.dart';
+import '../../features/wallet/domain/reconciliation_service.dart';
 import '../data/demo_seed.dart';
 import '../data/finance_change.dart';
 import '../data/finance_state.dart';
@@ -173,6 +174,75 @@ class FinanceNotifier extends Notifier<FinanceState> {
     ];
     state = state.copyWith(accounts: accounts);
     return _persist(FinanceChange(upsertAccounts: accounts));
+  }
+
+  /// Perbarui tampilan/metadata rekening (tema kartu, wallpaper, nomor samaran, dll).
+  Future<void> updateAccount(Account updated) {
+    state = state.copyWith(
+      accounts: [
+        for (final a in state.accounts) a.id == updated.id ? updated : a,
+      ],
+    );
+    return _persist(FinanceChange(upsertAccounts: [updated]));
+  }
+
+  /// Cocokkan saldo rekening dengan saldo aktual dari bank/e-wallet.
+  Future<void> reconcileAccount({
+    required String accountId,
+    required int actualBalance,
+    bool createAdjustmentTx = true,
+    String? note,
+  }) {
+    final account = state.accountById(accountId);
+    if (account == null) return Future.value();
+    final now = ref.read(clockProvider)();
+    final plan = ReconciliationService.compute(
+      account: account,
+      actualBalance: actualBalance,
+    );
+    final adjustment = createAdjustmentTx
+        ? ReconciliationService.buildAdjustmentTransaction(
+            account: account,
+            plan: plan,
+            id: newId(),
+            now: now,
+            note: note,
+          )
+        : null;
+    final updatedAccount = account.copyWith(
+      balance: actualBalance,
+      completenessPct: 100,
+      lastReconciledAt: now,
+    );
+    state = state.copyWith(
+      accounts: [
+        for (final a in state.accounts) a.id == accountId ? updatedAccount : a,
+      ],
+      transactions: adjustment == null
+          ? state.transactions
+          : [...state.transactions, adjustment],
+    );
+    return _persist(
+      FinanceChange(
+        upsertAccounts: [updatedAccount],
+        upsertTransactions: adjustment == null ? const [] : [adjustment],
+      ),
+    );
+  }
+
+  /// Aktifkan/matikan Mode Utang Longgar pada kartu kredit.
+  Future<void> toggleLooseDebtMode(String accountId, bool enabled) {
+    final account = state.accountById(accountId);
+    if (account == null || account.ccMeta == null) return Future.value();
+    final updated = account.copyWith(
+      ccMeta: account.ccMeta!.copyWith(isLooseDebtMode: enabled),
+    );
+    state = state.copyWith(
+      accounts: [
+        for (final a in state.accounts) a.id == accountId ? updated : a,
+      ],
+    );
+    return _persist(FinanceChange(upsertAccounts: [updated]));
   }
 
   /// Tandai tagihan lunas (1-tap) → maju ke siklus berikutnya.

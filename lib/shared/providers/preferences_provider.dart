@@ -15,6 +15,9 @@ abstract final class PrefKeys {
   static const themeMode = 'theme_mode';
   static const ambientPreset = 'ambient_preset';
   static const biometricLock = 'biometric_lock';
+  static const fxRatesCache = 'fx_rates_cache';
+  static const fxRatesUpdatedAt = 'fx_rates_updated_at';
+  static const fxManualRates = 'fx_manual_rates';
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(

@@ -5,9 +5,9 @@
 ---
 
 ## Status Terkini
-- **Fase Aktif:** Fase 1 (sisa 1.3 parser bank) → lanjut Fase 3
-- **Tugas Berikutnya:** User: buat database Firestore `akarsaku`, deploy rules, jalankan app dengan `firebase.env.json`. Lalu `1.3` parser 5 bank sisa (butuh sampel), `3.1` layanan kurs.
-- **Kesehatan Build:** ✅ `flutter analyze` bersih · ✅ `flutter test` 98 lulus · ✅ uji `firestore.rules` 10 lulus (emulator) · APK dibangun di CI GitHub
+- **Fase Aktif:** Fase 4 (Komitmen, Budget & Tabungan)
+- **Tugas Berikutnya:** User: buat database Firestore `akarsaku`, deploy rules, jalankan app dengan `firebase.env.json`. Lanjut Fase 4 (`4.1` transaksi berulang otomatis, `4.2` hubungkan jadwal notifikasi budget/tagihan, `4.3` Tabungan & Rem Belanja), serta `1.3` parser 5 bank sisa (butuh sampel).
+- **Kesehatan Build:** ✅ `flutter analyze` bersih · ✅ `flutter test` 106+ lulus · ✅ uji `firestore.rules` 10 lulus (emulator) · APK/iOS CI GitHub
 
 ---
 
@@ -17,13 +17,22 @@
 | **Fase 0:** Fondasi, Keamanan & Design System | 🟡 Hampir selesai | Login + sinkron Firestore jadi; sisa: deploy rules & MFA di console |
 | **Fase 1:** Unified Capture Engine (<3 dtk & 8 Parser) | 🟡 Berjalan | Sisa: 1.3 parser bank (butuh sampel PDF asli) |
 | **Fase 2:** Layar Hari Ini (Home Bento) | ✅ Selesai | Data tersinkron Firestore bila Firebase dikonfigurasi |
-| **Fase 3:** Dompet, Kartu Visual & Kartu Kredit | 🟡 Sebagian | Net Worth, dek kartu reorder, Kesehatan Akun, auto-geser libur |
+| **Fase 3:** Dompet, Kartu Visual & Kartu Kredit | ✅ Selesai | Net Worth multi-kurs Frankfurter+manual, wallpaper kartu, Cocokkan Saldo, Smart Panel CC |
 | **Fase 4:** Komitmen, Budget & Tabungan | 🟡 Sebagian | Timeline 6 bln, Simulator Cicilan, bar budget, goal |
 | **Fase 5:** Bedah Pengeluaran, Laporan PDF & Polish | ⬜ Menunggu | — |
 
 ---
 
 ## Log Sesi
+
+### 2026-12-06 — Fase 3 Selesai (Dompet, Kurs, Rekonsiliasi & Smart Panel CC)
+- **Selesai:**
+  - `3.1`: `ExchangeRateNotifier` + `FrankfurterClient` (cache lokal 24 jam via `SharedPreferences`, fallback offline, opsi kurs manual override per mata uang, konversi Net Worth multi-mata uang integer murni) + `ExchangeRateSheet`.
+  - `3.2`: `Account.cardWallpaper` (pola `waves`/`grid`/`topo` + pilih foto lokal via `FilePicker`) + `CardCustomizeSheet` (tema warna, wallpaper, nomor samaran, expiry).
+  - `3.3`: `ReconciliationService` + `FinanceNotifier.reconcileAccount` (sinkron Firestore) + `ReconcileBalanceSheet` (selisih real-time, opsi transaksi penyesuaian otomatis, skor kelengkapan 100%).
+  - `3.4`: `CreditCardAnalytics` + `CreditCardSmartPanel` (sisa cap reward, jatuh tempo auto-geser libur nasional 2026–2027, toggle Mode Utang Longgar 2 siklus, simulasi bunga bayar penuh vs minimum dalam integer murni).
+  - Unit test baru di `test/features/wallet/` (`exchange_rate_service_test.dart`, `reconciliation_service_test.dart`, `credit_card_analytics_test.dart`).
+- **Berikutnya:** Lanjut **Fase 4** (`4.1` transaksi berulang otomatis, `4.2` hubungkan notifikasi lokal H-1/hari-H, `4.3` Tabungan & Rem Belanja).
 
 ### 2026-12-06 — Firebase Auth + sinkron Firestore
 - **Selesai:** Login/Daftar Email+Password (`SignInScreen`, redirect go_router, tombol Keluar). `FirestoreFinanceStore` membaca `users/{uid}/**` secara realtime dan menulis tiap mutasi sebagai satu WriteBatch (saldo via `FieldValue.increment`). Form Tambah Akun (bank/e-wallet/tunai/kartu kredit/utang) + empty state untuk user baru. Config Firebase via `--dart-define-from-file=firebase.env.json` (tidak di-commit) + skrip `tool/firebase_env_from_options.dart`. Tanpa config → Mode Demo.
