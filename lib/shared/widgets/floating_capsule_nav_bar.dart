@@ -1,0 +1,143 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_tokens.dart';
+
+class CapsuleNavItem {
+  const CapsuleNavItem({required this.icon, required this.activeIcon, required this.label});
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+}
+
+/// Navigasi bawah kapsul mengambang (blur 20) dengan 4 tab + FAB `+` di tengah:
+/// `[Hari Ini] [Dompet] (+) [Komitmen] [Bedah]`.
+class FloatingCapsuleNavBar extends StatelessWidget {
+  const FloatingCapsuleNavBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    required this.onCenterTap,
+  }) : assert(items.length == 4);
+
+  static const defaultItems = [
+    CapsuleNavItem(icon: Icons.wb_sunny_outlined, activeIcon: Icons.wb_sunny, label: 'Hari Ini'),
+    CapsuleNavItem(icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet, label: 'Dompet'),
+    CapsuleNavItem(icon: Icons.event_note_outlined, activeIcon: Icons.event_note, label: 'Komitmen'),
+    CapsuleNavItem(icon: Icons.insights_outlined, activeIcon: Icons.insights, label: 'Bedah'),
+  ];
+
+  final List<CapsuleNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final VoidCallback onCenterTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(AppTokens.radiusPill);
+
+    Widget tab(int i) {
+      final item = items[i];
+      final active = i == currentIndex;
+      final color = active ? AppTokens.brandEmerald : t.textMuted;
+      return Expanded(
+        child: Semantics(
+          selected: active,
+          button: true,
+          label: item.label,
+          child: InkResponse(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap(i);
+            },
+            radius: 32,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: AppTokens.motionFast,
+                    switchInCurve: AppTokens.motionCurve,
+                    child: Icon(active ? item.activeIcon : item.icon,
+                        key: ValueKey(active), color: color, size: 22),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: color,
+                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+              sigmaX: AppTokens.frostedBlur, sigmaY: AppTokens.frostedBlur),
+          child: Container(
+            height: 68,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              color: t.bgCard.withValues(alpha: isDark ? 0.62 : 0.72),
+              border: Border.all(color: t.borderSubtle),
+            ),
+            child: Row(
+              children: [
+                tab(0),
+                tab(1),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Semantics(
+                    button: true,
+                    label: 'Catat transaksi',
+                    child: Material(
+                      color: AppTokens.brandEmerald,
+                      shape: const CircleBorder(),
+                      elevation: 0,
+                      child: InkWell(
+                        key: const Key('capsule-fab'),
+                        customBorder: const CircleBorder(),
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          onCenterTap();
+                        },
+                        child: const SizedBox(
+                          width: 52,
+                          height: 52,
+                          child: Icon(Icons.add_rounded, color: Colors.white, size: 30),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                tab(2),
+                tab(3),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
