@@ -25,6 +25,11 @@
 
 ## Log Sesi
 
+### 2026-12-06 — Parser BCA, BRI, Bank Jago + build iOS di CI
+- **Selesai:** `BcaParser`, `BriParser`, `JagoParser` (multi-pocket) diverifikasi dengan e-statement asli user (saldo awal/akhir & saldo berjalan cocok sampai sen; PDF asli TIDAK di-commit). Nominal impor dihitung dalam sen; status staging baru `Lewati` untuk antar-kantong & nominal < Rp 1. Job CI build iOS (simulator, tanpa signing).
+- **Keputusan:** Kantong non-IDR Jago diabaikan dulu. Deteksi bank pakai tanda tangan kuat (footer/header khas) sebelum kata kunci umum.
+- **Berikutnya:** Firebase (proyek terpisah khusus AkarSaku disarankan), parser 5 bank sisa saat sampel ada.
+
 ### 2026-12-05/06 — Eksekusi Fase 0–2 (Claude)
 - **Selesai:**
   - Proyek Flutter 3.50.2 / Dart 3.14.2 (`com.akarcode.akarsaku`), Riverpod 3, go_router, struktur `lib/` sesuai `GEMINI.md` §4.

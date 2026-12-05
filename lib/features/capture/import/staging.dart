@@ -15,7 +15,10 @@ enum StagingStatus {
   merge('Merge'),
 
   /// Transfer ke/dari rekening sendiri.
-  pair('Pair');
+  pair('Pair'),
+
+  /// Tidak diimpor: pergerakan antar kantong, atau nominal < Rp 1.
+  skip('Lewati');
 
   const StagingStatus(this.label);
   final String label;
@@ -110,20 +113,27 @@ abstract final class StagingBuilder {
     final rows = statement.rows;
     final check = BalanceValidator.validate(statement);
 
+    bool skipped(int i) => rows[i].isInternal || rows[i].amount <= 0;
+
+    // Dedup hanya untuk baris yang akan diimpor (indeks dipetakan balik).
+    final importable = [
+      for (var i = 0; i < rows.length; i++)
+        if (!skipped(i)) i,
+    ];
     final dupes = {
       for (final m in DeduplicationService.findMatches(
-        rows: rows,
+        rows: [for (final i in importable) rows[i]],
         accountId: accountId,
         existing: existing,
       ))
-        m.rowIndex: m.transaction,
+        importable[m.rowIndex]: m.transaction,
     };
 
     // Kandidat pairing: baris non-duplikat di akun ini vs transaksi DB
     // di akun lain.
     final candidates = <TransferCandidate>[
       for (var i = 0; i < rows.length; i++)
-        if (!dupes.containsKey(i))
+        if (!skipped(i) && !dupes.containsKey(i))
           TransferCandidate(
             ref: 'row:$i',
             accountId: accountId,
@@ -154,7 +164,15 @@ abstract final class StagingBuilder {
 
     final items = <StagingItem>[
       for (var i = 0; i < rows.length; i++)
-        if (dupes[i] case final tx?)
+        if (skipped(i))
+          StagingItem(
+            index: i,
+            row: rows[i],
+            status: StagingStatus.skip,
+            categoryId: 'transfer',
+            included: false,
+          )
+        else if (dupes[i] case final tx?)
           StagingItem(
             index: i,
             row: rows[i],
@@ -203,6 +221,8 @@ abstract final class StagingBuilder {
 
     for (final item in s.items.where((i) => i.included)) {
       switch (item.status) {
+        case StagingStatus.skip:
+          break;
         case StagingStatus.merge:
           verified.add(item.matchedTx!.id);
         case StagingStatus.pair:

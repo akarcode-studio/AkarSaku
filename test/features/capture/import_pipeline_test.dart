@@ -34,7 +34,12 @@ ParsedRow row(
   int amount, {
   bool credit = false,
   String desc = 'X',
-}) => ParsedRow(date: d, description: desc, amount: amount, isCredit: credit);
+}) => ParsedRow(
+  date: d,
+  description: desc,
+  amountCents: amount * 100,
+  isCredit: credit,
+);
 
 void main() {
   final d0 = DateTime(2026, 12, 10);
@@ -44,26 +49,26 @@ void main() {
     test('cocok bila awal + kredit − debit == akhir', () {
       final s = ParsedStatement(
         bank: BankCode.bca,
-        openingBalance: 1000000,
-        closingBalance: 1150000,
+        openingBalanceCents: (1000000) * 100,
+        closingBalanceCents: (1150000) * 100,
         rows: [row(d0, 50000), row(d0, 200000, credit: true)],
       );
       final c = BalanceValidator.validate(s);
-      expect(c.totalCredit, 200000);
-      expect(c.totalDebit, 50000);
+      expect(c.totalCreditCents, 20000000);
+      expect(c.totalDebitCents, 5000000);
       expect(c.isBalanced, isTrue);
     });
 
     test('selisih dilaporkan', () {
       final s = ParsedStatement(
         bank: BankCode.bca,
-        openingBalance: 1000000,
-        closingBalance: 900000,
+        openingBalanceCents: (1000000) * 100,
+        closingBalanceCents: (900000) * 100,
         rows: [row(d0, 50000)],
       );
       final c = BalanceValidator.validate(s);
       expect(c.isBalanced, isFalse);
-      expect(c.difference, -50000);
+      expect(c.differenceRupiah, -50000);
     });
   });
 
@@ -252,8 +257,8 @@ void main() {
   group('StagingBuilder', () {
     final statement = ParsedStatement(
       bank: BankCode.jago,
-      openingBalance: 1000000,
-      closingBalance: 1000000 - 54000 - 500000 + 300000 - 20000,
+      openingBalanceCents: (1000000) * 100,
+      closingBalanceCents: (1000000 - 54000 - 500000 + 300000 - 20000) * 100,
       rows: [
         row(d0, 54000, desc: 'GOJEK'), // merge dengan manual
         row(d0, 500000, desc: 'TRF KE BCA'), // pair dengan income di BCA

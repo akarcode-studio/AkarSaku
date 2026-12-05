@@ -1,0 +1,97 @@
+BUDI CONTOH / 100020003000
+JL. CONTOH NO. 1
+BALANCE SUMMARY IN RUPIAH
+Total Personal Balance 1.250.000,10
+PERSONAL POCKETS
+Pocket Name Currency Previous Balance Total Incoming Total Outgoing Closing Balance
+Main Pocket IDR 1.000.000,00 +2.000.000,00 -1.900.000,00 1.100.000,00
+Monthly Statements - November 2026 Page 1 of 3
+PT Bank Jago Tbk is licensed and supervised by Financial Services Authority (OJK), Bank Indonesia, and also a
+member of Indonesia Deposit Insurance Corporation (LPS) deposit insurance program.
+www.jago.com
+Main Pocket
+Pocket ID 100020003000
+Pocket is created on 07 Apr 2024 . Currency In IDR.
+Previous Balance 1.000.000,00
+Total Incoming +2.000.000,00
+Total Outgoing -1.900.000,00
+Closing Balance 1.100.000,00
+Date & Time Source/Destination Transaction Details Notes Amount Balance
+01 Nov 2026
+00:28
+Bibit
+PI0000000000AB
+Payment with Jago Pay
+#ID 261101-AAAA-BBBBBB
+Pembelian Reksa Dana -300.000,00 700.000,00
+02 Nov 2026
+12:28
+ANDI CONTOH
+BCA 0000111122
+Incoming Transfer
+#ID 261102-CCCC-DDDDDD
++2.000.000,00 2.700.000,00
+Monthly Statements - November 2026 Page 2 of 3
+PT Bank Jago Tbk is licensed and supervised by Financial Services Authority (OJK), Bank Indonesia, and also a
+member of Indonesia Deposit Insurance Corporation (LPS) deposit insurance program.
+www.jago.com
+Date & Time Source/Destination Transaction Details Notes Amount Balance
+03 Nov 2026
+20:58
+Tabungan
+Movement between Pockets
+Pocket Money In
+#ID 261103-EEEE-FFFFFF
+-1.500.000,00 1.200.000,00
+04 Nov 2026
+10:57
+Toko Contoh3DS-0001
+80 &#43;620000000000
+•••• •••• •••• 0001
+POS Transaction
+#ID 261104-GGGG-HHHHHH
+-100.000,00 1.100.000,00
+Tabungan
+Pocket ID 100020003001
+Pocket is created on 01 Apr 2026 . Currency In IDR.
+Previous Balance 0,06
+Total Incoming +1.500.000,04
+Total Outgoing -1.350.000,00
+Closing Balance 150.000,10
+Date & Time Source/Destination Transaction Details Notes Amount Balance
+03 Nov 2026
+20:58
+Main Pocket
+Movement between Pockets
+Pocket Money In
+#ID 261103-IIII-JJJJJJ
++1.500.000,00 1.500.000,06
+10 Nov 2026
+09:00
+CICI CONTOH
+Mandiri 0000222233
+Outgoing Transfer
+#ID 261110-KKKK-LLLLLL
+-1.350.000,00 150.000,06
+28 Nov 2026
+07:27
+Interest
+Tabungan
+Interest
+#ID 261128-MMMM-NNNNNN
++0,04 150.000,10
+Dolar
+Pocket ID 840100020003
+Pocket is created on 29 Jan 2026 . Currency In USD.
+Previous Balance 10,00
+Total Incoming +0,00
+Total Outgoing -1,00
+Closing Balance 9,00
+Date & Time Source/Destination Transaction Details Notes Amount Balance
+05 Nov 2026
+10:00
+Kopi Luar Negeri
+POS Transaction
+#ID 261105-OOOO-PPPPPP
+-1,00 9,00
+Monthly Statements - November 2026 Page 3 of 3
