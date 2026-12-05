@@ -5,25 +5,49 @@
 ---
 
 ## Status Terkini
-- **Fase Aktif:** Fase 0 — Fondasi, Keamanan & Design System
-- **Tugas Berikutnya:** `0.1` Setup/rebranding identitas app ke **AkarSaku** (`com.akarcode.akarsaku`) dan rapikan struktur `lib/features/`
-- **Kesehatan Build:** Belum dijalankan (`flutter analyze` · `flutter test`)
+- **Fase Aktif:** Fase 1 (sisa 1.3 parser bank) → lanjut Fase 3
+- **Tugas Berikutnya:** Hubungkan Firebase (lihat Blocker), lalu `1.3` parser bank dengan sampel PDF asli, lalu `3.1` layanan kurs.
+- **Kesehatan Build:** ✅ `flutter analyze` bersih · ✅ `flutter test` 71 lulus · ✅ uji `firestore.rules` 10 lulus (emulator) · APK dibangun di CI GitHub
 
 ---
 
 ## Ringkasan Progres per Fase
 | Fase | Status | Catatan |
 |---|---|---|
-| **Fase 0:** Fondasi, Keamanan & Design System | ⏳ Belum mulai | Siap eksekusi |
-| **Fase 1:** Unified Capture Engine (<3 dtk & 8 Parser) | ⬜ Menunggu | Butuh sampel PDF asli untuk uji regresi |
-| **Fase 2:** Layar Hari Ini (Home Bento) | ⬜ Menunggu | — |
-| **Fase 3:** Dompet, Kartu Visual & Kartu Kredit | ⬜ Menunggu | — |
-| **Fase 4:** Komitmen, Budget & Tabungan | ⬜ Menunggu | — |
+| **Fase 0:** Fondasi, Keamanan & Design System | 🟡 Hampir selesai | Sisa: deploy rules & MFA (butuh proyek Firebase) |
+| **Fase 1:** Unified Capture Engine (<3 dtk & 8 Parser) | 🟡 Berjalan | Sisa: 1.3 parser bank (butuh sampel PDF asli) |
+| **Fase 2:** Layar Hari Ini (Home Bento) | ✅ Selesai | Data masih mode demo lokal |
+| **Fase 3:** Dompet, Kartu Visual & Kartu Kredit | 🟡 Sebagian | Net Worth, dek kartu reorder, Kesehatan Akun, auto-geser libur |
+| **Fase 4:** Komitmen, Budget & Tabungan | 🟡 Sebagian | Timeline 6 bln, Simulator Cicilan, bar budget, goal |
 | **Fase 5:** Bedah Pengeluaran, Laporan PDF & Polish | ⬜ Menunggu | — |
 
 ---
 
 ## Log Sesi
+
+### 2026-12-05/06 — Eksekusi Fase 0–2 (Claude)
+- **Selesai:**
+  - Proyek Flutter 3.50.2 / Dart 3.14.2 (`com.akarcode.akarsaku`), Riverpod 3, go_router, struktur `lib/` sesuai `GEMINI.md` §4.
+  - Design tokens & tema *Clean Frosted Bento* (Alabaster/Obsidian, 4 preset ambien, Plus Jakarta Sans), widget inti `FrostedHeroCard`, `BentoCard`, `FloatingCapsuleNavBar`, `PrivacyAmountText`, UI states (skeleton/empty/error).
+  - `privacyModeProvider` global + `NotificationCopy` (tanpa nominal saat privacy aktif), kunci biometrik `AppLockGate` + blur app switcher.
+  - `firestore.rules` (isolasi uid, validasi int & enum, default deny) + uji emulator di `firestore-tests/`.
+  - Catat Cepat (keypad `+ − 000`, auto-rekening, 5 kategori 1-tap, transfer berpasangan, haptic), Impor PDF (Syncfusion on-device) + Staging Review (validasi saldo, Merge/Pair/Baru, koreksi kategori, commit atomik).
+  - `DailyAllowanceService`, `BestCardRecommender`, `NudgeService`, `InstallmentSimulator`, tabel libur nasional + cuti bersama 2026–2027 (SKB 3 Menteri) + auto-geser jatuh tempo.
+  - Layar Hari Ini lengkap; Dompet, Komitmen, Bedah, Pengaturan versi awal.
+  - CI GitHub Actions: format, analyze, test, build APK debug, uji rules.
+- **Keputusan Teknis:**
+  - Flutter 3.50 memisahkan Material ke paket `material_ui` → import `package:material_ui/material_ui.dart`.
+  - Data sementara **in-memory + data demo** (`FinanceNotifier`) sampai proyek Firebase dibuat; antarmuka model sudah `toMap/fromMap` siap Firestore.
+  - `ccMeta` diperluas: `rewardRatesBps`, `defaultRewardBps`, `rewardEarnedThisMonth`, `creditLimit`, `monthlyInterestBps` (dibutuhkan Kartu Terbaik & simulasi bunga). `accounts.bankCode` ditambahkan untuk impor.
+  - Faktor cadangan r dihitung dalam basis point (`int`) → tanpa floating drift. Skor Kartu Terbaik: 60% reward + 40% hari bebas bunga.
+  - Hari non-kerja bank = Sabtu/Minggu + libur nasional + cuti bersama (bisa dimatikan via `includeCutiBersama`).
+- **Blocker:**
+  - Proyek Firebase belum ada → perlu `flutterfire configure` (hasil `firebase_options.dart`/`google-services.json` sudah di-`.gitignore`), aktifkan Auth + MFA, deploy rules.
+  - 7 parser bank "existing" dari FinApp tidak ada di repo; parser butuh sampel e-statement asli (disamarkan) per bank.
+  - Syncfusion PDF butuh lisensi (gratis untuk Community License bila memenuhi syarat).
+- **Langkah Sesi Berikutnya:**
+  - Integrasi Firebase Auth + Firestore repository menggantikan data demo.
+  - `1.3` parser 8 bank setelah sampel tersedia; lanjut Fase 3.
 
 ### 2026-12-06 — Inisialisasi Dokumentasi & Desain
 - **Selesai:**

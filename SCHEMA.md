@@ -38,7 +38,8 @@ users/{uid}
 | `cardTheme` | `string` | Preset gradient/kaca atau path lokal |
 | `completenessPct` | `int` | Skor kelengkapan catatan (`0–100`) |
 | `lastReconciledAt` | `Timestamp?` | Terakhir kali saldo dicocokkan |
-| `ccMeta` | `map?` | Khusus CC: `billingDate`, `dueDate`, `rewardCapMonthly`, `consecutiveFullPaidCycles`, `isLooseDebtMode` |
+| `ccMeta` | `map?` | Khusus CC: `billingDate`, `dueDate`, `rewardCapMonthly`, `consecutiveFullPaidCycles`, `isLooseDebtMode`, + `rewardEarnedThisMonth: int`, `rewardRatesBps: map<categoryId,int>` (1% = 100 bps), `defaultRewardBps: int`, `creditLimit: int`, `monthlyInterestBps: int` |
+| `bankCode` | `string?` | Kode bank untuk impor e-statement (`BCA`, `JAGO`, ...) |
 
 ### `transactions/{txId}`
 | Field | Tipe | Keterangan |

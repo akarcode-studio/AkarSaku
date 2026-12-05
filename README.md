@@ -44,6 +44,23 @@ flutter test
 flutter run
 ```
 
+### Mode Demo
+Tanpa konfigurasi Firebase, app berjalan dengan **data contoh lokal** (in-memory) agar seluruh UI bisa dicoba.
+
+### Menghubungkan Firebase
+```bash
+dart pub global activate flutterfire_cli
+flutterfire configure --project=<id-proyek-firebase>
+```
+File hasilnya (`lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) **sudah di-`.gitignore`** — jangan di-commit ke repo publik.
+
+### Uji Firestore Security Rules (emulator)
+```bash
+cd firestore-tests
+npm ci
+npm test   # butuh Java 21+
+```
+
 ### Deploy Firestore Security Rules
 ```bash
 npx firebase deploy --only firestore:rules
