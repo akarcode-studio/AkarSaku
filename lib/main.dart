@@ -12,17 +12,18 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
-  // Firebase aktif hanya bila firebase.env.json dipasang saat build;
-  // tanpa itu app berjalan di mode demo (data contoh lokal).
+  // Config Firebase: (1) --dart-define-from-file=firebase.env.json, atau
+  // (2) file native hasil `flutterfire configure` (google-services.json /
+  // GoogleService-Info.plist). Tanpa keduanya app jalan di mode lokal.
   var firebaseEnabled = false;
-  final options = FirebaseEnv.currentPlatform;
-  if (options != null) {
-    try {
-      await Firebase.initializeApp(options: options);
-      firebaseEnabled = true;
-    } on Object catch (e) {
-      debugPrint('Firebase init gagal (${e.runtimeType}), pakai mode demo.');
-    }
+  try {
+    final options = FirebaseEnv.currentPlatform;
+    await (options != null
+        ? Firebase.initializeApp(options: options)
+        : Firebase.initializeApp());
+    firebaseEnabled = true;
+  } on Object catch (e) {
+    debugPrint('Firebase tidak aktif (${e.runtimeType}), pakai mode lokal.');
   }
 
   runApp(

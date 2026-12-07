@@ -1,3 +1,9 @@
+import 'dart:typed_data';
+
+import 'package:akarsaku/features/capture/import/import_target.dart';
+import 'package:akarsaku/features/capture/import/parser_registry_provider.dart';
+import 'package:akarsaku/features/capture/import/statement_models.dart';
+import 'package:akarsaku/features/capture/import/statement_parser.dart';
 import 'package:akarsaku/core/theme/app_tokens.dart';
 import 'package:akarsaku/shared/models/account.dart';
 import 'package:akarsaku/shared/models/transaction.dart';
@@ -8,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers.dart';
+import '../support/sample_statement.dart';
 
 void main() {
   testWidgets('Hari Ini tampil di 360px tanpa overflow + Jatah Harian benar', (
@@ -140,14 +147,23 @@ void main() {
   testWidgets('Impor PDF: contoh mutasi → Staging Review → simpan', (
     tester,
   ) async {
-    final c = await pumpApp(tester);
+    final c = await pumpApp(
+      tester,
+      overrides: [
+        statementFilePickerProvider.overrideWithValue(
+          () async => PickedStatementFile(Uint8List(0), 'csv'),
+        ),
+        parserRegistryProvider.overrideWithValue(
+          _FixedRegistry(sampleJagoStatement(fixedNow)),
+        ),
+      ],
+    );
     await tester.tap(find.byKey(const Key('capsule-fab')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Impor PDF'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bank Jago'));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('try-sample-statement')));
+    // "Otomatis sesuai bank" → cocok ke rekening Jago (bankCode JAGO).
+    await tester.tap(find.byKey(const Key('pick-statement')));
     await tester.pumpAndSettle();
     expect(find.text('Tinjau Impor'), findsOneWidget);
     expect(find.text('Saldo Awal'), findsOneWidget);
@@ -234,4 +250,11 @@ void main() {
       );
     }
   });
+}
+
+class _FixedRegistry extends StatementParserRegistry {
+  _FixedRegistry(this.statement);
+  final ParsedStatement statement;
+  @override
+  ParsedStatement parse(String text) => statement;
 }

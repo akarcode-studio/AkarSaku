@@ -44,8 +44,11 @@ flutter test
 flutter run
 ```
 
-### Mode Demo
-Tanpa konfigurasi Firebase, app berjalan dengan **data contoh lokal** (in-memory) agar seluruh UI bisa dicoba.
+### Mulai dari Nol
+App **tidak memakai data contoh**. Alur user baru: Daftar → isi profil (nama, jenis penghasilan,
+tanggal gajian) → Hari Ini menampilkan panduan *Mulai pakai AkarSaku* → Impor e-statement PDF
+(rekening dibuat otomatis dari bank & saldo awal di PDF; PDF berpassword didukung) atau tambah
+rekening manual. Tanpa konfigurasi Firebase app jalan di **mode lokal** (kosong, tidak tersimpan).
 
 ### Menghubungkan Firebase
 1. Aktifkan **Authentication → Email/Password** di Firebase Console.
@@ -59,6 +62,8 @@ flutterfire configure --project=<id-proyek-firebase>
 dart run tool/firebase_env_from_options.dart   # → firebase.env.json
 flutter run --dart-define-from-file=firebase.env.json
 ```
+Alternatif: cukup `flutter run` bila `google-services.json` / `GoogleService-Info.plist` hasil
+`flutterfire configure` ada di laptopmu (app memakai config native tersebut).
 `lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` dan `firebase.env.json`
 **sudah di-`.gitignore`** — jangan di-commit ke repo publik. Format env: `firebase.env.example.json`.
 Tanpa `--dart-define-from-file`, app otomatis jalan di Mode Demo.

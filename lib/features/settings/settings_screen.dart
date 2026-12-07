@@ -137,9 +137,9 @@ class SettingsScreen extends ConsumerWidget {
             )
           else
             const ListTile(
-              title: Text('Mode Demo'),
+              title: Text('Mode Lokal'),
               subtitle: Text(
-                'Data contoh lokal. Sinkronisasi Firebase aktif setelah proyek Firebase dikonfigurasi.',
+                'Firebase belum dikonfigurasi: data hanya tersimpan sementara di perangkat ini.',
               ),
             ),
         ],

@@ -1,8 +1,5 @@
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
-    id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -55,4 +52,11 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// FlutterFire: google-services.json tidak di-commit (repo publik). Plugin
+// hanya dipasang bila file-nya ada di mesin lokal; tanpa itu (mis. CI)
+// config Firebase diambil dari --dart-define-from-file=firebase.env.json.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }

@@ -5,7 +5,6 @@ import '../../features/capture/import/staging.dart';
 import '../../features/today/domain/best_card_recommender.dart';
 import '../../features/today/domain/daily_allowance_service.dart';
 import '../../features/wallet/domain/reconciliation_service.dart';
-import '../data/demo_seed.dart';
 import '../data/finance_change.dart';
 import '../data/finance_state.dart';
 import '../data/firestore_finance_store.dart';
@@ -19,7 +18,7 @@ final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 /// Penyimpanan data keuangan.
 ///
-/// - Mode demo (Firebase belum dikonfigurasi): in-memory + data contoh.
+/// - Mode lokal (Firebase belum dikonfigurasi): in-memory, mulai kosong.
 /// - Mode Firebase: state mengikuti `users/{uid}/**` di Firestore; setiap
 ///   mutasi diterapkan optimistis ke state lalu ditulis sebagai satu
 ///   WriteBatch (saldo via `FieldValue.increment`).
@@ -27,14 +26,9 @@ final financeProvider = NotifierProvider<FinanceNotifier, FinanceState>(
   FinanceNotifier.new,
 );
 
-FinanceState emptyFinanceState([String name = 'Kamu']) => FinanceState(
-  profile: UserProfile(displayName: name),
-  accounts: const [],
-  transactions: const [],
-  commitments: const [],
-  goals: const [],
-  budgets: const [],
-);
+/// Data awal mode lokal (tanpa Firebase). Default kosong — app selalu
+/// mulai dari nol; test boleh override dengan data contoh.
+final localSeedProvider = Provider<FinanceState?>((_) => null);
 
 class FinanceNotifier extends Notifier<FinanceState> {
   var _seq = 0;
@@ -47,10 +41,10 @@ class FinanceNotifier extends Notifier<FinanceState> {
   FinanceState build() {
     _store = null;
     if (!ref.watch(firebaseEnabledProvider)) {
-      return demoSeed(ref.read(clockProvider)());
+      return ref.read(localSeedProvider) ?? FinanceState.empty();
     }
     final user = ref.watch(authUserProvider).value;
-    if (user == null) return emptyFinanceState();
+    if (user == null) return FinanceState.empty();
 
     final store = FirestoreFinanceStore(ref.read(firestoreProvider), user.uid);
     _store = store;
@@ -59,14 +53,14 @@ class FinanceNotifier extends Notifier<FinanceState> {
       onError: (Object e) => lastSyncError = e,
     );
     ref.onDispose(sub.cancel);
-    return emptyFinanceState(user.displayName ?? 'Kamu');
+    return FinanceState.empty(user.displayName ?? 'Kamu', false);
   }
 
   String newId() =>
       _store?.newId() ??
       'local-${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
-  /// Terapkan perubahan ke Firestore (no-op di mode demo).
+  /// Terapkan perubahan ke Firestore (no-op di mode lokal).
   Future<void> _persist(FinanceChange change) async {
     final store = _store;
     if (store == null) return;
@@ -156,7 +150,7 @@ class FinanceNotifier extends Notifier<FinanceState> {
   }
 
   Future<void> updateProfile(UserProfile profile) {
-    state = state.copyWith(profile: profile);
+    state = state.copyWith(profile: profile, needsOnboarding: false);
     return _persist(FinanceChange(profile: profile));
   }
 

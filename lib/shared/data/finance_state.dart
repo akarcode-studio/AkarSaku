@@ -17,7 +17,21 @@ class FinanceState {
     required this.commitments,
     required this.goals,
     required this.budgets,
+    this.needsOnboarding = false,
+    this.isLoaded = true,
   });
+
+  /// Kosong (user baru / belum ada data).
+  factory FinanceState.empty([String name = 'Kamu', bool isLoaded = true]) =>
+      FinanceState(
+        isLoaded: isLoaded,
+        profile: UserProfile(displayName: name),
+        accounts: const [],
+        transactions: const [],
+        commitments: const [],
+        goals: const [],
+        budgets: const [],
+      );
 
   final UserProfile profile;
   final List<Account> accounts;
@@ -25,6 +39,12 @@ class FinanceState {
   final List<Commitment> commitments;
   final List<Goal> goals;
   final List<Budget> budgets;
+
+  /// `true` bila dokumen profil user belum ada (perlu onboarding).
+  final bool needsOnboarding;
+
+  /// `false` selama snapshot pertama dari server belum tiba.
+  final bool isLoaded;
 
   List<Account> get sortedAccounts =>
       [...accounts]..sort((a, b) => a.order.compareTo(b.order));
@@ -49,6 +69,7 @@ class FinanceState {
     List<Commitment>? commitments,
     List<Goal>? goals,
     List<Budget>? budgets,
+    bool? needsOnboarding,
   }) => FinanceState(
     profile: profile ?? this.profile,
     accounts: accounts ?? this.accounts,
@@ -56,5 +77,7 @@ class FinanceState {
     commitments: commitments ?? this.commitments,
     goals: goals ?? this.goals,
     budgets: budgets ?? this.budgets,
+    needsOnboarding: needsOnboarding ?? this.needsOnboarding,
+    isLoaded: isLoaded,
   );
 }

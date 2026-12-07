@@ -30,7 +30,7 @@ abstract final class FirebaseEnv {
   );
 
   /// Opsi untuk platform saat ini, atau `null` bila belum dikonfigurasi
-  /// (app berjalan di mode demo).
+  /// (dicoba config native, lalu mode lokal).
   static FirebaseOptions? get currentPlatform {
     if (projectId.isEmpty || kIsWeb) return null;
     return switch (defaultTargetPlatform) {

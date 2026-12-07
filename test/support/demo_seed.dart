@@ -1,12 +1,12 @@
-import '../models/account.dart';
-import '../models/budget.dart';
-import '../models/commitment.dart';
-import '../models/goal.dart';
-import '../models/transaction.dart';
-import '../models/user_profile.dart';
-import 'finance_state.dart';
+import 'package:akarsaku/shared/models/account.dart';
+import 'package:akarsaku/shared/models/budget.dart';
+import 'package:akarsaku/shared/models/commitment.dart';
+import 'package:akarsaku/shared/models/goal.dart';
+import 'package:akarsaku/shared/models/transaction.dart';
+import 'package:akarsaku/shared/models/user_profile.dart';
+import 'package:akarsaku/shared/data/finance_state.dart';
 
-/// Data contoh untuk mode demo (sebelum Firebase dikonfigurasi).
+/// Data contoh untuk test widget (tidak dipakai di app).
 /// Semua angka fiktif.
 FinanceState demoSeed(DateTime now) {
   DateTime d(int daysAgo, [int hour = 12]) =>

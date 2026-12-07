@@ -31,6 +31,7 @@ class FirestoreFinanceStore {
     final subs = <StreamSubscription<Object?>>[];
 
     UserProfile? profile;
+    var needsOnboarding = false;
     List<Account>? accounts;
     List<TransactionRecord>? txs;
     List<Commitment>? commitments;
@@ -54,6 +55,7 @@ class FirestoreFinanceStore {
           commitments: commitments!,
           goals: goals!,
           budgets: budgets!,
+          needsOnboarding: needsOnboarding,
         ),
       );
     }
@@ -69,6 +71,7 @@ class FirestoreFinanceStore {
         subs
           ..add(
             _user.snapshots().listen((d) {
+              needsOnboarding = !d.exists;
               profile = d.exists
                   ? UserProfile.fromMap(FirestoreCodec.decode(d.data()!))
                   : const UserProfile(displayName: 'Kamu');

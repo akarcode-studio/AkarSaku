@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
+import '../../shared/models/account.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
@@ -12,8 +13,15 @@ import 'import/staging.dart';
 
 /// Staging Review: semua impor WAJIB lewat layar ini sebelum disimpan.
 class StagingReviewScreen extends ConsumerStatefulWidget {
-  const StagingReviewScreen({super.key, required this.session});
+  const StagingReviewScreen({
+    super.key,
+    required this.session,
+    this.newAccount,
+  });
   final StagingSession session;
+
+  /// Rekening baru yang dibuat dari e-statement saat disimpan (opsional).
+  final Account? newAccount;
 
   @override
   ConsumerState<StagingReviewScreen> createState() =>
@@ -27,7 +35,12 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final check = _s.balanceCheck;
-    final account = ref.watch(financeProvider).accountById(_s.accountId);
+    final account =
+        ref.watch(financeProvider).accountById(_s.accountId) ??
+        widget.newAccount;
+    final isNew =
+        widget.newAccount != null &&
+        ref.watch(financeProvider).accountById(_s.accountId) == null;
     final included = _s.items.where((i) => i.included).length;
 
     return Scaffold(
@@ -36,7 +49,9 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [
           BentoCard(
-            title: '${_s.statement.bank.label} → ${account?.name ?? '-'}',
+            title:
+                '${_s.statement.bank.label} → ${account?.name ?? '-'}'
+                '${isNew ? ' (rekening baru)' : ''}',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -110,7 +125,9 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
               ? null
               : () {
                   HapticFeedback.mediumImpact();
-                  ref.read(financeProvider.notifier).commitStaging(_s);
+                  final n = ref.read(financeProvider.notifier);
+                  if (isNew) n.addAccount(widget.newAccount!);
+                  n.commitStaging(_s);
                   Navigator.of(context).pop(true);
                 },
           child: Text('Simpan $included transaksi'),

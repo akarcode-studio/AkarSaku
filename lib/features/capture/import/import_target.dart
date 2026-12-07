@@ -1,0 +1,106 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../shared/models/account.dart';
+import 'statement_models.dart';
+
+/// Kode bank yang disimpan di `Account.bankCode` (mis. `BCA`, `JAGO`).
+String bankCodeOf(BankCode b) => b.name.toUpperCase();
+
+/// Rekening tujuan impor: rekening yang sudah ada, atau rekening baru yang
+/// dibuat dari e-statement saat user menyimpan di Staging Review.
+class ImportTarget {
+  const ImportTarget.existing(Account this.account) : newAccount = null;
+  const ImportTarget.create(Account this.newAccount) : account = null;
+
+  final Account? account;
+  final Account? newAccount;
+
+  Account get resolved => account ?? newAccount!;
+  bool get isNew => newAccount != null;
+}
+
+abstract final class ImportTargetResolver {
+  static String? _last4(String? masked) {
+    if (masked == null) return null;
+    final d = masked.replaceAll(RegExp(r'\D'), '');
+    return d.length >= 4 ? d.substring(d.length - 4) : null;
+  }
+
+  /// Cari rekening yang cocok dengan bank (dan 4 digit terakhir bila ada).
+  static Account? match(List<Account> accounts, ParsedStatement s) {
+    final code = bankCodeOf(s.bank);
+    final sameBank = [
+      for (final a in accounts)
+        if (a.bankCode?.toUpperCase() == code) a,
+    ];
+    if (sameBank.isEmpty) return null;
+    final last4 = _last4(s.accountNumberMasked);
+    if (last4 != null) {
+      for (final a in sameBank) {
+        if (_last4(a.maskedNumber) == last4) return a;
+      }
+      // Ada nomor rekening tapi tidak ada yang cocok → kemungkinan rekening
+      // lain di bank yang sama; pakai rekening tanpa nomor bila hanya satu.
+      final unnumbered = sameBank.where((a) => a.maskedNumber == null);
+      return unnumbered.length == 1 ? unnumbered.single : null;
+    }
+    return sameBank.length == 1 ? sameBank.single : null;
+  }
+
+  /// Rekening baru dari e-statement: saldo awal = saldo awal periode,
+  /// sehingga setelah mutasi disimpan saldo = saldo akhir e-statement.
+  static Account newAccountFor(ParsedStatement s, {required String id}) {
+    final last4 = _last4(s.accountNumberMasked);
+    final c = s.openingBalanceCents;
+    final rupiah = c >= 0 ? (c + 50) ~/ 100 : -((-c + 50) ~/ 100);
+    return Account(
+      id: id,
+      name: s.bank.label,
+      type: AccountType.bank,
+      balance: rupiah,
+      bankCode: bankCodeOf(s.bank),
+      maskedNumber: last4 == null ? null : '•••• $last4',
+    );
+  }
+
+  static ImportTarget resolve(
+    List<Account> accounts,
+    ParsedStatement s, {
+    String? selectedAccountId,
+    required String Function() idGen,
+  }) {
+    if (selectedAccountId != null) {
+      for (final a in accounts) {
+        if (a.id == selectedAccountId) return ImportTarget.existing(a);
+      }
+    }
+    final m = match(accounts, s);
+    return m != null
+        ? ImportTarget.existing(m)
+        : ImportTarget.create(newAccountFor(s, id: idGen()));
+  }
+}
+
+/// File e-statement yang dipilih user.
+class PickedStatementFile {
+  const PickedStatementFile(this.bytes, this.extension);
+  final Uint8List bytes;
+  final String extension;
+}
+
+/// Pemilih file (bisa di-override di test).
+final statementFilePickerProvider =
+    Provider<Future<PickedStatementFile?> Function()>(
+      (_) => () async {
+        final files = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: const ['pdf', 'csv'],
+        );
+        if (files.isEmpty) return null;
+        final f = files.first;
+        return PickedStatementFile(await f.readAsBytes(), f.extension ?? 'pdf');
+      },
+    );

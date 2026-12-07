@@ -47,6 +47,15 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # GoogleService-Info.plist asli tidak di-commit (repo publik). Xcode
+      # hanya butuh file-nya ada; config runtime dari --dart-define.
+      - name: Placeholder GoogleService-Info.plist
+        run: |
+          [ -f ios/Runner/GoogleService-Info.plist ] || cat > ios/Runner/GoogleService-Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict></dict></plist>
+          PLIST
       - run: flutter build ios --simulator --debug --no-codesign
 
   firestore-rules:
