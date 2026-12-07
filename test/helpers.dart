@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/demo_seed.dart';
+
 final fixedNow = DateTime(2026, 12, 5, 10);
 
 /// Pump app penuh pada ukuran layar tertentu (default 360×780 — lebar minimum).
@@ -15,6 +17,7 @@ Future<ProviderContainer> pumpApp(
   Size size = const Size(360, 780),
   Map<String, Object> prefs = const {},
   List overrides = const [],
+  bool seed = true,
 }) async {
   AppTheme.useGoogleFonts = false;
   SharedPreferences.setMockInitialValues(prefs);
@@ -27,6 +30,7 @@ Future<ProviderContainer> pumpApp(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(sp),
       clockProvider.overrideWithValue(() => fixedNow),
+      if (seed) localSeedProvider.overrideWithValue(demoSeed(fixedNow)),
       ...overrides,
     ],
   );
@@ -55,6 +59,7 @@ Future<ProviderContainer> pumpWidgetWithTheme(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(sp),
       clockProvider.overrideWithValue(() => fixedNow),
+      localSeedProvider.overrideWithValue(demoSeed(fixedNow)),
     ],
   );
   addTearDown(container.dispose);

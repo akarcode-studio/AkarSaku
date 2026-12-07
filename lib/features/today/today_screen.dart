@@ -15,6 +15,7 @@ import '../../shared/widgets/screen_scaffold.dart';
 import '../../shared/widgets/transaction_tile.dart';
 import '../../shared/widgets/ui_states.dart';
 import '../capture/capture_bottom_sheet.dart';
+import '../wallet/add_account_sheet.dart';
 import 'domain/daily_allowance_service.dart';
 import 'domain/nudge_service.dart';
 
@@ -29,10 +30,23 @@ class TodayScreen extends ConsumerWidget {
     final nudge = NudgeService.pick(s, allowance, today);
     final recent = s.recentTransactions.take(6).toList();
 
+    if (!s.isLoaded) {
+      return const TabScreen(
+        title: 'Hari Ini',
+        children: [
+          SkeletonBox(height: 180),
+          SkeletonBox(height: 120),
+          SkeletonBox(height: 120),
+        ],
+      );
+    }
+
     return TabScreen(
       title: 'Hari Ini',
       subtitle: 'Halo, ${s.profile.displayName}',
       children: [
+        if (s.accounts.isEmpty || s.transactions.isEmpty)
+          _GettingStartedCard(hasAccounts: s.accounts.isNotEmpty),
         _HeroAllowance(
           allowance: allowance,
           hasAccounts: s.accounts.isNotEmpty,
@@ -69,6 +83,63 @@ class TodayScreen extends ConsumerWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Panduan awal untuk user baru: rekening → impor PDF.
+class _GettingStartedCard extends StatelessWidget {
+  const _GettingStartedCard({required this.hasAccounts});
+  final bool hasAccounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    Widget step({
+      required Key key,
+      required bool done,
+      required String title,
+      required String subtitle,
+      required String cta,
+      required VoidCallback onTap,
+    }) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+        color: done ? AppTokens.brandEmerald : t.textMuted,
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(subtitle, style: TextStyle(color: t.textMuted)),
+      trailing: done
+          ? null
+          : TextButton(key: key, onPressed: onTap, child: Text(cta)),
+    );
+
+    return BentoCard(
+      title: 'Mulai pakai AkarSaku',
+      accent: AppTokens.brandEmerald,
+      child: Column(
+        children: [
+          step(
+            key: const Key('start-import'),
+            done: false,
+            title: 'Impor e-statement PDF',
+            subtitle: hasAccounts
+                ? 'Tarik mutasi bulan ini dari bank.'
+                : 'Rekening dibuat otomatis dari PDF-mu.',
+            cta: 'Impor',
+            onTap: () => CaptureBottomSheet.show(context, initialTab: 1),
+          ),
+          step(
+            key: const Key('start-add-account'),
+            done: hasAccounts,
+            title: 'Tambah rekening / e-wallet',
+            subtitle: 'Untuk akun tanpa e-statement (tunai, e-wallet).',
+            cta: 'Tambah',
+            onTap: () => showAddAccountSheet(context),
+          ),
+        ],
+      ),
     );
   }
 }

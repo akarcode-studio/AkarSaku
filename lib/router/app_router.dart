@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/onboarding_screen.dart';
 import '../features/auth/sign_in_screen.dart';
 import '../features/commitments/commitments_screen.dart';
 import '../features/insights/insights_screen.dart';
@@ -9,6 +10,7 @@ import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/wallet/wallet_screen.dart';
 import '../shared/providers/auth_providers.dart';
+import '../shared/providers/finance_providers.dart';
 import 'app_shell.dart';
 
 abstract final class AppRoutes {
@@ -18,6 +20,7 @@ abstract final class AppRoutes {
   static const insights = '/bedah';
   static const settings = '/pengaturan';
   static const signIn = '/masuk';
+  static const onboarding = '/mulai';
 }
 
 /// Memicu redirect ulang saat status login berubah.
@@ -29,6 +32,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh();
   ref
     ..listen(authUserProvider, (_, _) => refresh.ping())
+    ..listen(
+      financeProvider.select((s) => (s.isLoaded, s.needsOnboarding)),
+      (_, _) => refresh.ping(),
+    )
     ..onDispose(refresh.dispose);
 
   return GoRouter(
@@ -39,13 +46,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       final auth = ref.read(authUserProvider);
       if (auth.isLoading) return null;
       final signedIn = auth.value != null;
-      final atSignIn = state.matchedLocation == AppRoutes.signIn;
+      final loc = state.matchedLocation;
+      final atSignIn = loc == AppRoutes.signIn;
+      final atOnboarding = loc == AppRoutes.onboarding;
       if (!signedIn) return atSignIn ? null : AppRoutes.signIn;
-      if (atSignIn) return AppRoutes.today;
+
+      final fs = ref.read(financeProvider);
+      if (fs.isLoaded && fs.needsOnboarding) {
+        return atOnboarding ? null : AppRoutes.onboarding;
+      }
+      if (atSignIn || (atOnboarding && fs.isLoaded)) return AppRoutes.today;
       return null;
     },
     routes: [
       GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [

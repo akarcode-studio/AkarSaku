@@ -19,9 +19,7 @@ void main() {
 
   setUp(() => db = FakeFirebaseFirestore());
 
-  testWidgets('belum login → layar Masuk; daftar → masuk ke Hari Ini', (
-    tester,
-  ) async {
+  testWidgets('belum login → layar Masuk; daftar → onboarding', (tester) async {
     final auth = MockFirebaseAuth();
     await pumpApp(tester, overrides: firebase(auth));
     expect(find.text('Masuk untuk lanjut mengatur uangmu.'), findsOneWidget);
@@ -47,8 +45,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(FloatingCapsuleNavBar), findsOneWidget);
-    expect(find.text('Jatah Harian'), findsOneWidget);
+    // User baru → onboarding profil dulu.
+    expect(find.text('Kenalan dulu, yuk'), findsOneWidget);
   });
 
   testWidgets(
@@ -58,6 +56,7 @@ void main() {
         signedIn: true,
         mockUser: MockUser(uid: 'u1', email: 'dina@contoh.id'),
       );
+      await db.doc('users/u1').set({'displayName': 'Dina'});
       final c = await pumpApp(tester, overrides: firebase(auth));
       expect(c.read(financeProvider).accounts, isEmpty);
 
@@ -92,6 +91,7 @@ void main() {
       signedIn: true,
       mockUser: MockUser(uid: 'u1', email: 'dina@contoh.id'),
     );
+    await db.doc('users/u1').set({'displayName': 'Dina'});
     await pumpApp(tester, overrides: firebase(auth));
     await tester.tap(find.byTooltip('Pengaturan'));
     await tester.pumpAndSettle();

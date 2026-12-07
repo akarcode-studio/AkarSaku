@@ -5,6 +5,8 @@ import 'package:akarsaku/shared/providers/finance_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/demo_seed.dart';
+
 void main() {
   const bca = Account(
     id: 'acc-bca',
@@ -58,7 +60,10 @@ void main() {
   test('FinanceNotifier.reconcileAccount memperbarui saldo, skor 100%, dan transaksi', () {
     final now = DateTime(2026, 12, 6, 10, 0);
     final container = ProviderContainer(
-      overrides: [clockProvider.overrideWithValue(() => now)],
+      overrides: [
+        clockProvider.overrideWithValue(() => now),
+        localSeedProvider.overrideWithValue(demoSeed(now)),
+      ],
     );
     addTearDown(container.dispose);
 

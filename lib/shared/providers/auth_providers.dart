@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/firebase_env.dart';
 
 /// `true` bila Firebase berhasil diinisialisasi di `main()`.
-/// Di-override di `main()`; default `false` = mode demo.
+/// Di-override di `main()`; default `false` = mode lokal.
 final firebaseEnabledProvider = Provider<bool>((_) => false);
 
 final firebaseAuthProvider = Provider<FirebaseAuth>(
@@ -20,7 +20,7 @@ final firestoreProvider = Provider<FirebaseFirestore>(
   ),
 );
 
-/// User yang sedang login (null = belum login / mode demo).
+/// User yang sedang login (null = belum login / mode lokal).
 final authUserProvider = StreamProvider<User?>((ref) {
   if (!ref.watch(firebaseEnabledProvider)) return Stream.value(null);
   return ref.watch(firebaseAuthProvider).authStateChanges();

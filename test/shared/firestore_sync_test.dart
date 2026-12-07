@@ -196,11 +196,15 @@ void main() {
     });
   });
 
-  test('mode demo tidak menyentuh Firebase', () {
+  test('mode lokal (tanpa Firebase) mulai kosong, tanpa data contoh', () {
     final c = ProviderContainer(
       overrides: [clockProvider.overrideWithValue(() => _now)],
     );
     addTearDown(c.dispose);
-    expect(c.read(financeProvider).accounts, isNotEmpty);
+    final s = c.read(financeProvider);
+    expect(s.accounts, isEmpty);
+    expect(s.transactions, isEmpty);
+    expect(s.commitments, isEmpty);
+    expect(s.needsOnboarding, isFalse);
   });
 }

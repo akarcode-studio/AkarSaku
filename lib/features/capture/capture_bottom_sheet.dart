@@ -1,6 +1,5 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +13,7 @@ import '../../shared/providers/finance_providers.dart';
 import '../../shared/providers/privacy_mode_provider.dart';
 import '../../shared/widgets/ui_states.dart';
 import 'domain/keypad_expression.dart';
+import 'import/import_target.dart';
 import 'import/parser_registry_provider.dart';
 import 'import/pdf_text_extractor.dart';
 import 'import/staging.dart';
@@ -22,19 +22,24 @@ import 'staging_review_screen.dart';
 
 /// Modal bottom sheet (frosted) 2 tab: Catat Cepat & Impor PDF.
 class CaptureBottomSheet extends StatelessWidget {
-  const CaptureBottomSheet({super.key});
+  const CaptureBottomSheet({super.key, this.initialTab = 0});
 
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.25),
-    sheetAnimationStyle: const AnimationStyle(
-      curve: AppTokens.motionCurve,
-      duration: AppTokens.motionFast,
-    ),
-    builder: (_) => const CaptureBottomSheet(),
-  );
+  /// 0 = Catat Cepat, 1 = Impor PDF.
+  final int initialTab;
+
+  static Future<void> show(BuildContext context, {int initialTab = 0}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.25),
+        sheetAnimationStyle: const AnimationStyle(
+          curve: AppTokens.motionCurve,
+          duration: AppTokens.motionFast,
+        ),
+        builder: (_) => CaptureBottomSheet(initialTab: initialTab),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +66,7 @@ class CaptureBottomSheet extends StatelessWidget {
             ),
             child: DefaultTabController(
               length: 2,
+              initialIndex: initialTab,
               child: SafeArea(
                 top: false,
                 child: Column(
@@ -404,25 +410,70 @@ class ImportTab extends ConsumerStatefulWidget {
 }
 
 class _ImportTabState extends ConsumerState<ImportTab> {
+  /// null = otomatis (cocokkan dengan bank di e-statement).
   String? _accountId;
   String? _error;
   bool _busy = false;
 
   Future<void> _openStaging(ParsedStatement statement) async {
+    final notifier = ref.read(financeProvider.notifier);
     final s = ref.read(financeProvider);
+    final target = ImportTargetResolver.resolve(
+      s.accounts,
+      statement,
+      selectedAccountId: _accountId,
+      idGen: notifier.newId,
+    );
     final session = StagingBuilder.build(
       statement: statement,
-      accountId: _accountId!,
-      existing: s.transactions,
+      accountId: target.resolved.id,
+      existing: target.isNew ? const [] : s.transactions,
     );
     final nav = Navigator.of(context);
     nav.pop();
     await nav.push(
       MaterialPageRoute<bool>(
-        builder: (_) => StagingReviewScreen(session: session),
+        builder: (_) => StagingReviewScreen(
+          session: session,
+          newAccount: target.newAccount,
+        ),
       ),
     );
   }
+
+  Future<String?> _askPassword() {
+    final c = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('PDF terkunci'),
+        content: TextField(
+          key: const Key('pdf-password'),
+          controller: c,
+          obscureText: true,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Password e-statement',
+            helperText: 'Biasanya tanggal lahir / kombinasi dari bank.',
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(c.text),
+            child: const Text('Buka'),
+          ),
+        ],
+      ),
+    ).whenComplete(c.dispose);
+  }
+
+  static bool _isPasswordError(Object e) =>
+      e.toString().toLowerCase().contains('password');
 
   Future<void> _pick() async {
     setState(() {
@@ -430,28 +481,37 @@ class _ImportTabState extends ConsumerState<ImportTab> {
       _busy = true;
     });
     try {
-      final files = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['pdf', 'csv'],
-      );
-      if (files.isEmpty) return;
-      final f = files.first;
-      final bytes = await f.readAsBytes();
-      final text = StatementTextExtractor.fromBytes(
-        bytes,
-        extension: f.extension ?? 'pdf',
-      );
+      final file = await ref.read(statementFilePickerProvider)();
+      if (file == null) return;
+      String text;
+      try {
+        text = StatementTextExtractor.fromBytes(
+          file.bytes,
+          extension: file.extension,
+        );
+      } on Object catch (e) {
+        if (!_isPasswordError(e) || !mounted) rethrow;
+        final pw = await _askPassword();
+        if (pw == null || pw.isEmpty) return;
+        text = StatementTextExtractor.fromBytes(
+          file.bytes,
+          extension: file.extension,
+          password: pw,
+        );
+      }
       final statement = ref.read(parserRegistryProvider).parse(text);
       if (!mounted) return;
       await _openStaging(statement);
     } on StatementParseException catch (e) {
-      setState(() => _error = e.message);
-    } catch (_) {
+      if (mounted) setState(() => _error = e.message);
+    } on Object catch (e) {
       // Jangan log isi file (SECURITY.md §4).
-      setState(
-        () => _error =
-            'File tidak bisa dibaca. Pastikan PDF tidak terkunci password.',
-      );
+      if (mounted) {
+        setState(
+          () =>
+              _error = _isPasswordError(e) ? 'Password PDF salah. Coba lagi.' : 'File tidak bisa dibaca. Pastikan file e-statement asli dari bank.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -467,7 +527,14 @@ class _ImportTabState extends ConsumerState<ImportTab> {
           (a) => a.type == AccountType.bank || a.type == AccountType.creditCard,
         )
         .toList();
-    _accountId ??= accounts.firstOrNull?.id;
+    if (_accountId != null && accounts.every((a) => a.id != _accountId)) {
+      _accountId = null;
+    }
+    final supported = ref
+        .watch(parserRegistryProvider)
+        .supported
+        .map((b) => b.label)
+        .join(' · ');
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       children: [
@@ -478,7 +545,7 @@ class _ImportTabState extends ConsumerState<ImportTab> {
         ),
         const SizedBox(height: 4),
         Text(
-          'BCA · BRI · Mandiri · BNI · SeaBank · Superbank · Jenius · Bank Jago (multi-pocket). '
+          'Didukung: $supported. '
           'Diproses 100% di perangkat — file tidak diunggah.',
           style: TextStyle(color: t.textMuted, fontSize: 12),
         ),
@@ -492,6 +559,12 @@ class _ImportTabState extends ConsumerState<ImportTab> {
           spacing: 6,
           runSpacing: 6,
           children: [
+            ChoiceChip(
+              key: const Key('import-auto-account'),
+              label: const Text('Otomatis sesuai bank'),
+              selected: _accountId == null,
+              onSelected: (_) => setState(() => _accountId = null),
+            ),
             for (final a in accounts)
               ChoiceChip(
                 label: Text(a.name),
@@ -500,14 +573,23 @@ class _ImportTabState extends ConsumerState<ImportTab> {
               ),
           ],
         ),
+        if (_accountId == null) ...[
+          const SizedBox(height: 6),
+          Text(
+            'Belum punya rekening bank ini? Rekening baru dibuat otomatis '
+            'dengan saldo awal dari e-statement.',
+            style: TextStyle(color: t.textMuted, fontSize: 12),
+          ),
+        ],
         const SizedBox(height: 16),
         if (_error != null) ...[
           ErrorBanner(message: _error!, onRetry: _pick),
           const SizedBox(height: 12),
         ],
         FilledButton.icon(
+          key: const Key('pick-statement'),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          onPressed: _busy || _accountId == null ? null : _pick,
+          onPressed: _busy ? null : _pick,
           icon: _busy
               ? const SizedBox(
                   width: 18,
@@ -516,19 +598,6 @@ class _ImportTabState extends ConsumerState<ImportTab> {
                 )
               : const Icon(Icons.upload_file_rounded),
           label: const Text('Pilih File Mutasi'),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton(
-          key: const Key('try-sample-statement'),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-          ),
-          onPressed: _accountId == null
-              ? null
-              : () => _openStaging(
-                  sampleJagoStatement(ref.read(clockProvider)()),
-                ),
-          child: const Text('Coba dengan contoh mutasi'),
         ),
       ],
     );

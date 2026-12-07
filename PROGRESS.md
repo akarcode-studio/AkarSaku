@@ -25,6 +25,11 @@
 
 ## Log Sesi
 
+### 2026-12-08 — Mulai dari nol (tanpa data contoh) + siap impor PDF
+- **Selesai:** Data contoh dihapus dari app (hanya dipakai test). Onboarding profil `/mulai` untuk user baru (dokumen `users/{uid}` belum ada). Kartu *Mulai pakai AkarSaku* di Hari Ini. Impor PDF: opsi "Otomatis sesuai bank" mencocokkan rekening via `bankCode` + 4 digit terakhir, atau membuat rekening baru (saldo awal dari e-statement) saat disimpan; prompt password untuk PDF terkunci; daftar bank didukung diambil dari registry parser. Skeleton saat data Firestore belum termuat. Firebase bisa diinisialisasi dari config native (`flutterfire configure`) tanpa `--dart-define`.
+- **Perbaikan CI:** plugin google-services Android hanya aktif bila `google-services.json` ada; CI iOS membuat placeholder `GoogleService-Info.plist`; folder `ios/build` dikeluarkan dari git.
+- **Berikutnya:** logo/ikon app (menunggu referensi dari user), uji di perangkat dengan e-statement asli.
+
 ### 2026-12-06 — Fase 3 Selesai (Dompet, Kurs, Rekonsiliasi & Smart Panel CC)
 - **Selesai:**
   - `3.1`: `ExchangeRateNotifier` + `FrankfurterClient` (cache lokal 24 jam via `SharedPreferences`, fallback offline, opsi kurs manual override per mata uang, konversi Net Worth multi-mata uang integer murni) + `ExchangeRateSheet`.
