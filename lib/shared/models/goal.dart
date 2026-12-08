@@ -20,6 +20,23 @@ class Goal {
   final int? payYourselfFirstPct;
   final bool isEmergencyFund;
 
+  Goal copyWith({
+    String? title,
+    int? targetAmount,
+    int? currentAmount,
+    int? monthlyContribution,
+    int? payYourselfFirstPct,
+    bool? isEmergencyFund,
+  }) => Goal(
+    id: id,
+    title: title ?? this.title,
+    targetAmount: targetAmount ?? this.targetAmount,
+    currentAmount: currentAmount ?? this.currentAmount,
+    monthlyContribution: monthlyContribution ?? this.monthlyContribution,
+    payYourselfFirstPct: payYourselfFirstPct ?? this.payYourselfFirstPct,
+    isEmergencyFund: isEmergencyFund ?? this.isEmergencyFund,
+  );
+
   Map<String, Object?> toMap() => {
     'title': title,
     'targetAmount': targetAmount,

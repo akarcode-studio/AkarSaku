@@ -20,6 +20,20 @@ class Budget {
   final bool alert80Sent;
   final bool alert100Sent;
 
+  Budget copyWith({
+    int? limitAmount,
+    BudgetPeriod? period,
+    bool? alert80Sent,
+    bool? alert100Sent,
+  }) => Budget(
+    id: id,
+    categoryId: categoryId,
+    limitAmount: limitAmount ?? this.limitAmount,
+    period: period ?? this.period,
+    alert80Sent: alert80Sent ?? this.alert80Sent,
+    alert100Sent: alert100Sent ?? this.alert100Sent,
+  );
+
   Map<String, Object?> toMap() => {
     'categoryId': categoryId,
     'limitAmount': limitAmount,

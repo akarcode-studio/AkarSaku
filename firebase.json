@@ -1,1 +1,13 @@
-{"firestore":[{"database":"akarsaku","rules":"firestore.rules","indexes":"firestore.indexes.json"}],"emulators":{"firestore":{"port":8080},"ui":{"enabled":false}},"flutter":{"platforms":{"android":{"default":{"projectId":"akarcode-studio","appId":"1:363536928315:android:eaddeb76309b580217161e","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"akarcode-studio","appId":"1:363536928315:ios:6020e332b26f45ea17161e","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"akarcode-studio","configurations":{"android":"1:363536928315:android:eaddeb76309b580217161e","ios":"1:363536928315:ios:6020e332b26f45ea17161e"}}}}}}
+{
+  "firestore": [
+    {
+      "database": "akarsaku",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ],
+  "emulators": {
+    "firestore": { "port": 8080 },
+    "ui": { "enabled": false }
+  }
+}

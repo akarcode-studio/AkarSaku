@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/account.dart';
+import '../models/budget.dart';
 import '../models/commitment.dart';
+import '../models/goal.dart';
 import '../models/transaction.dart';
 import '../models/user_profile.dart';
 
@@ -12,6 +14,8 @@ class FinanceChange {
     this.upsertAccounts = const [],
     this.upsertTransactions = const [],
     this.upsertCommitments = const [],
+    this.upsertBudgets = const [],
+    this.upsertGoals = const [],
     this.balanceDeltas = const {},
     this.profile,
   });
@@ -20,6 +24,8 @@ class FinanceChange {
   final List<Account> upsertAccounts;
   final List<TransactionRecord> upsertTransactions;
   final List<Commitment> upsertCommitments;
+  final List<Budget> upsertBudgets;
+  final List<Goal> upsertGoals;
 
   /// Perubahan saldo per akun — ditulis sebagai `FieldValue.increment`
   /// agar aman dari race antar perangkat.
@@ -30,6 +36,8 @@ class FinanceChange {
       upsertAccounts.isEmpty &&
       upsertTransactions.isEmpty &&
       upsertCommitments.isEmpty &&
+      upsertBudgets.isEmpty &&
+      upsertGoals.isEmpty &&
       balanceDeltas.isEmpty &&
       profile == null;
 }

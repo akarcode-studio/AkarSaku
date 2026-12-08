@@ -2,15 +2,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/capture/import/staging.dart';
+import '../../features/commitments/domain/budget_evaluator.dart';
+import '../../features/commitments/domain/recurring_commitment_service.dart';
 import '../../features/today/domain/best_card_recommender.dart';
 import '../../features/today/domain/daily_allowance_service.dart';
 import '../../features/wallet/domain/reconciliation_service.dart';
+import '../data/default_categories.dart';
 import '../data/finance_change.dart';
 import '../data/finance_state.dart';
 import '../data/firestore_finance_store.dart';
 import '../models/account.dart';
+import '../models/budget.dart';
+import '../models/commitment.dart';
+import '../models/goal.dart';
 import '../models/transaction.dart';
 import '../models/user_profile.dart';
+import '../services/notification_service.dart';
 import 'auth_providers.dart';
 
 /// Jam yang bisa di-override di test.
@@ -104,13 +111,69 @@ class FinanceNotifier extends Notifier<FinanceState> {
         ),
       ];
     }
+    final nextTxs = [...state.transactions, ...written];
+    final updatedBudgets = <Budget>[];
+    final nextBudgets = <Budget>[];
+    final now = ref.read(clockProvider)();
+    for (final b in state.budgets) {
+      if (tx.type == TxType.expense && b.categoryId == tx.categoryId) {
+        final eval = BudgetEvaluator.evaluate(
+          budget: b,
+          transactions: nextTxs,
+          today: now,
+        );
+        if (eval.shouldSend100Alert || eval.shouldSend80Alert) {
+          final updated = b.copyWith(
+            alert80Sent:
+                b.alert80Sent ||
+                eval.shouldSend80Alert ||
+                eval.shouldSend100Alert,
+            alert100Sent: b.alert100Sent || eval.shouldSend100Alert,
+          );
+          updatedBudgets.add(updated);
+          nextBudgets.add(updated);
+          _notifyBudgetAlert(
+            id: b.id.hashCode.abs() % 100000,
+            categoryName: categoryById(b.categoryId).name,
+            spent: eval.spent,
+            limit: b.limitAmount,
+          );
+          continue;
+        }
+      }
+      nextBudgets.add(b);
+    }
+
     state = state.copyWith(
       accounts: accounts,
-      transactions: [...state.transactions, ...written],
+      transactions: nextTxs,
+      budgets: nextBudgets,
     );
     return _persist(
-      FinanceChange(upsertTransactions: written, balanceDeltas: deltas),
+      FinanceChange(
+        upsertTransactions: written,
+        upsertBudgets: updatedBudgets,
+        balanceDeltas: deltas,
+      ),
     );
+  }
+
+  void _notifyBudgetAlert({
+    required int id,
+    required String categoryName,
+    required int spent,
+    required int limit,
+  }) {
+    // Aman dipanggil di test/headless tanpa plugin platform.
+    ref
+        .read(notificationServiceProvider)
+        .showBudgetAlert(
+          id: id,
+          categoryName: categoryName,
+          spent: spent,
+          limit: limit,
+        )
+        .catchError((Object _) {});
   }
 
   /// Commit hasil Staging Review sebagai satu WriteBatch.
@@ -258,6 +321,138 @@ class FinanceNotifier extends Notifier<FinanceState> {
       ],
     );
     return _persist(FinanceChange(upsertCommitments: changed));
+  }
+
+  /// Tambah tagihan / cicilan / langganan baru + jadwalkan pengingat H-1/hari-H jam 09:00.
+  Future<void> addCommitment(Commitment commitment) {
+    state = state.copyWith(commitments: [...state.commitments, commitment]);
+    ref
+        .read(notificationServiceProvider)
+        .scheduleBillReminders(
+          baseId: commitment.id.hashCode.abs() % 10000,
+          billTitle: commitment.title,
+          amount: commitment.amount,
+          dueDate: commitment.nextDueDate,
+        )
+        .catchError((Object _) {});
+    return _persist(FinanceChange(upsertCommitments: [commitment]));
+  }
+
+  /// Proses semua komitmen berulang yang sudah jatuh tempo hari ini secara otomatis.
+  Future<int> processDueRecurringCommitments({
+    required String accountId,
+  }) async {
+    final today = ref.read(clockProvider)();
+    final res = RecurringCommitmentService.processDue(
+      commitments: state.commitments,
+      accountId: accountId,
+      today: today,
+      idGen: newId,
+    );
+    if (!res.hasChanges) return 0;
+
+    final updatedById = {for (final c in res.updatedCommitments) c.id: c};
+    final nextCommitments = [
+      for (final c in state.commitments) updatedById[c.id] ?? c,
+    ];
+    final nextAccounts = [
+      for (final a in state.accounts)
+        a.id == accountId ? a.copyWith(balance: a.balance - res.totalDebit) : a,
+    ];
+    state = state.copyWith(
+      accounts: nextAccounts,
+      commitments: nextCommitments,
+      transactions: [...state.transactions, ...res.generatedTransactions],
+    );
+    await _persist(
+      FinanceChange(
+        upsertCommitments: res.updatedCommitments,
+        upsertTransactions: res.generatedTransactions,
+        balanceDeltas: {accountId: -res.totalDebit},
+      ),
+    );
+    return res.generatedTransactions.length;
+  }
+
+  /// Tambah atau perbarui budget kategori.
+  Future<void> upsertBudget(Budget budget) {
+    final exists = state.budgets.any((b) => b.id == budget.id);
+    final next = exists
+        ? [for (final b in state.budgets) b.id == budget.id ? budget : b]
+        : [...state.budgets, budget];
+    state = state.copyWith(budgets: next);
+    return _persist(FinanceChange(upsertBudgets: [budget]));
+  }
+
+  /// Tambah target tabungan / dana darurat baru.
+  Future<void> addGoal(Goal goal) {
+    state = state.copyWith(goals: [...state.goals, goal]);
+    return _persist(FinanceChange(upsertGoals: [goal]));
+  }
+
+  /// Setor dana ke Goal (Pay Yourself First / nabung manual).
+  Future<void> contributeGoal({
+    required String goalId,
+    required int amount,
+    String? fromAccountId,
+  }) {
+    if (amount <= 0) return Future.value();
+    final goals = state.goals.where((g) => g.id == goalId).toList();
+    if (goals.isEmpty) return Future.value();
+    final updatedGoal = goals.first.copyWith(
+      currentAmount: goals.first.currentAmount + amount,
+    );
+    final deltas = fromAccountId == null
+        ? const <String, int>{}
+        : {fromAccountId: -amount};
+    final nextAccounts = [
+      for (final a in state.accounts)
+        if (deltas[a.id] case final d?)
+          a.copyWith(balance: a.balance + d)
+        else
+          a,
+    ];
+    final tx = fromAccountId == null
+        ? null
+        : TransactionRecord(
+            id: newId(),
+            accountId: fromAccountId,
+            type: TxType.expense,
+            amount: amount,
+            currency: 'IDR',
+            categoryId: 'savings',
+            title: 'Tabungan: ${updatedGoal.title}',
+            date: ref.read(clockProvider)(),
+          );
+    state = state.copyWith(
+      accounts: nextAccounts,
+      goals: [for (final g in state.goals) g.id == goalId ? updatedGoal : g],
+      transactions: tx == null
+          ? state.transactions
+          : [...state.transactions, tx],
+    );
+    return _persist(
+      FinanceChange(
+        upsertGoals: [updatedGoal],
+        upsertTransactions: tx == null ? const [] : [tx],
+        balanceDeltas: deltas,
+      ),
+    );
+  }
+
+  /// Pulihkan seluruh data dari backup terenkripsi AES-256-GCM.
+  Future<void> restoreFromBackup(FinanceState restored) {
+    state = restored.copyWith(needsOnboarding: false);
+    return _persist(
+      FinanceChange(
+        profile: restored.profile,
+        upsertAccounts: restored.accounts,
+        upsertTransactions: restored.transactions,
+        upsertCommitments: restored.commitments,
+        upsertBudgets: restored.budgets,
+        upsertGoals: restored.goals,
+      ),
+    );
   }
 }
 

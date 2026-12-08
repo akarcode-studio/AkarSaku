@@ -5,9 +5,9 @@
 ---
 
 ## Status Terkini
-- **Fase Aktif:** Fase 4 (Komitmen, Budget & Tabungan)
-- **Tugas Berikutnya:** User: buat database Firestore `akarsaku`, deploy rules, jalankan app dengan `firebase.env.json`. Lanjut Fase 4 (`4.1` transaksi berulang otomatis, `4.2` hubungkan jadwal notifikasi budget/tagihan, `4.3` Tabungan & Rem Belanja), serta `1.3` parser 5 bank sisa (butuh sampel).
-- **Kesehatan Build:** ✅ `flutter analyze` bersih · ✅ `flutter test` 106+ lulus · ✅ uji `firestore.rules` 10 lulus (emulator) · APK/iOS CI GitHub
+- **Fase Aktif:** Semua fitur inti Fase 0–5 selesai (100% data nyata user di named database Firestore `akarsaku` dalam project `akarcode-studio`)
+- **Sisa Eksternal (oleh user):** Deploy `firestore.rules` ke database `akarsaku` + aktifkan MFA di Firebase Console (`0.5`), dan sampel PDF asli 5 bank sisa (`1.3`: Mandiri, BNI, SeaBank, Superbank, Jenius).
+- **Kesehatan Build:** ✅ `dart format` bersih · ✅ `flutter analyze` 0 isu · ✅ `flutter test` 117 lulus (termasuk 360px & Privacy Mode) · ✅ uji `firestore.rules` 10 lulus (emulator) · APK/iOS CI GitHub
 
 ---
 
@@ -18,12 +18,21 @@
 | **Fase 1:** Unified Capture Engine (<3 dtk & 8 Parser) | 🟡 Berjalan | Sisa: 1.3 parser bank (butuh sampel PDF asli) |
 | **Fase 2:** Layar Hari Ini (Home Bento) | ✅ Selesai | Data tersinkron Firestore bila Firebase dikonfigurasi |
 | **Fase 3:** Dompet, Kartu Visual & Kartu Kredit | ✅ Selesai | Net Worth multi-kurs Frankfurter+manual, wallpaper kartu, Cocokkan Saldo, Smart Panel CC |
-| **Fase 4:** Komitmen, Budget & Tabungan | 🟡 Sebagian | Timeline 6 bln, Simulator Cicilan, bar budget, goal |
-| **Fase 5:** Bedah Pengeluaran, Laporan PDF & Polish | ⬜ Menunggu | — |
+| **Fase 4:** Komitmen, Budget & Tabungan | ✅ Selesai | Recurring otomatis, Budget + notif 09:00, Runway, PYF, Wishlist, Tantangan 7 Hari |
+| **Fase 5:** Bedah Pengeluaran, Laporan PDF & Polish | ✅ Selesai | Analitik 6 bln + Heatmap 30 hr, Bedah Bocor + Slider, PDF/CSV, Backup AES-256-GCM |
 
 ---
 
 ## Log Sesi
+
+### 2026-12-08 — Fase 4 & Fase 5 Selesai + CRUD Firestore Lengkap (Data Nyata User)
+- **Selesai:**
+  - `firebase.json` dibersihkan agar hanya menarget named database `akarsaku` di project `akarcode-studio` (tanpa app ID hardcoded).
+  - `FinanceChange`, `FirestoreFinanceStore`, dan `FinanceNotifier` diperluas dengan CRUD penuh (`addCommitment`, `processDueRecurringCommitments`, `upsertBudget`, `addGoal`, `contributeGoal`, `restoreFromBackup`) yang tersinkron ke Firestore `users/{uid}/**` (100% data nyata user, nol data mockup).
+  - **Fase 4 (`4.1`–`4.3`):** `RecurringCommitmentService`, `BudgetEvaluator`, `SavingsImpulseService`, `ImpulseBrakeNotifier` (Wishlist Masa Tunggu & Tantangan Hemat 7 Hari), modal tambah Komitmen/Budget/Goal, serta notifikasi lokal H-1/hari-H jam 09:00 & alert budget 80%/100% terhubung ke data nyata.
+  - **Fase 5 (`5.1`–`5.4`):** `AnalyticsService` (filter bulan, rasio Kebutuhan/Keinginan/Tabungan, grafik Cashflow & Net Worth 6 bulan, Heatmap 30 hari), `LeakDetectorService` (Latte Factor, kenaikan langganan, pola larut malam/mood, Slider Skenario Pemangkasan), `ReportExportService` (Laporan PDF Bulanan via Syncfusion PDF + Ekspor CSV), dan `EncryptedBackupService` (`AES-256-GCM` + `PBKDF2-HMAC-SHA256`).
+  - Unit test baru di `test/features/commitments/fase4_services_test.dart` dan `test/features/insights/fase5_services_test.dart`.
+- **Verifikasi:** `dart format` bersih, `flutter analyze` 0 isu, `flutter test` 117/117 lulus (termasuk 360px miliaran & Privacy Mode).
 
 ### 2026-12-08 — Mulai dari nol (tanpa data contoh) + siap impor PDF
 - **Selesai:** Data contoh dihapus dari app (hanya dipakai test). Onboarding profil `/mulai` untuk user baru (dokumen `users/{uid}` belum ada). Kartu *Mulai pakai AkarSaku* di Hari Ini. Impor PDF: opsi "Otomatis sesuai bank" mencocokkan rekening via `bankCode` + 4 digit terakhir, atau membuat rekening baru (saldo awal dari e-statement) saat disimpan; prompt password untuk PDF terkunci; daftar bank didukung diambil dari registry parser. Skeleton saat data Firestore belum termuat. Firebase bisa diinisialisasi dari config native (`flutterfire configure`) tanpa `--dart-define`.

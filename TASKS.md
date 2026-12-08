@@ -35,14 +35,12 @@
 - [x] **3.4** Bangun **Smart Panel Kartu Kredit**: sisa cap reward, tabel libur nasional 2026–2027 (auto-geser jatuh tempo), *Mode Utang Longgar*, dan simulasi bunga.
 
 ## Fase 4: Komitmen, Budget & Tabungan
-- [ ] **4.1** Bangun Sub-tab **Tagihan & Cicilan**: timeline kewajiban 6 bulan, transaksi berulang otomatis, dan **Simulator Cicilan Baru**.
-  - 🟡 Sebagian: timeline 6 bulan + Simulator Cicilan (teruji). Transaksi berulang otomatis belum.
-- [ ] **4.2** Bangun Sub-tab **Budget**: progress bar per kategori (garis penanda 80% & 100%) + jadwal notifikasi lokal H-1/hari-H jam 09:00.
-  - 🟡 Sebagian: progress bar + penanda 80/100%, `NotificationService` (H-1/hari-H 09:00, masking privacy). Belum dihubungkan ke data.
-- [ ] **4.3** Bangun Sub-tab **Tabungan & Rem Belanja**: *Runway* Dana Darurat, *Pay Yourself First*, *Wishlist* masa tunggu, Cek Sebelum Beli, dan *Tantangan Hemat 7 Hari*.
+- [x] **4.1** Bangun Sub-tab **Tagihan & Cicilan**: timeline kewajiban 6 bulan, transaksi berulang otomatis, dan **Simulator Cicilan Baru**.
+- [x] **4.2** Bangun Sub-tab **Budget**: progress bar per kategori (garis penanda 80% & 100%) + jadwal notifikasi lokal H-1/hari-H jam 09:00.
+- [x] **4.3** Bangun Sub-tab **Tabungan & Rem Belanja**: *Runway* Dana Darurat, *Pay Yourself First*, *Wishlist* masa tunggu, Cek Sebelum Beli, dan *Tantangan Hemat 7 Hari*.
 
 ## Fase 5: Bedah Pengeluaran, Laporan PDF & Polish
-- [ ] **5.1** Bangun Sub-tab **Analitik**: filter bulan, bar rasio Kebutuhan/Keinginan/Tabungan, grafik *Net Worth* & *Cashflow*, dan *Heatmap* 30 hari.
-- [ ] **5.2** Bangun Sub-tab **Bedah Bocor**: deteksi *Latte Factor*, kenaikan langganan, pola larut malam/mood, terjemahan dampak, dan **Slider Skenario Pemangkasan**.
-- [ ] **5.3** Bangun Sub-tab **Laporan & Data**: Laporan PDF Bulanan (preview/share/print), ekspor CSV, dan backup terenkripsi `AES-256-GCM`.
-- [ ] **5.4** Verifikasi akhir: uji lebar layar 360px, performa 60/120Hz, `flutter analyze`, semua `flutter test` hijau, dan build APK/IPA release.
+- [x] **5.1** Bangun Sub-tab **Analitik**: filter bulan, bar rasio Kebutuhan/Keinginan/Tabungan, grafik *Net Worth* & *Cashflow*, dan *Heatmap* 30 hari.
+- [x] **5.2** Bangun Sub-tab **Bedah Bocor**: deteksi *Latte Factor*, kenaikan langganan, pola larut malam/mood, terjemahan dampak, dan **Slider Skenario Pemangkasan**.
+- [x] **5.3** Bangun Sub-tab **Laporan & Data**: Laporan PDF Bulanan (preview/share/print), ekspor CSV, dan backup terenkripsi `AES-256-GCM`.
+- [x] **5.4** Verifikasi akhir: uji lebar layar 360px, performa 60/120Hz, `flutter analyze`, semua `flutter test` hijau (117/117 lulus), dan build APK/IPA di CI.

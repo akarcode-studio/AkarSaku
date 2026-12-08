@@ -144,6 +144,12 @@ class FirestoreFinanceStore {
         FirestoreCodec.encode(cm.toMap()),
       );
     }
+    for (final b in c.upsertBudgets) {
+      batch.set(_col('budgets').doc(b.id), FirestoreCodec.encode(b.toMap()));
+    }
+    for (final g in c.upsertGoals) {
+      batch.set(_col('goals').doc(g.id), FirestoreCodec.encode(g.toMap()));
+    }
     final written = c.upsertAccounts.map((a) => a.id).toSet();
     for (final e in c.balanceDeltas.entries) {
       if (e.value == 0 || written.contains(e.key)) continue;
