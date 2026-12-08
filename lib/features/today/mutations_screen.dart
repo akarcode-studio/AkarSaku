@@ -6,10 +6,12 @@ import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/transaction.dart';
 import '../../shared/providers/finance_providers.dart';
+import '../../shared/providers/preferences_provider.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/transaction_tile.dart';
 import '../../shared/widgets/ui_states.dart';
+import '../capture/import/category_guesser.dart';
 
 /// Layar Riwayat Mutasi lengkap dengan pencarian, filter, dan lazy loading
 /// (paginasi otomatis 25 item per batch agar tetap ringan di 60/120Hz).
@@ -362,29 +364,102 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
     TransactionRecord tx,
     String? accountName,
   ) async {
-    final t = context.tokens;
-    final cat = categoryById(tx.categoryId);
-    final hh = tx.date.hour.toString().padLeft(2, '0');
-    final mm = tx.date.minute.toString().padLeft(2, '0');
-
     await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: t.bgCard,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppTokens.radiusHero),
+      builder: (_) => _MutationDetailSheet(
+        tx: tx,
+        accountName: accountName,
+        dateLabel: _dateLabel(tx.date),
+      ),
+    );
+  }
+}
+
+class _MutationDetailSheet extends ConsumerStatefulWidget {
+  const _MutationDetailSheet({
+    required this.tx,
+    required this.accountName,
+    required this.dateLabel,
+  });
+
+  final TransactionRecord tx;
+  final String? accountName;
+  final String dateLabel;
+
+  @override
+  ConsumerState<_MutationDetailSheet> createState() =>
+      _MutationDetailSheetState();
+}
+
+class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
+  late String _categoryId;
+  bool _editingCategory = false;
+  bool _rememberRule = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoryId = widget.tx.categoryId;
+  }
+
+  Future<void> _selectCategory(String newCatId) async {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _categoryId = newCatId;
+      _editingCategory = false;
+    });
+    await ref
+        .read(financeProvider.notifier)
+        .updateTransaction(widget.tx.copyWith(categoryId: newCatId));
+    if (_rememberRule) {
+      await CategoryGuesser.learnRule(
+        prefs: ref.read(sharedPreferencesProvider),
+        description: widget.tx.title,
+        categoryId: newCatId,
+      );
+    }
+    if (mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Kategori diubah ke ${categoryById(newCatId).name}'
+            '${_rememberRule ? ' (diingat untuk impor PDF berikutnya)' : ''}.',
           ),
         ),
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tx = widget.tx;
+    final t = context.tokens;
+    final cat = categoryById(_categoryId);
+    final hh = tx.date.hour.toString().padLeft(2, '0');
+    final mm = tx.date.minute.toString().padLeft(2, '0');
+    final availableCats = tx.type == TxType.income
+        ? incomeCategoryIds
+        : expenseCategoryIds;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: t.bgCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppTokens.radiusHero),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
@@ -395,7 +470,8 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                     ),
                   ),
                 ),
-                if (tx.isVerifiedByPdf)
+                if (tx.isVerifiedByPdf) ...[
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -425,6 +501,7 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                       ],
                     ),
                   ),
+                ],
               ],
             ),
             const SizedBox(height: 10),
@@ -439,12 +516,103 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
             ),
             const SizedBox(height: 14),
             _DetailRow(label: 'Tipe', value: tx.type.label),
-            _DetailRow(label: 'Kategori', value: cat.name),
-            _DetailRow(label: 'Rekening', value: accountName ?? '-'),
-            _DetailRow(
-              label: 'Waktu',
-              value: '${_dateLabel(tx.date)} · $hh:$mm',
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  Text(
+                    'Kategori',
+                    style: TextStyle(color: t.textMuted, fontSize: 13),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
+                        ),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _editingCategory = !_editingCategory);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTokens.brandEmerald.withValues(
+                              alpha: 0.12,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusPill,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                categoryIcon(cat.id),
+                                size: 14,
+                                color: AppTokens.brandEmerald,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                cat.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  color: AppTokens.brandEmerald,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                _editingCategory
+                                    ? Icons.expand_less_rounded
+                                    : Icons.edit_rounded,
+                                size: 13,
+                                color: AppTokens.brandEmerald,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
+            if (_editingCategory) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final id in availableCats)
+                    ChoiceChip(
+                      avatar: Icon(categoryIcon(id), size: 15),
+                      label: Text(categoryById(id).name),
+                      selected: id == _categoryId,
+                      onSelected: (_) => _selectCategory(id),
+                    ),
+                ],
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text(
+                  'Ingat pilihan ini untuk impor PDF berikutnya',
+                  style: TextStyle(fontSize: 12),
+                ),
+                value: _rememberRule,
+                onChanged: (v) => setState(() => _rememberRule = v ?? true),
+              ),
+              const SizedBox(height: 6),
+            ],
+            _DetailRow(label: 'Rekening', value: widget.accountName ?? '-'),
+            _DetailRow(label: 'Waktu', value: '${widget.dateLabel} · $hh:$mm'),
             if (tx.note != null && tx.note!.isNotEmpty)
               _DetailRow(label: 'Catatan', value: tx.note!),
             const SizedBox(height: 16),
@@ -458,7 +626,7 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                 onPressed: () {
                   HapticFeedback.mediumImpact();
                   ref.read(financeProvider.notifier).deleteTransaction(tx.id);
-                  Navigator.of(ctx).pop();
+                  Navigator.of(context).pop();
                 },
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
                 label: const Text('Hapus Mutasi'),
@@ -478,15 +646,15 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: 5),
     child: Row(
       children: [
         Text(
           label,
           style: TextStyle(color: context.tokens.textMuted, fontSize: 13),
         ),
-        const Spacer(),
-        Flexible(
+        const SizedBox(width: 12),
+        Expanded(
           child: Text(
             value,
             textAlign: TextAlign.right,

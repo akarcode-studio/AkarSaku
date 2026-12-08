@@ -5,6 +5,17 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.1.3] - 2026-12-08
+
+### Ditambahkan
+- **Smart Auto-Kategori Impor PDF + Auto-Learn:** `CategoryGuesser` diperluas mencakup seluruh 28 kategori merchant/mutasi bank Indonesia (biaya bank/BI-FAST, kopi, groceries, bensin/tol, pulsa/internet, langganan, kesehatan, hiburan, investasi, gaji/bonus/dividen/cashback) serta otomatis mengingat koreksi kategori user untuk impor PDF berikutnya.
+- **Edit Kategori 1-Tap di Detail Mutasi:** Ketuk chip **Kategori** di detail mutasi untuk mengganti kategori (tersinkron langsung ke Firestore) dengan opsi *"Ingat pilihan ini untuk impor PDF berikutnya"*.
+
+### Diperbaiki
+- **Sejajarkan Detail Mutasi & Baris Transaksi:** Nilai pada sheet *Detail Mutasi* (`Tipe`, `Kategori`, `Rekening`, `Waktu`) kini rata kanan sejajar sempurna, dan kolom kanan `TransactionTile` memakai lebar minimum konsisten.
+
+---
+
 ## [1.1.2] - 2026-12-08
 
 ### Ditambahkan

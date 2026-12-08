@@ -5,12 +5,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config/firebase_env.dart';
+import 'features/capture/import/category_guesser.dart';
 import 'shared/providers/auth_providers.dart';
 import 'shared/providers/preferences_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  CategoryGuesser.loadLearnedRules(prefs);
 
   // Config Firebase: (1) --dart-define-from-file=firebase.env.json, atau
   // (2) file native hasil `flutterfire configure` (google-services.json /

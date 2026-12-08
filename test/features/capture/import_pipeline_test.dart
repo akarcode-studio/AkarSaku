@@ -286,7 +286,7 @@ void main() {
       ]);
       expect(s.items[1].pairedRef, 'tx:bca-in');
       expect(s.items[2].categoryId, 'salary');
-      expect(s.items[3].categoryId, 'shopping');
+      expect(s.items[3].categoryId, 'groceries');
     });
 
     test('toCommit: merge tidak menggandakan, saldo hanya dari baris baru', () {

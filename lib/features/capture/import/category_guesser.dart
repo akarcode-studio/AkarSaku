@@ -1,80 +1,476 @@
-/// Tebak kategori dari deskripsi mutasi (keyword sederhana, on-device).
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Klasifikasi kategori pintar on-device untuk e-statement bank Indonesia
+/// (mencakup 28 kategori AkarSaku + aturan yang dipelajari dari koreksi user).
 abstract final class CategoryGuesser {
-  static const Map<String, List<String>> _rules = {
-    'food': [
-      'gofood',
-      'grabfood',
-      'shopeefood',
-      'resto',
-      'kopi',
-      'coffee',
-      'cafe',
-      'bakery',
-      'mcd',
-      'kfc',
-      'warung',
-      'makan',
+  static const _prefKey = 'custom_category_rules_v1';
+
+  /// Peta aturan pribadi yang dipelajari dari koreksi kategori user:
+  /// `{ normalizedSignature: categoryId }`.
+  static final Map<String, String> _learnedRules = {};
+
+  /// Muat aturan kategori yang pernah dikoreksi user dari [SharedPreferences].
+  static void loadLearnedRules(SharedPreferences prefs) {
+    final raw = prefs.getString(_prefKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        _learnedRules
+          ..clear()
+          ..addAll({
+            for (final e in decoded.entries)
+              e.key.toString(): e.value.toString(),
+          });
+      }
+    } catch (_) {}
+  }
+
+  /// Pelajari koreksi kategori dari user agar impor PDF berikutnya makin akurat.
+  static Future<void> learnRule({
+    required SharedPreferences prefs,
+    required String description,
+    required String categoryId,
+  }) async {
+    final sig = normalizeSignature(description);
+    if (sig.length < 3) return;
+    _learnedRules[sig] = categoryId;
+    await prefs.setString(_prefKey, jsonEncode(_learnedRules));
+  }
+
+  /// Normalisasi deskripsi mutasi menjadi tanda tangan merchant/pola yang stabil
+  /// (hilangkan angka tanggal/referensi, kode bank generik).
+  static String normalizeSignature(String description) {
+    var s = description.toLowerCase();
+    // Hapus tanggal & nomor panjang referensi.
+    s = s.replaceAll(RegExp(r'\b\d{2,}\b'), ' ');
+    s = s.replaceAll(RegExp(r'[^a-z\s]'), ' ');
+    s = s.replaceAll(RegExp(r'\s+'), ' ').trim();
+    // Ambil maksimal 4 kata paling bermakna.
+    final words = s.split(' ').where((w) => w.length >= 2).take(4).toList();
+    return words.join(' ');
+  }
+
+  static const Map<String, List<String>> _creditRules = {
+    'salary': ['gaji', 'payroll', 'salary', 'upah', 'penghasilan'],
+    'bonus': ['bonus', 'thr', 'insentif', 'komisi', 'tunjangan'],
+    'investment_return': [
+      'bunga',
+      'interest',
+      'dividen',
+      'dividend',
+      'bagi hasil',
+      'kupon',
+      'kupon sbn',
+      'rdn',
     ],
-    'transport': [
-      'gojek',
-      'goride',
-      'grab',
-      'maxim',
-      'krl',
-      'mrt',
-      'transjakarta',
-      'pertamina',
-      'shell',
-      'bbm',
-      'tol',
-      'parkir',
-    ],
-    'shopping': [
-      'tokopedia',
-      'shopee',
-      'lazada',
-      'blibli',
-      'tiktok shop',
-      'indomaret',
-      'alfamart',
-      'superindo',
-    ],
-    'bills': [
-      'pln',
-      'pdam',
-      'telkom',
-      'indihome',
-      'biznet',
-      'pulsa',
-      'paket data',
-      'bpjs',
-      'listrik',
-    ],
-    'subscription': [
-      'netflix',
-      'spotify',
-      'youtube',
-      'disney',
-      'icloud',
-      'google one',
-      'chatgpt',
-      'apple.com',
-    ],
-    'salary': ['gaji', 'payroll', 'salary'],
+    'cashback': ['cashback', 'refund', 'reversal', 'koreksi', 'pengembalian'],
+    'freelance': ['freelance', 'invoice', 'proyek', 'project', 'jasa', 'fee'],
+    'business': ['settlement', 'qris cr', 'merchant', 'penjualan', 'omzet'],
   };
 
+  /// Urutan aturan penting: yang lebih spesifik (kopi, bensin, langganan, biaya bank)
+  /// diperiksa sebelum kategori umum (makan, transport, belanja).
+  static const List<(String categoryId, List<String> keywords)> _debitRules = [
+    (
+      'coffee',
+      [
+        'kopi',
+        'coffee',
+        'cafe',
+        'starbucks',
+        'kenangan',
+        'fore ',
+        'janji jiwa',
+        'tomoro',
+        'tuku',
+        'point coffee',
+        'chatime',
+        'mixue',
+        'boba',
+        'bakery',
+        'roti',
+        'breadtalk',
+        'j.co',
+        'jco',
+        'dunkin',
+        'krispy kreme',
+        'snack',
+        'jajan',
+      ],
+    ),
+    (
+      'food',
+      [
+        'gofood',
+        'grabfood',
+        'shopeefood',
+        'resto',
+        'restaurant',
+        'warung',
+        'makan',
+        'padang',
+        'soto',
+        'bakso',
+        'mie ',
+        'ayam',
+        'mcd',
+        'mcdonald',
+        'kfc',
+        'hokben',
+        'sushi',
+        'ramen',
+        'solaria',
+        'pizza',
+        'burger',
+        'steak',
+        'kantin',
+        'kuliner',
+        'dapur',
+        'bistro',
+      ],
+    ),
+    (
+      'groceries',
+      [
+        'indomaret',
+        'alfamart',
+        'alfamidi',
+        'superindo',
+        'hypermart',
+        'lotte mart',
+        'lottemart',
+        'carrefour',
+        'transmart',
+        'ranch market',
+        'farmers market',
+        'hero ',
+        'sayurbox',
+        'astro',
+        'segari',
+        'sembako',
+        'minimarket',
+        'supermarket',
+        'familymart',
+        'lawson',
+      ],
+    ),
+    (
+      'fuel',
+      [
+        'pertamina',
+        'shell',
+        'bp akr',
+        'vivo',
+        'spbu',
+        'bensin',
+        'bbm',
+        'parkir',
+        'parking',
+        'secure parking',
+        'tol ',
+        'toll',
+        'e-toll',
+        'flazz',
+        'e-money',
+        'brizzi',
+      ],
+    ),
+    (
+      'transport',
+      [
+        'gojek',
+        'goride',
+        'gocar',
+        'grab',
+        'bluebird',
+        'maxim',
+        'indrive',
+        'krl',
+        'commuter',
+        'kai ',
+        'mrt',
+        'lrt',
+        'transjakarta',
+        'jaklingko',
+        'whoosh',
+        'ojek',
+        'taxi',
+      ],
+    ),
+    (
+      'internet',
+      [
+        'telkomsel',
+        'by.u',
+        'xl axiata',
+        'indosat',
+        'im3',
+        'tri ',
+        'smartfren',
+        'pulsa',
+        'paket data',
+        'kuota',
+        'indihome',
+        'biznet',
+        'first media',
+        'myrepublic',
+        'cbn',
+        'iconnet',
+        'wifi',
+      ],
+    ),
+    (
+      'bills',
+      [
+        'biaya txn',
+        'biaya adm',
+        'biaya admin',
+        'biaya transfer',
+        'bi-fast biaya',
+        'biaya materai',
+        'admin bank',
+        'pln',
+        'listrik',
+        'pdam',
+        'bpjs',
+        'pajak',
+        'pbb',
+        'samsat',
+        'tagihan',
+        'billing',
+        'asuransi',
+        'prudential',
+        'allianz',
+        'manulife',
+        'axa',
+      ],
+    ),
+    (
+      'subscription',
+      [
+        'netflix',
+        'spotify',
+        'youtube',
+        'disney',
+        'vidio',
+        'prime video',
+        'icloud',
+        'apple.com',
+        'google one',
+        'google play',
+        'chatgpt',
+        'openai',
+        'claude',
+        'anthropic',
+        'github',
+        'canva',
+        'figma',
+        'notion',
+        'adobe',
+        'microsoft 365',
+      ],
+    ),
+    (
+      'health',
+      [
+        'apotek',
+        'apotik',
+        'kimia farma',
+        'k24',
+        'century',
+        'guardian',
+        'watsons',
+        'halodoc',
+        'alodokter',
+        'rumah sakit',
+        'rs ',
+        'rsud',
+        'siloam',
+        'mitra keluarga',
+        'hermina',
+        'klinik',
+        'dokter',
+        'prodia',
+        'optik',
+        'obat',
+      ],
+    ),
+    (
+      'personal_care',
+      [
+        'sociolla',
+        'sephora',
+        'salon',
+        'barber',
+        'barbershop',
+        'spa ',
+        'skincare',
+        'erha',
+        'zap ',
+        'natasha',
+        'laundry',
+      ],
+    ),
+    (
+      'entertainment',
+      [
+        'xxi',
+        'cinema 21',
+        'cgv',
+        'cinepolis',
+        'bioskop',
+        'steam',
+        'playstation',
+        'nintendo',
+        'valorant',
+        'mobile legends',
+        'karaoke',
+        'konser',
+        'loket.com',
+        'tix id',
+      ],
+    ),
+    (
+      'hobby',
+      [
+        'gym',
+        'fitness',
+        'celebrity fitness',
+        'fitness first',
+        'ftl ',
+        'padel',
+        'badminton',
+        'futsal',
+        'golf',
+        'decathlon',
+        'olahraga',
+        'sport',
+      ],
+    ),
+    (
+      'travel',
+      [
+        'traveloka',
+        'tiket.com',
+        'agoda',
+        'airbnb',
+        'booking.com',
+        'hotel',
+        'garuda',
+        'citilink',
+        'lion air',
+        'airasia',
+        'batik air',
+        'pelita air',
+        'super air jet',
+      ],
+    ),
+    (
+      'housing',
+      ['kos ', 'kost', 'kontrakan', 'sewa rumah', 'ipl', 'apartemen', 'kpr'],
+    ),
+    (
+      'education',
+      [
+        'sekolah',
+        'kuliah',
+        'kampus',
+        'universitas',
+        'spp',
+        'kursus',
+        'udemy',
+        'coursera',
+        'gramedia',
+        'buku',
+      ],
+    ),
+    (
+      'gift',
+      [
+        'zakat',
+        'infaq',
+        'sedekah',
+        'donasi',
+        'kitabisa',
+        'baznas',
+        'dompet dhuafa',
+        'gereja',
+        'persembahan',
+        'kado',
+        'hadiah',
+        'angpao',
+      ],
+    ),
+    (
+      'pets',
+      ['petshop', 'pet shop', 'vet', 'dokter hewan', 'kucing', 'anjing'],
+    ),
+    (
+      'savings',
+      [
+        'bibit',
+        'bareksa',
+        'stockbit',
+        'ajaib',
+        'pluang',
+        'reksadana',
+        'rdn',
+        'deposito',
+        'tabungan',
+        'emas',
+        'pegadaian',
+        'investasi',
+      ],
+    ),
+    (
+      'shopping',
+      [
+        'tokopedia',
+        'shopee',
+        'lazada',
+        'blibli',
+        'tiktok shop',
+        'zalora',
+        'uniqlo',
+        'h&m',
+        'zara',
+        'miniso',
+        'ace hardware',
+        'azko',
+        'ikea',
+        'mr diy',
+        'informa',
+        'erafone',
+        'ibox',
+        'digimap',
+      ],
+    ),
+  ];
+
   static String guess(String description, {required bool isCredit}) {
+    // 1. Prioritaskan aturan yang pernah dikoreksi/dipelajari dari user.
+    final sig = normalizeSignature(description);
+    if (sig.isNotEmpty) {
+      final learned = _learnedRules[sig];
+      if (learned != null) return learned;
+    }
+
     final d = description.toLowerCase();
     if (isCredit) {
-      for (final k in _rules['salary']!) {
-        if (d.contains(k)) return 'salary';
+      for (final e in _creditRules.entries) {
+        for (final k in e.value) {
+          if (d.contains(k)) return e.key;
+        }
       }
       return 'other_income';
     }
-    for (final e in _rules.entries) {
-      if (e.key == 'salary') continue;
-      for (final k in e.value) {
-        if (d.contains(k)) return e.key;
+
+    for (final (catId, keywords) in _debitRules) {
+      for (final k in keywords) {
+        if (d.contains(k)) return catId;
       }
     }
     return 'other';

@@ -176,6 +176,18 @@ class FinanceNotifier extends Notifier<FinanceState> {
         .catchError((Object _) {});
   }
 
+  /// Perbarui transaksi (mis. edit kategori / catatan) dan sinkronkan ke Firestore.
+  Future<void> updateTransaction(TransactionRecord updated) {
+    final exists = state.transactions.any((t) => t.id == updated.id);
+    if (!exists) return Future.value();
+    state = state.copyWith(
+      transactions: [
+        for (final t in state.transactions) t.id == updated.id ? updated : t,
+      ],
+    );
+    return _persist(FinanceChange(upsertTransactions: [updated]));
+  }
+
   /// Hapus satu transaksi dan kembalikan dampak saldonya secara atomik.
   Future<void> deleteTransaction(String txId) {
     final matches = state.transactions.where((t) => t.id == txId).toList();

@@ -69,42 +69,46 @@ class TransactionTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PrivacyAmountText(
-                tx.type == TxType.expense ? -tx.amount : tx.amount,
-                signed: tx.type == TxType.income,
-                color: color,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              if (tx.isVerifiedByPdf) ...[
-                const SizedBox(height: 2),
-                const Tooltip(
-                  message: 'Terverifikasi PDF',
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.verified_rounded,
-                        size: 12,
-                        color: AppTokens.brandEmerald,
-                      ),
-                      SizedBox(width: 3),
-                      Text(
-                        'PDF',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 104),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PrivacyAmountText(
+                  tx.type == TxType.expense ? -tx.amount : tx.amount,
+                  signed: tx.type == TxType.income,
+                  color: color,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                if (tx.isVerifiedByPdf) ...[
+                  const SizedBox(height: 2),
+                  const Tooltip(
+                    message: 'Terverifikasi PDF',
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.verified_rounded,
+                          size: 12,
                           color: AppTokens.brandEmerald,
                         ),
-                      ),
-                    ],
+                        SizedBox(width: 3),
+                        Text(
+                          'PDF',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppTokens.brandEmerald,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),
