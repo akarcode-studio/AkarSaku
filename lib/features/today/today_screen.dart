@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/holidays.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/date_helpers.dart';
+import '../../router/app_router.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/commitment.dart';
 import '../../shared/providers/finance_providers.dart';
@@ -65,6 +67,17 @@ class TodayScreen extends ConsumerWidget {
         if (nudge != null) _NudgeCard(nudge: nudge),
         BentoCard(
           title: 'Transaksi Terbaru',
+          trailing: recent.isEmpty
+              ? null
+              : TextButton(
+                  key: const Key('view-all-mutations'),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  ),
+                  onPressed: () => context.push(AppRoutes.mutations),
+                  child: const Text('Lihat Semua'),
+                ),
           child: recent.isEmpty
               ? EmptyState(
                   icon: Icons.receipt_long_rounded,
@@ -78,6 +91,7 @@ class TodayScreen extends ConsumerWidget {
                       TransactionTile(
                         tx: tx,
                         accountName: s.accountById(tx.accountId)?.name,
+                        onTap: () => context.push(AppRoutes.mutations),
                       ),
                   ],
                 ),

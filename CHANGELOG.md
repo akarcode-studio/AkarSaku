@@ -5,6 +5,19 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.1.2] - 2026-12-08
+
+### Ditambahkan
+- **Ikon Aplikasi AkarSaku:** Ikon resmi Deep Emerald AkarSaku diterapkan ke seluruh ukuran launcher Android (`mipmap-mdpi` s/d `xxxhdpi`) dan iOS (`AppIcon.appiconset`).
+- **Fitur Profil:** Kartu Profil lengkap di layar *Profil & Pengaturan* (avatar inisial, nama, email, statistik rekening/mutasi/target) + modal **Edit Profil** (nama tampilan, jenis penghasilan, tanggal gajian, mata uang) yang tersinkron ke Firestore & Firebase Auth.
+- **Riwayat Mutasi (`/mutasi`) + Lazy Loading:** Halaman mutasi lengkap dengan pencarian, filter tipe (`Keluar`/`Masuk`/`Transfer`/`PDF`), filter rekening, ringkasan Masuk/Keluar, detail mutasi + hapus mutasi, serta paginasi *lazy loading* 25 item per batch.
+- **Animasi Pembuka & Loading:** `AppSplashOverlay` (animasi pembuka emblem AkarSaku + tagline) dan `AkarLoadingIndicator` (animasi loading halus untuk *lazy loading*).
+
+### Diperbaiki
+- **Sejajarkan Badge PDF di Transaksi Terbaru:** Badge `PDF ✓` pada `TransactionTile` kini rata kanan di bawah nominal sehingga seluruh judul, badge, dan nominal sejajar rapi.
+
+---
+
 ## [1.1.1] - 2026-12-08
 
 ### Ditambahkan

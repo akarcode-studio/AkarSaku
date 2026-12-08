@@ -176,6 +176,33 @@ class FinanceNotifier extends Notifier<FinanceState> {
         .catchError((Object _) {});
   }
 
+  /// Hapus satu transaksi dan kembalikan dampak saldonya secara atomik.
+  Future<void> deleteTransaction(String txId) {
+    final matches = state.transactions.where((t) => t.id == txId).toList();
+    if (matches.isEmpty) return Future.value();
+    final tx = matches.first;
+    final reverseDelta = -tx.signedAmount();
+    final nextAccounts = [
+      for (final a in state.accounts)
+        a.id == tx.accountId
+            ? a.copyWith(balance: a.balance + reverseDelta)
+            : a,
+    ];
+    state = state.copyWith(
+      accounts: nextAccounts,
+      transactions: [
+        for (final t in state.transactions)
+          if (t.id != txId) t,
+      ],
+    );
+    return _persist(
+      FinanceChange(
+        deleteTransactionIds: [txId],
+        balanceDeltas: {tx.accountId: reverseDelta},
+      ),
+    );
+  }
+
   /// Commit hasil Staging Review sebagai satu WriteBatch.
   Future<void> commitStaging(StagingSession session) {
     final c = StagingBuilder.toCommit(session, idGen: newId);

@@ -6,9 +6,16 @@ import '../models/transaction.dart';
 import 'privacy_amount_text.dart';
 
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.tx, this.accountName});
+  const TransactionTile({
+    super.key,
+    required this.tx,
+    this.accountName,
+    this.onTap,
+  });
+
   final TransactionRecord tx;
   final String? accountName;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +28,8 @@ class TransactionTile extends StatelessWidget {
     };
     final hh = tx.date.hour.toString().padLeft(2, '0');
     final mm = tx.date.minute.toString().padLeft(2, '0');
-    return Padding(
+
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
@@ -43,29 +51,13 @@ class TransactionTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        tx.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    if (tx.isVerifiedByPdf) ...[
-                      const SizedBox(width: 4),
-                      const Tooltip(
-                        message: 'Terverifikasi PDF',
-                        child: Icon(
-                          Icons.verified_rounded,
-                          size: 14,
-                          color: AppTokens.brandEmerald,
-                        ),
-                      ),
-                    ],
-                  ],
+                Text(
+                  tx.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   [cat.name, ?accountName, '$hh:$mm'].join(' · '),
                   maxLines: 1,
@@ -76,15 +68,53 @@ class TransactionTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          PrivacyAmountText(
-            tx.type == TxType.expense ? -tx.amount : tx.amount,
-            signed: tx.type == TxType.income,
-            color: color,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PrivacyAmountText(
+                tx.type == TxType.expense ? -tx.amount : tx.amount,
+                signed: tx.type == TxType.income,
+                color: color,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              if (tx.isVerifiedByPdf) ...[
+                const SizedBox(height: 2),
+                const Tooltip(
+                  message: 'Terverifikasi PDF',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 12,
+                        color: AppTokens.brandEmerald,
+                      ),
+                      SizedBox(width: 3),
+                      Text(
+                        'PDF',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppTokens.brandEmerald,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),
+    );
+
+    if (onTap == null) return row;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
+      child: row,
     );
   }
 }

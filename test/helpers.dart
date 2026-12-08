@@ -2,6 +2,7 @@ import 'package:akarsaku/app.dart';
 import 'package:akarsaku/core/theme/app_theme.dart';
 import 'package:akarsaku/shared/providers/finance_providers.dart';
 import 'package:akarsaku/shared/providers/preferences_provider.dart';
+import 'package:akarsaku/shared/widgets/app_splash_overlay.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ Future<ProviderContainer> pumpApp(
   bool seed = true,
 }) async {
   AppTheme.useGoogleFonts = false;
+  AppSplashOverlay.enabled = false;
   SharedPreferences.setMockInitialValues(prefs);
   final sp = await SharedPreferences.getInstance();
   tester.view.physicalSize = size;
@@ -50,6 +52,7 @@ Future<ProviderContainer> pumpWidgetWithTheme(
   Size size = const Size(360, 780),
 }) async {
   AppTheme.useGoogleFonts = false;
+  AppSplashOverlay.enabled = false;
   SharedPreferences.setMockInitialValues({PrefKeys.privacyMode: privacy});
   final sp = await SharedPreferences.getInstance();
   tester.view.physicalSize = size;

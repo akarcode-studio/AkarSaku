@@ -40,11 +40,12 @@ class UserProfile {
     IncomeType? incomeType,
     int? paydayDate,
     String? displayName,
+    String? displayCurrency,
   }) => UserProfile(
     displayName: displayName ?? this.displayName,
     incomeType: incomeType ?? this.incomeType,
     paydayDate: paydayDate ?? this.paydayDate,
-    displayCurrency: displayCurrency,
+    displayCurrency: displayCurrency ?? this.displayCurrency,
   );
 
   Map<String, Object?> toMap() => {

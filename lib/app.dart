@@ -5,6 +5,7 @@ import 'core/theme/app_theme.dart';
 import 'features/settings/app_lock.dart';
 import 'router/app_router.dart';
 import 'shared/providers/preferences_provider.dart';
+import 'shared/widgets/app_splash_overlay.dart';
 
 class AkarSakuApp extends ConsumerWidget {
   const AkarSakuApp({super.key});
@@ -18,8 +19,9 @@ class AkarSakuApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          AppLockGate(child: child ?? const SizedBox()),
+      builder: (context, child) => AppSplashOverlay(
+        child: AppLockGate(child: child ?? const SizedBox()),
+      ),
     );
   }
 }

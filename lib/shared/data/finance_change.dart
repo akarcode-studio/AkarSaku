@@ -14,6 +14,7 @@ class FinanceChange {
     this.upsertAccounts = const [],
     this.deleteAccountIds = const [],
     this.upsertTransactions = const [],
+    this.deleteTransactionIds = const [],
     this.upsertCommitments = const [],
     this.upsertBudgets = const [],
     this.upsertGoals = const [],
@@ -25,6 +26,7 @@ class FinanceChange {
   final List<Account> upsertAccounts;
   final List<String> deleteAccountIds;
   final List<TransactionRecord> upsertTransactions;
+  final List<String> deleteTransactionIds;
   final List<Commitment> upsertCommitments;
   final List<Budget> upsertBudgets;
   final List<Goal> upsertGoals;
@@ -38,6 +40,7 @@ class FinanceChange {
       upsertAccounts.isEmpty &&
       deleteAccountIds.isEmpty &&
       upsertTransactions.isEmpty &&
+      deleteTransactionIds.isEmpty &&
       upsertCommitments.isEmpty &&
       upsertBudgets.isEmpty &&
       upsertGoals.isEmpty &&

@@ -54,6 +54,76 @@ class _SkeletonBoxState extends State<SkeletonBox>
   }
 }
 
+/// Animasi loading halus (3 titik Emerald berdenyut berurutan) untuk lazy loading.
+class AkarLoadingIndicator extends StatefulWidget {
+  const AkarLoadingIndicator({super.key, this.label});
+  final String? label;
+
+  @override
+  State<AkarLoadingIndicator> createState() => _AkarLoadingIndicatorState();
+}
+
+class _AkarLoadingIndicatorState extends State<AkarLoadingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Builder(
+                    builder: (_) {
+                      final phase = (_c.value + i * 0.22) % 1.0;
+                      final wave = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+                      return Container(
+                        width: 7,
+                        height: 7,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: AppTokens.brandEmerald.withValues(
+                            alpha: 0.25 + 0.75 * wave,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+          if (widget.label != null) ...[
+            const SizedBox(width: 8),
+            Text(
+              widget.label!,
+              style: TextStyle(color: t.textMuted, fontSize: 12),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Empty state: ikon minimalis + 1 kalimat panduan + 1 tombol CTA.
 class EmptyState extends StatelessWidget {
   const EmptyState({

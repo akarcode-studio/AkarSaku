@@ -141,6 +141,9 @@ class FirestoreFinanceStore {
         FirestoreCodec.encode(t.toMap()),
       );
     }
+    for (final id in c.deleteTransactionIds) {
+      batch.delete(_col('transactions').doc(id));
+    }
     for (final cm in c.upsertCommitments) {
       batch.set(
         _col('commitments').doc(cm.id),

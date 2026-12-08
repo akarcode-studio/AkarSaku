@@ -7,6 +7,7 @@ import '../features/auth/sign_in_screen.dart';
 import '../features/commitments/commitments_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/today/mutations_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/wallet/wallet_screen.dart';
 import '../shared/providers/auth_providers.dart';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const commitments = '/komitmen';
   static const insights = '/bedah';
   static const settings = '/pengaturan';
+  static const mutations = '/mutasi';
   static const signIn = '/masuk';
   static const onboarding = '/mulai';
 }
@@ -104,6 +106,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mutations,
+        builder: (_, state) => MutationsScreen(
+          initialAccountId: state.uri.queryParameters['accountId'],
+        ),
       ),
     ],
   );
