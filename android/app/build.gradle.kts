@@ -38,6 +38,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    lint {
+        // AGP lintVital memakai API Java 21 (List.removeLast) yang crash di JDK 17.
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {

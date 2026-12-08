@@ -1,26 +1,26 @@
-# AkarSaku
+# AkarSaku `v1.1.0`
 
 > **"Tahu. Atur. Tabung."** — Aplikasi keuangan pribadi *Clean Frosted Bento* oleh **Akarcode Studio**.
 
-**AkarSaku** membantu menjawab tiga pertanyaan keuangan harian dalam hitungan detik: **boleh belanja berapa hari ini, pakai kartu yang mana, dan ke mana uang bocor**—dilengkapi pencatatan cepat (< 3 detik) serta impor e-statement PDF dari 8 bank Indonesia.
+**AkarSaku** membantu menjawab tiga pertanyaan keuangan harian dalam hitungan detik: **boleh belanja berapa hari ini, pakai kartu yang mana, dan ke mana uang bocor**—dilengkapi pencatatan cepat (< 3 detik), impor e-statement PDF bank Indonesia, dan backup terenkripsi `AES-256-GCM`.
 
 ---
 
 ## Fitur Utama
-- **Hari Ini (Home Bento):** Jatah Harian (*Safe-to-Spend* + cadangan 10–20%), rekomendasi Kartu Terbaik, tagihan terdekat, 1 *nudge* harian, dan *Privacy Mode* 1-tap.
-- **Catat Cepat & Impor PDF:** Keypad kalkulator (< 3 detik) + parser e-statement **BCA, BRI, Mandiri, BNI, SeaBank, Superbank, Jenius, & Bank Jago (multi-pocket)** dengan validasi saldo dan anti-duplikat.
-- **Dompet & Kartu:** Multi-mata uang (kurs otomatis Frankfurter API + manual), dek kartu visual (*drag-to-reorder*), rekonsiliasi saldo, dan panel pintar Kartu Kredit (auto-geser jatuh tempo libur nasional 2026–2027).
-- **Komitmen & Perencana:** Timeline kewajiban 6 bulan, Simulator Cicilan Baru, Budget dengan alert 80%/100%, *Runway* Dana Darurat, *Pay Yourself First*, dan Tantangan Hemat 7 Hari.
-- **Bedah Pengeluaran & Laporan:** Deteksi *Latte Factor* & kebocoran, Slider Pemangkasan, Heatmap 30 hari, serta ekspor **Laporan PDF Bulanan** & CSV.
+- **Hari Ini (Home Bento):** Jatah Harian (*Safe-to-Spend* + cadangan 10–20%), rekomendasi Kartu Terbaik, tagihan terdekat 1-tap lunas, 1 *nudge* harian, dan *Privacy Mode* 1-tap.
+- **Catat Cepat & Impor PDF:** Keypad kalkulator (< 3 detik) + parser e-statement (**BCA, BRI, Bank Jago multi-pocket** siap pakai; Mandiri, BNI, SeaBank, Superbank, Jenius menyusul) dengan validasi saldo, anti-duplikat, auto-pair transfer, dan dukungan PDF berpassword.
+- **Dompet & Kartu:** Multi-mata uang (kurs otomatis Frankfurter API cache 24 jam + override manual), dek kartu visual (*drag-to-reorder*, tema warna & wallpaper pola/foto), rekonsiliasi **Cocokkan Saldo**, dan **Smart Panel Kartu Kredit** (sisa cap reward, auto-geser jatuh tempo libur nasional 2026–2027, Mode Utang Longgar, simulasi bunga).
+- **Komitmen & Perencana:** Timeline kewajiban 6 bulan, transaksi berulang otomatis, Simulator Cicilan Baru, Budget mingguan/bulanan/tahunan (penanda 80%/100% + notifikasi lokal H-1/hari-H jam 09:00), *Runway* Dana Darurat, *Pay Yourself First*, Cek Sebelum Beli, *Wishlist* masa tunggu, dan Tantangan Hemat 7 Hari.
+- **Bedah Pengeluaran & Laporan:** Filter bulan, rasio Kebutuhan/Keinginan/Tabungan, grafik Cashflow & Net Worth 6 bulan, *Heatmap* 30 hari, deteksi *Latte Factor* / kenaikan langganan / pola larut malam + Slider Pemangkasan, ekspor **Laporan PDF Bulanan** & CSV, serta backup terenkripsi **`AES-256-GCM`**.
 
 ---
 
 ## Tech Stack
 - **Framework:** Flutter 3.50+ (Dart 3.14+)
 - **State & Routing:** Riverpod 3 · `go_router`
-- **Backend:** Firebase Auth (MFA) · Cloud Firestore
-- **PDF & Grafik:** Syncfusion PDF · `printing` · `fl_chart`
-- **Desain:** Clean Frosted Bento · `Plus Jakarta Sans` (`tabular-nums`)
+- **Backend:** Firebase Auth · Cloud Firestore (*named database* `akarsaku`)
+- **PDF & Enkripsi:** Syncfusion PDF · `cryptography` (`AES-256-GCM` + `PBKDF2-HMAC-SHA256`)
+- **Desain:** Clean Frosted Bento · `Plus Jakarta Sans` (`tabular-nums`) · Custom 60/120Hz charts
 
 ---
 
@@ -66,7 +66,15 @@ Alternatif: cukup `flutter run` bila `google-services.json` / `GoogleService-Inf
 `flutterfire configure` ada di laptopmu (app memakai config native tersebut).
 `lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` dan `firebase.env.json`
 **sudah di-`.gitignore`** — jangan di-commit ke repo publik. Format env: `firebase.env.example.json`.
-Tanpa `--dart-define-from-file`, app otomatis jalan di Mode Demo.
+
+### Build Release
+```bash
+# Android APK release
+flutter build apk --release --dart-define-from-file=firebase.env.json
+
+# iOS release (butuh Xcode & signing)
+flutter build ios --release --dart-define-from-file=firebase.env.json
+```
 
 ### Uji Firestore Security Rules (emulator)
 ```bash
@@ -86,6 +94,7 @@ npx firebase deploy --only firestore:akarsaku --project <id-proyek-firebase>
 ## Peta Dokumentasi Proyek
 | File | Fungsi |
 |---|---|
+| `CHANGELOG.md` | Riwayat rilis & perubahan versi aplikasi |
 | `GEMINI.md` | Aturan kerja AI agent, standar kode, & ringkasan Design Tokens |
 | `plan.md` | Roadmap pengembangan Fase 0 sampai Fase 5 |
 | `SPEC.md` | Rumus finansial, alur deduplikasi PDF, & aturan bisnis |

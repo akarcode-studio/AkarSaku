@@ -1,0 +1,40 @@
+# Changelog
+
+Semua perubahan penting pada **AkarSaku** (*by Akarcode Studio*) dicatat di file ini.
+Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan [Semantic Versioning](https://semver.org/).
+
+---
+
+## [1.1.0] - 2026-12-08
+
+### Ditambahkan
+- **Dompet, Kurs & Kartu Kredit (Fase 3):**
+  - Layanan kurs otomatis **Frankfurter API** dengan cache lokal 24 jam + opsi kurs manual override per mata uang dan konversi Net Worth multi-mata uang integer murni.
+  - Kustomisasi *Visual Card* (tema warna, wallpaper pola `waves`/`grid`/`topo` atau foto lokal, nomor samaran, dan *expiry*).
+  - Alur rekonsiliasi **Cocokkan Saldo** dengan pratinjau selisih real-time, transaksi penyesuaian otomatis, dan skor kelengkapan akun 100%.
+  - **Smart Panel Kartu Kredit**: sisa cap reward bulanan, jatuh tempo auto-geser libur nasional Indonesia 2026–2027, toggle *Mode Utang Longgar* (2 siklus lunas penuh), dan simulasi bunga bayar penuh vs bayar minimum.
+- **Komitmen, Budget & Tabungan (Fase 4):**
+  - Transaksi berulang otomatis untuk tagihan/cicilan jatuh tempo + modal tambah Komitmen, Budget, dan Goal yang tersinkron ke Firestore.
+  - Evaluasi Budget mingguan/bulanan/tahunan (penanda 80% & 100%) terhubung dengan notifikasi lokal H-1 & hari-H pukul 09:00 (mematuhi Privacy Mode).
+  - **Tabungan & Rem Belanja**: *Runway* Dana Darurat, saran setor *Pay Yourself First*, kalkulator **Cek Sebelum Beli**, **Wishlist Masa Tunggu** (1/3/7 hari), dan **Tantangan Hemat 7 Hari**.
+- **Bedah Pengeluaran, Laporan & Backup Terenkripsi (Fase 5):**
+  - **Analitik**: filter bulan, bar rasio Kebutuhan/Keinginan/Tabungan, grafik Cashflow & tren Net Worth 6 bulan, dan *Heatmap* pengeluaran 30 hari.
+  - **Bedah Bocor**: deteksi *Latte Factor*, kenaikan harga langganan, pola larut malam/mood impulsif, serta **Slider Skenario Pemangkasan** (0%–50%).
+  - **Laporan & Data**: generator **Laporan PDF Bulanan** (Syncfusion PDF, mendukung Privacy Mode), ekspor **CSV** (RFC-4180), serta backup & restore lokal terenkripsi **`AES-256-GCM`** + `PBKDF2-HMAC-SHA256`.
+- **Mulai dari Nol & Named Firestore Database:**
+  - Data contoh (*demo seed*) dihapus dari produksi — aplikasi selalu mulai dari data nyata user dengan alur Onboarding profil dan impor PDF otomatis ke rekening.
+  - Dukungan penuh *named database* Firestore **`akarsaku`** dalam project Firebase bersama (`akarcode-studio`), dengan CRUD atomik untuk seluruh koleksi (`accounts`, `transactions`, `commitments`, `budgets`, `goals`, `profile`).
+
+### Diperbaiki
+- Overflow layout di layar 360px untuk nominal miliaran pada Smart Panel Kartu Kredit, Simulator Cicilan, dan label sumbu grafik 6 bulan.
+- Pembersihan `firebase.json` (hanya menarget database `akarsaku`) dan penghapusan cache `ios/SourcePackages` dari git.
+
+---
+
+## [1.0.0] - 2026-12-06
+
+### Ditambahkan
+- **Fondasi & Design System (Fase 0):** Identitas **AkarSaku** (`com.akarcode.akarsaku`), tema *Clean Frosted Bento* (Alabaster Light & Obsidian Dark, 4 preset latar ambien, Plus Jakarta Sans `tabular-nums`), `FrostedHeroCard`, `BentoCard`, `FloatingCapsuleNavBar`, `PrivacyAmountText`, `privacyModeProvider`, kunci biometrik `AppLockGate`, `firestore.rules` + 10 uji emulator, dan Firebase Auth Email/Password.
+- **Unified Capture Engine (Fase 1):** Bottom sheet 2 tab (`Catat Cepat` < 3 detik dengan keypad `+ − 000` & haptic; `Impor PDF` dengan parser **BCA, BRI, Bank Jago multi-pocket**, validasi saldo, `DeduplicationService`, `TransferPairingService`, dan *Staging Review Screen*).
+- **Layar Hari Ini (Fase 2):** `DailyAllowanceService` (*Jatah Harian* + cadangan 10–20% & defisit), `BestCardRecommender`, `NudgeService`, kartu *Tagihan Terdekat* 1-tap lunas, dan ringkasan Bento 2×2.
+- **CI GitHub Actions:** format check, `flutter analyze`, `flutter test`, uji `firestore.rules`, serta build APK Android & iOS simulator.
