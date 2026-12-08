@@ -5,6 +5,19 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.1.1] - 2026-12-08
+
+### Ditambahkan
+- **Geser Kiri Hapus Rekening:** Swipe ke kiri pada daftar *Semua Rekening* di tab Dompet menampilkan tombol sampah merah dengan dialog konfirmasi dan sinkronisasi hapus ke Firestore.
+- **28 Kategori Lengkap:** Diperluas menjadi 21 kategori pengeluaran (Groceries, Bensin & Parkir, Pulsa & Internet, Kos & Rumah, Pendidikan, Keluarga, Perawatan Diri, Olahraga & Hobi, Liburan & Travel, Hadiah & Donasi, Hewan Peliharaan, dll.) dan 7 kategori pemasukan (Gaji, Bonus & THR, Freelance, Bisnis, Dividen & Bunga, Cashback & Refund, Pemasukan Lain) dengan tombol **Semua** di *Catat Cepat*.
+
+### Diperbaiki
+- **Light Mode Status Bar:** Ikon jam/baterai/sinyal di status bar Android/iOS kini otomatis gelap dan terbaca jelas di Light Mode (`AnnotatedRegion<SystemUiOverlayStyle>`).
+- **Simulator Cicilan Baru:** Judul `Harga barang` dipindah ke atas input, input tanpa label mengambang, dan angka otomatis terformat pemisah ribuan saat mengetik (mis. `600,000`).
+- **Ukuran Kartu Visual:** Lebar *Visual Card* kini responsif memenuhi lebar layar (dan mengintip kartu berikutnya bila ada lebih dari 1 rekening).
+
+---
+
 ## [1.1.0] - 2026-12-08
 
 ### Ditambahkan

@@ -125,30 +125,42 @@ class WalletScreen extends ConsumerWidget {
           ),
         ),
         SizedBox(
-          height: 176,
-          child: ReorderableListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: accounts.length,
-            buildDefaultDragHandles: false,
-            proxyDecorator: (child, _, _) =>
-                Material(color: Colors.transparent, child: child),
-            onReorderStart: (_) => HapticFeedback.mediumImpact(),
-            onReorderItem: (oldIndex, newIndex) {
-              final ids = accounts.map((a) => a.id).toList();
-              ids.insert(newIndex, ids.removeAt(oldIndex));
-              ref.read(financeProvider.notifier).reorderAccounts(ids);
+          height: 184,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = accounts.length == 1
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth - 28).clamp(280.0, 380.0);
+              return ReorderableListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: accounts.length,
+                buildDefaultDragHandles: false,
+                proxyDecorator: (child, _, _) =>
+                    Material(color: Colors.transparent, child: child),
+                onReorderStart: (_) => HapticFeedback.mediumImpact(),
+                onReorderItem: (oldIndex, newIndex) {
+                  final ids = accounts.map((a) => a.id).toList();
+                  ids.insert(newIndex, ids.removeAt(oldIndex));
+                  ref.read(financeProvider.notifier).reorderAccounts(ids);
+                },
+                itemBuilder: (context, i) =>
+                    ReorderableDelayedDragStartListener(
+                      key: ValueKey(accounts[i].id),
+                      index: i,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: i == accounts.length - 1 ? 0 : 12,
+                        ),
+                        child: VisualCard(
+                          account: accounts[i],
+                          width: cardWidth,
+                          onTap: () =>
+                              CardCustomizeSheet.show(context, accounts[i]),
+                        ),
+                      ),
+                    ),
+              );
             },
-            itemBuilder: (context, i) => ReorderableDelayedDragStartListener(
-              key: ValueKey(accounts[i].id),
-              index: i,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: VisualCard(
-                  account: accounts[i],
-                  onTap: () => CardCustomizeSheet.show(context, accounts[i]),
-                ),
-              ),
-            ),
           ),
         ),
         Text(
@@ -197,27 +209,99 @@ class WalletScreen extends ConsumerWidget {
           child: Column(
             children: [
               for (final a in accounts)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  onTap: () =>
-                      ReconcileBalanceSheet.show(context, accountId: a.id),
-                  title: Text(
-                    a.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                Dismissible(
+                  key: ValueKey('del-acc-${a.id}'),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    margin: const EdgeInsets.symmetric(vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppTokens.semanticRose,
+                      borderRadius: BorderRadius.circular(
+                        AppTokens.radiusSmall,
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.delete_outline_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Hapus',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  subtitle: Text(
-                    a.lastReconciledAt == null
-                        ? a.type.label
-                        : '${a.type.label} · Cocok ${a.lastReconciledAt!.day}/${a.lastReconciledAt!.month}',
-                    style: TextStyle(color: t.textMuted),
-                  ),
-                  trailing: PrivacyAmountText(
-                    a.balance,
-                    currency: a.currency,
-                    color: a.balance < 0 ? AppTokens.semanticRose : null,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  confirmDismiss: (_) async {
+                    HapticFeedback.mediumImpact();
+                    return await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Hapus Rekening?'),
+                            content: Text(
+                              'Rekening "${a.name}" akan dihapus dari dompetmu. Transaksi lama tetap tersimpan.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(false),
+                                child: const Text('Batal'),
+                              ),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppTokens.semanticRose,
+                                ),
+                                onPressed: () => Navigator.of(ctx).pop(true),
+                                child: const Text('Hapus'),
+                              ),
+                            ],
+                          ),
+                        ) ??
+                        false;
+                  },
+                  onDismissed: (_) {
+                    ref.read(financeProvider.notifier).deleteAccount(a.id);
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      SnackBar(content: Text('Rekening "${a.name}" dihapus.')),
+                    );
+                  },
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    onTap: () =>
+                        ReconcileBalanceSheet.show(context, accountId: a.id),
+                    title: Text(
+                      a.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      a.lastReconciledAt == null
+                          ? a.type.label
+                          : '${a.type.label} · Cocok ${a.lastReconciledAt!.day}/${a.lastReconciledAt!.month}',
+                      style: TextStyle(color: t.textMuted),
+                    ),
+                    trailing: PrivacyAmountText(
+                      a.balance,
+                      currency: a.currency,
+                      color: a.balance < 0 ? AppTokens.semanticRose : null,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Geser rekening ke kiri untuk menghapus.',
+                  style: TextStyle(color: t.textMuted, fontSize: 11),
+                ),
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -261,8 +345,14 @@ class _Mini extends StatelessWidget {
 
 /// Kartu visual (solid gradient + wallpaper opsional, bukan blur).
 class VisualCard extends StatelessWidget {
-  const VisualCard({super.key, required this.account, this.onTap});
+  const VisualCard({
+    super.key,
+    required this.account,
+    this.width = 310,
+    this.onTap,
+  });
   final Account account;
+  final double width;
   final VoidCallback? onTap;
 
   static List<Color> gradientFor(String theme) => switch (theme) {
@@ -290,7 +380,7 @@ class VisualCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTokens.radiusBento),
         child: Container(
-          width: 260,
+          width: width,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,

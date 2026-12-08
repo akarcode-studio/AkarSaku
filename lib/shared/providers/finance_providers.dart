@@ -243,6 +243,19 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return _persist(FinanceChange(upsertAccounts: [updated]));
   }
 
+  /// Hapus rekening dari daftar & sinkronkan ke Firestore.
+  Future<void> deleteAccount(String accountId) {
+    final exists = state.accounts.any((a) => a.id == accountId);
+    if (!exists) return Future.value();
+    state = state.copyWith(
+      accounts: [
+        for (final a in state.accounts)
+          if (a.id != accountId) a,
+      ],
+    );
+    return _persist(FinanceChange(deleteAccountIds: [accountId]));
+  }
+
   /// Cocokkan saldo rekening dengan saldo aktual dari bank/e-wallet.
   Future<void> reconcileAccount({
     required String accountId,

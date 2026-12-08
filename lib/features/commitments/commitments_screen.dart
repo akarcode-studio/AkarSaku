@@ -851,6 +851,21 @@ class _InstallmentSimulatorCardState
     extends ConsumerState<_InstallmentSimulatorCard> {
   int _price = 6000000;
   int _tenor = 12;
+  late final TextEditingController _priceCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _priceCtrl = TextEditingController(
+      text: _ThousandSeparatorFormatter.formatDigits('$_price'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _priceCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -863,11 +878,29 @@ class _InstallmentSimulatorCardState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextFormField(
-            initialValue: '$_price',
+          Text(
+            'Harga barang',
+            style: TextStyle(
+              color: t.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _priceCtrl,
             keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              const _ThousandSeparatorFormatter(),
+            ],
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
             decoration: const InputDecoration(
-              labelText: 'Harga barang (Rp)',
+              hintText: '600,000',
+              prefixText: 'Rp ',
               isDense: true,
             ),
             onChanged: (v) {
@@ -956,6 +989,34 @@ class _InstallmentSimulatorCardState
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Formatter pemisah ribuan angka saat mengetik (mis. `600000` → `600,000`).
+class _ThousandSeparatorFormatter extends TextInputFormatter {
+  const _ThousandSeparatorFormatter();
+
+  static String formatDigits(String raw) {
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return '';
+    final buf = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buf.write(',');
+      buf.write(digits[i]);
+    }
+    return buf.toString();
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final formatted = formatDigits(newValue.text);
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }

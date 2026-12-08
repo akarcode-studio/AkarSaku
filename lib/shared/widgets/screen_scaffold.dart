@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../providers/privacy_mode_provider.dart';
 
@@ -23,75 +25,79 @@ class TabScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final privacy = ref.watch(privacyModeProvider);
     final t = context.tokens;
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppTokens.screenPadding,
-              12,
-              8,
-              8,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (subtitle != null)
+    final overlay = AppTheme.overlayStyleFor(Theme.of(context).brightness);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.screenPadding,
+                12,
+                8,
+                8,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (subtitle != null)
+                            Text(
+                              subtitle!,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: t.textMuted),
+                            ),
                           Text(
-                            subtitle!,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: t.textMuted),
+                            title,
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w800),
                           ),
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    key: const Key('privacy-toggle'),
-                    tooltip: privacy
-                        ? 'Tampilkan nominal'
-                        : 'Sembunyikan nominal',
-                    onPressed: () =>
-                        ref.read(privacyModeProvider.notifier).toggle(),
-                    icon: Icon(
-                      privacy
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
+                    IconButton(
+                      key: const Key('privacy-toggle'),
+                      tooltip: privacy
+                          ? 'Tampilkan nominal'
+                          : 'Sembunyikan nominal',
+                      onPressed: () =>
+                          ref.read(privacyModeProvider.notifier).toggle(),
+                      icon: Icon(
+                        privacy
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Pengaturan',
-                    onPressed: () => context.push('/pengaturan'),
-                    icon: const Icon(Icons.settings_outlined),
-                  ),
-                ],
+                    IconButton(
+                      tooltip: 'Pengaturan',
+                      onPressed: () => context.push('/pengaturan'),
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppTokens.screenPadding,
-              4,
-              AppTokens.screenPadding,
-              120,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.screenPadding,
+                4,
+                AppTokens.screenPadding,
+                120,
+              ),
+              sliver: SliverList.separated(
+                itemCount: children.length,
+                itemBuilder: (_, i) => children[i],
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppTokens.bentoGap),
+              ),
             ),
-            sliver: SliverList.separated(
-              itemCount: children.length,
-              itemBuilder: (_, i) => children[i],
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppTokens.bentoGap),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -118,6 +118,7 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
   String? _accountId;
   String? _toAccountId;
   String? _categoryId;
+  bool _showAllCategories = false;
 
   void _press(KeypadExpression Function(KeypadExpression) f) {
     HapticFeedback.lightImpact();
@@ -229,8 +230,18 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
                   children: [
                     for (final c
                         in (_type == TxType.income
-                            ? const ['salary', 'other_income']
-                            : top))
+                            ? incomeCategoryIds
+                            : (_showAllCategories
+                                  ? expenseCategoryIds
+                                  : [
+                                      ...top,
+                                      if (_categoryId != null &&
+                                          !top.contains(_categoryId) &&
+                                          expenseCategoryIds.contains(
+                                            _categoryId,
+                                          ))
+                                        _categoryId!,
+                                    ])))
                       ChoiceChip(
                         avatar: Icon(categoryIcon(c), size: 16),
                         label: Text(categoryById(c).name),
@@ -238,6 +249,26 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
                         onSelected: (_) {
                           HapticFeedback.selectionClick();
                           setState(() => _categoryId = c);
+                        },
+                      ),
+                    if (_type == TxType.expense)
+                      ActionChip(
+                        avatar: Icon(
+                          _showAllCategories
+                              ? Icons.expand_less_rounded
+                              : Icons.grid_view_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          _showAllCategories
+                              ? 'Ringkas'
+                              : 'Semua (${expenseCategoryIds.length})',
+                        ),
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          setState(
+                            () => _showAllCategories = !_showAllCategories,
+                          );
                         },
                       ),
                   ],

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +56,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         foregroundColor: c.textPrimary,
+        systemOverlayStyle: overlayStyleFor(brightness),
         titleTextStyle: textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
         ),
@@ -80,6 +82,20 @@ abstract final class AppTheme {
 
   static TextTheme _applyFont(TextTheme t) =>
       useGoogleFonts ? GoogleFonts.plusJakartaSansTextTheme(t) : t;
+
+  /// Gaya status bar & navigation bar agar ikon selalu terbaca di Light/Dark.
+  static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: isDark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+  }
 
   /// Gaya wajib untuk setiap nominal uang (tabular, letterSpacing -0.02em).
   static TextStyle money(TextStyle base) {

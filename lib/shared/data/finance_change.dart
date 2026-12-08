@@ -12,6 +12,7 @@ import '../models/user_profile.dart';
 class FinanceChange {
   const FinanceChange({
     this.upsertAccounts = const [],
+    this.deleteAccountIds = const [],
     this.upsertTransactions = const [],
     this.upsertCommitments = const [],
     this.upsertBudgets = const [],
@@ -22,6 +23,7 @@ class FinanceChange {
 
   /// Dokumen akun yang ditulis penuh (akun baru / urutan / metadata).
   final List<Account> upsertAccounts;
+  final List<String> deleteAccountIds;
   final List<TransactionRecord> upsertTransactions;
   final List<Commitment> upsertCommitments;
   final List<Budget> upsertBudgets;
@@ -34,6 +36,7 @@ class FinanceChange {
 
   bool get isEmpty =>
       upsertAccounts.isEmpty &&
+      deleteAccountIds.isEmpty &&
       upsertTransactions.isEmpty &&
       upsertCommitments.isEmpty &&
       upsertBudgets.isEmpty &&
