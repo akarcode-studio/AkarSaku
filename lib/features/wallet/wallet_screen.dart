@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_tokens.dart';
+import '../../router/app_router.dart';
 import '../../shared/models/account.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/widgets/bento_card.dart';
@@ -13,6 +15,7 @@ import '../../shared/widgets/screen_scaffold.dart';
 import '../../shared/widgets/ui_states.dart';
 import 'add_account_sheet.dart';
 import 'domain/exchange_rate_service.dart';
+import 'domain/split_bill_provider.dart';
 import 'widgets/card_customize_sheet.dart';
 import 'widgets/credit_card_smart_panel.dart';
 import 'widgets/exchange_rate_sheet.dart';
@@ -205,6 +208,35 @@ class WalletScreen extends ConsumerWidget {
         ),
         const CreditCardSmartPanel(),
         BentoCard(
+          title: 'Patungan & Piutang Teman',
+          onTap: () => context.push(AppRoutes.splitBill),
+          trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.groups_rounded,
+                size: 20,
+                color: AppTokens.brandEmerald,
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Kelola split bill & tagihan patungan',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
+              PrivacyAmountText(
+                ref
+                    .watch(splitBillProvider)
+                    .fold<int>(0, (sum, b) => sum + b.unpaidReceivable),
+                compact: true,
+                color: AppTokens.semanticAmber,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+        BentoCard(
           title: 'Semua Rekening',
           child: Column(
             children: [
@@ -243,36 +275,54 @@ class WalletScreen extends ConsumerWidget {
                   ),
                   confirmDismiss: (_) async {
                     HapticFeedback.mediumImpact();
-                    return await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('Hapus Rekening?'),
-                            content: Text(
-                              'Rekening "${a.name}" akan dihapus dari dompetmu. Transaksi lama tetap tersimpan.',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: const Text('Batal'),
-                              ),
-                              FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppTokens.semanticRose,
-                                ),
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: const Text('Hapus'),
-                              ),
-                            ],
+                    final choice = await showDialog<String>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Hapus Rekening?'),
+                        content: Text(
+                          'Pilih cara menghapus rekening "${a.name}":',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop('cancel'),
+                            child: const Text('Batal'),
                           ),
-                        ) ??
-                        false;
-                  },
-                  onDismissed: (_) {
-                    ref.read(financeProvider.notifier).deleteAccount(a.id);
-                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                      SnackBar(content: Text('Rekening "${a.name}" dihapus.')),
+                          OutlinedButton(
+                            onPressed: () =>
+                                Navigator.of(ctx).pop('account_only'),
+                            child: const Text('Rekening Saja'),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppTokens.semanticRose,
+                            ),
+                            onPressed: () =>
+                                Navigator.of(ctx).pop('with_transactions'),
+                            child: const Text('Rekening & Mutasi'),
+                          ),
+                        ],
+                      ),
                     );
+                    if (choice == 'account_only' ||
+                        choice == 'with_transactions') {
+                      await ref
+                          .read(financeProvider.notifier)
+                          .deleteAccount(
+                            a.id,
+                            deleteTransactions: choice == 'with_transactions',
+                          );
+                      if (context.mounted) {
+                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                          SnackBar(
+                            content: Text('Rekening "${a.name}" dihapus.'),
+                          ),
+                        );
+                      }
+                      return true;
+                    }
+                    return false;
                   },
+                  onDismissed: (_) {},
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     onTap: () =>

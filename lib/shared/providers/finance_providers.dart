@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/capture/import/category_guesser.dart';
 import '../../features/capture/import/staging.dart';
 import '../../features/commitments/domain/budget_evaluator.dart';
 import '../../features/commitments/domain/recurring_commitment_service.dart';
@@ -188,6 +189,122 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return _persist(FinanceChange(upsertTransactions: [updated]));
   }
 
+  /// Jalankan ulang auto-kategori pintar + aturan user pada mutasi existing
+  /// yang masih berkategori `other` / `other_income`.
+  Future<int> recategorizeUncategorizedTransactions() async {
+    final owner = state.profile.displayName;
+    final changed = <TransactionRecord>[];
+    final nextTxs = <TransactionRecord>[];
+
+    for (final t in state.transactions) {
+      if (t.categoryId == 'other' || t.categoryId == 'other_income') {
+        final isOwn = StagingBuilder.isLikelyOwnTransfer(t.title, owner);
+        final guessed = isOwn
+            ? 'transfer'
+            : CategoryGuesser.guess(t.title, isCredit: t.type == TxType.income);
+        if (guessed != t.categoryId) {
+          final u = t.copyWith(
+            categoryId: guessed,
+            type: isOwn ? TxType.transfer : t.type,
+          );
+          changed.add(u);
+          nextTxs.add(u);
+          continue;
+        }
+      }
+      nextTxs.add(t);
+    }
+
+    if (changed.isEmpty) return 0;
+    state = state.copyWith(transactions: nextTxs);
+    await _persist(FinanceChange(upsertTransactions: changed));
+    return changed.length;
+  }
+
+  /// Ubah kategori / tipe banyak mutasi sekaligus dalam satu WriteBatch.
+  Future<void> bulkUpdateTransactions({
+    required Set<String> ids,
+    String? categoryId,
+    TxType? type,
+  }) {
+    if (ids.isEmpty) return Future.value();
+    final changed = <TransactionRecord>[];
+    final nextTxs = <TransactionRecord>[];
+    for (final t in state.transactions) {
+      if (ids.contains(t.id)) {
+        final u = t.copyWith(
+          categoryId: categoryId ?? t.categoryId,
+          type: type ?? t.type,
+        );
+        changed.add(u);
+        nextTxs.add(u);
+      } else {
+        nextTxs.add(t);
+      }
+    }
+    if (changed.isEmpty) return Future.value();
+    state = state.copyWith(transactions: nextTxs);
+    return _persist(FinanceChange(upsertTransactions: changed));
+  }
+
+  /// Hapus banyak mutasi sekaligus & kembalikan daftar mutasi terhapus untuk Undo.
+  Future<List<TransactionRecord>> bulkDeleteTransactions(
+    Set<String> ids,
+  ) async {
+    final deleted = state.transactions
+        .where((t) => ids.contains(t.id))
+        .toList();
+    if (deleted.isEmpty) return const [];
+    final deltas = <String, int>{};
+    for (final tx in deleted) {
+      deltas[tx.accountId] = (deltas[tx.accountId] ?? 0) - tx.signedAmount();
+    }
+    final nextAccounts = [
+      for (final a in state.accounts)
+        if (deltas[a.id] case final d?)
+          a.copyWith(balance: a.balance + d)
+        else
+          a,
+    ];
+    state = state.copyWith(
+      accounts: nextAccounts,
+      transactions: [
+        for (final t in state.transactions)
+          if (!ids.contains(t.id)) t,
+      ],
+    );
+    await _persist(
+      FinanceChange(
+        deleteTransactionIds: [for (final d in deleted) d.id],
+        balanceDeltas: deltas,
+      ),
+    );
+    return deleted;
+  }
+
+  /// Urungkan penghapusan mutasi (Undo).
+  Future<void> restoreDeletedTransactions(List<TransactionRecord> deleted) {
+    if (deleted.isEmpty) return Future.value();
+    final deltas = <String, int>{};
+    for (final tx in deleted) {
+      deltas[tx.accountId] = (deltas[tx.accountId] ?? 0) + tx.signedAmount();
+    }
+    final nextAccounts = [
+      for (final a in state.accounts)
+        if (deltas[a.id] case final d?)
+          a.copyWith(balance: a.balance + d)
+        else
+          a,
+    ];
+    state = state.copyWith(
+      accounts: nextAccounts,
+      transactions: [...state.transactions, ...deleted],
+    );
+    return _persist(
+      FinanceChange(upsertTransactions: deleted, balanceDeltas: deltas),
+    );
+  }
+
   /// Hapus satu transaksi dan kembalikan dampak saldonya secara atomik.
   Future<void> deleteTransaction(String txId) {
     final matches = state.transactions.where((t) => t.id == txId).toList();
@@ -216,7 +333,13 @@ class FinanceNotifier extends Notifier<FinanceState> {
   }
 
   /// Commit hasil Staging Review sebagai satu WriteBatch.
-  Future<void> commitStaging(StagingSession session) {
+  /// Jika [overrideFinalBalance] diberikan (mis. mode Anchor ke Saldo Akhir PDF),
+  /// saldo rekening langsung disetel presisi ke nilai tersebut.
+  Future<void> commitStaging(
+    StagingSession session, {
+    int? overrideFinalBalance,
+    DateTime? statementEndDate,
+  }) {
     final c = StagingBuilder.toCommit(session, idGen: newId);
     final verified = c.verifiedTransactionIds.toSet();
     final changed = <TransactionRecord>[];
@@ -236,17 +359,39 @@ class FinanceNotifier extends Notifier<FinanceState> {
       txs.add(u ?? t);
     }
     txs.addAll(c.newTransactions);
-    final accounts = [
-      for (final a in state.accounts)
-        a.id == session.accountId
-            ? a.copyWith(balance: a.balance + c.balanceDelta)
-            : a,
-    ];
+
+    Account? updatedTargetAccount;
+    final accounts = <Account>[];
+    for (final a in state.accounts) {
+      if (a.id == session.accountId) {
+        final nextEnd =
+            statementEndDate != null &&
+                (a.lastStatementEndDate == null ||
+                    statementEndDate.isAfter(a.lastStatementEndDate!))
+            ? statementEndDate
+            : a.lastStatementEndDate;
+        final nextBalance =
+            overrideFinalBalance ?? (a.balance + c.balanceDelta);
+        updatedTargetAccount = a.copyWith(
+          balance: nextBalance,
+          completenessPct: 100,
+          lastStatementEndDate: nextEnd,
+        );
+        accounts.add(updatedTargetAccount);
+      } else {
+        accounts.add(a);
+      }
+    }
     state = state.copyWith(transactions: txs, accounts: accounts);
     return _persist(
       FinanceChange(
+        upsertAccounts: updatedTargetAccount == null
+            ? const []
+            : [updatedTargetAccount],
         upsertTransactions: [...changed, ...c.newTransactions],
-        balanceDeltas: {session.accountId: c.balanceDelta},
+        balanceDeltas: updatedTargetAccount != null
+            ? const {}
+            : {session.accountId: c.balanceDelta},
       ),
     );
   }
@@ -283,16 +428,37 @@ class FinanceNotifier extends Notifier<FinanceState> {
   }
 
   /// Hapus rekening dari daftar & sinkronkan ke Firestore.
-  Future<void> deleteAccount(String accountId) {
+  /// Jika [deleteTransactions] = true, mutasi milik rekening tersebut ikut dihapus.
+  Future<void> deleteAccount(
+    String accountId, {
+    bool deleteTransactions = false,
+  }) {
     final exists = state.accounts.any((a) => a.id == accountId);
     if (!exists) return Future.value();
+    final removedTxIds = deleteTransactions
+        ? [
+            for (final t in state.transactions)
+              if (t.accountId == accountId) t.id,
+          ]
+        : const <String>[];
     state = state.copyWith(
       accounts: [
         for (final a in state.accounts)
           if (a.id != accountId) a,
       ],
+      transactions: deleteTransactions
+          ? [
+              for (final t in state.transactions)
+                if (t.accountId != accountId) t,
+            ]
+          : state.transactions,
     );
-    return _persist(FinanceChange(deleteAccountIds: [accountId]));
+    return _persist(
+      FinanceChange(
+        deleteAccountIds: [accountId],
+        deleteTransactionIds: removedTxIds,
+      ),
+    );
   }
 
   /// Cocokkan saldo rekening dengan saldo aktual dari bank/e-wallet.

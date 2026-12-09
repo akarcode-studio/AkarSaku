@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/category.dart';
+import '../../shared/providers/customization_provider.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/providers/privacy_mode_provider.dart';
 import '../../shared/widgets/bento_card.dart';
@@ -63,6 +64,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         if (_tab == 0)
           _AnalyticsTab(
             analytics: analytics,
+            targetRatio: ref.watch(
+              customizationProvider.select((c) => c.targetRatio),
+            ),
             onSelectMonth: (y, m) => setState(() {
               _selectedYear = y;
               _selectedMonth = m;
@@ -88,9 +92,14 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 // ───────────────────────── Sub-tab 1: Analitik (5.1) ─────────────────────────
 
 class _AnalyticsTab extends StatelessWidget {
-  const _AnalyticsTab({required this.analytics, required this.onSelectMonth});
+  const _AnalyticsTab({
+    required this.analytics,
+    required this.targetRatio,
+    required this.onSelectMonth,
+  });
 
   final MonthlyAnalytics analytics;
+  final TargetBudgetRatio targetRatio;
   final void Function(int year, int month) onSelectMonth;
 
   @override
@@ -198,15 +207,15 @@ class _AnalyticsTab extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         Text(
-                          'Kebutuhan ${(byGroup[SpendingGroup.needs] ?? 0) * 100 ~/ expense}%',
+                          'Kebutuhan ${(byGroup[SpendingGroup.needs] ?? 0) * 100 ~/ expense}% (target ${targetRatio.needsPct}%)',
                           style: const TextStyle(fontSize: 12),
                         ),
                         Text(
-                          'Keinginan ${(byGroup[SpendingGroup.wants] ?? 0) * 100 ~/ expense}%',
+                          'Keinginan ${(byGroup[SpendingGroup.wants] ?? 0) * 100 ~/ expense}% (target ${targetRatio.wantsPct}%)',
                           style: const TextStyle(fontSize: 12),
                         ),
                         Text(
-                          'Tabungan ${(byGroup[SpendingGroup.savings] ?? 0) * 100 ~/ expense}%',
+                          'Tabungan ${(byGroup[SpendingGroup.savings] ?? 0) * 100 ~/ expense}% (target ${targetRatio.savingsPct}%)',
                           style: const TextStyle(fontSize: 12),
                         ),
                       ],

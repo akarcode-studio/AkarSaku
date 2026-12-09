@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/providers/customization_provider.dart';
 import 'app_tokens.dart';
 
 /// Tema "Clean Frosted Bento": Alabaster (light) & Obsidian (dark).
@@ -9,21 +10,32 @@ abstract final class AppTheme {
   /// Set `false` di test agar tidak mengambil font dari jaringan.
   static bool useGoogleFonts = true;
 
-  static ThemeData light() => _build(Brightness.light);
-  static ThemeData dark() => _build(Brightness.dark);
+  static ThemeData light({
+    AccentPalette accent = AccentPalette.emerald,
+    bool compact = false,
+  }) => _build(Brightness.light, accent: accent, compact: compact);
 
-  static ThemeData _build(Brightness brightness) {
+  static ThemeData dark({
+    AccentPalette accent = AccentPalette.emerald,
+    bool compact = false,
+  }) => _build(Brightness.dark, accent: accent, compact: compact);
+
+  static ThemeData _build(
+    Brightness brightness, {
+    AccentPalette accent = AccentPalette.emerald,
+    bool compact = false,
+  }) {
     final isDark = brightness == Brightness.dark;
     final c = isDark ? AkarColors.dark : AkarColors.light;
 
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: AppTokens.brandEmerald,
+          seedColor: accent.primary,
           brightness: brightness,
         ).copyWith(
-          primary: AppTokens.brandEmerald,
+          primary: accent.primary,
           onPrimary: Colors.white,
-          secondary: AppTokens.brandDeep,
+          secondary: accent.deep,
           error: AppTokens.semanticRose,
           surface: c.bgCard,
           onSurface: c.textPrimary,
@@ -33,6 +45,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
+      visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
       scaffoldBackgroundColor: c.bgCanvas,
       extensions: [c],
     );

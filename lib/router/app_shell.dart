@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/ambient_backdrop.dart';
 import '../features/capture/capture_bottom_sheet.dart';
+import '../shared/providers/customization_provider.dart';
 import '../shared/providers/preferences_provider.dart';
 import '../shared/widgets/floating_capsule_nav_bar.dart';
 
@@ -20,7 +21,9 @@ class AppShell extends ConsumerWidget {
         extendBody: true,
         body: shell,
         bottomNavigationBar: FloatingCapsuleNavBar(
-          items: FloatingCapsuleNavBar.defaultItems,
+          items: FloatingCapsuleNavBar.itemsFor(
+            ref.watch(customizationProvider.select((c) => c.locale)),
+          ),
           currentIndex: shell.currentIndex,
           onTap: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),

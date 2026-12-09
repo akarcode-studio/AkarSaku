@@ -6,10 +6,13 @@ import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/account.dart';
 import '../../shared/providers/finance_providers.dart';
+import '../../shared/providers/preferences_provider.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/ui_states.dart';
+import 'import/category_guesser.dart';
 import 'import/staging.dart';
+import 'import/statement_fingerprint.dart';
 
 /// Staging Review: semua impor WAJIB lewat layar ini sebelum disimpan.
 class StagingReviewScreen extends ConsumerStatefulWidget {
@@ -30,18 +33,32 @@ class StagingReviewScreen extends ConsumerStatefulWidget {
 
 class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
   late StagingSession _s = widget.session;
+  BalanceApplyMode? _balanceMode;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final check = _s.balanceCheck;
-    final account =
-        ref.watch(financeProvider).accountById(_s.accountId) ??
-        widget.newAccount;
-    final isNew =
-        widget.newAccount != null &&
-        ref.watch(financeProvider).accountById(_s.accountId) == null;
+    final finance = ref.watch(financeProvider);
+    final existingAccount = finance.accountById(_s.accountId);
+    final account = existingAccount ?? widget.newAccount;
+    final isNew = widget.newAccount != null && existingAccount == null;
+
+    final effectiveMode =
+        _balanceMode ??
+        _s.defaultBalanceMode(
+          existingAccount: existingAccount,
+          isNewAccount: isNew,
+        );
+    final currentBal = account?.balance ?? 0;
+    final targetBal = _s.computeResultingBalance(
+      currentBalance: currentBal,
+      existingTransactions: finance.transactions,
+      mode: effectiveMode,
+    );
+
     final included = _s.items.where((i) => i.included).length;
+    final alreadyCount = _s.count(StagingStatus.alreadyImported);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Tinjau Impor')),
@@ -65,18 +82,58 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
                   amount: check.closingRupiah,
                   ok: check.isBalanced,
                 ),
+                const Divider(height: 16),
+                _BalanceRow(
+                  label: 'Saldo Setelah Impor',
+                  amount: targetBal,
+                  ok: true,
+                ),
+                if (!isNew) ...[
+                  const SizedBox(height: 6),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(
+                      _s.isHistoricalFor(existingAccount)
+                          ? 'Mutasi bulan lampau (biarkan saldo saat ini)'
+                          : 'Jangkar ke Saldo Akhir PDF (anti-selisih)',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    value: effectiveMode != BalanceApplyMode.deltaOnly,
+                    onChanged: (v) => setState(() {
+                      if (!v) {
+                        _balanceMode = BalanceApplyMode.deltaOnly;
+                      } else {
+                        _balanceMode = _s.isHistoricalFor(existingAccount)
+                            ? BalanceApplyMode.historicalNoChange
+                            : BalanceApplyMode.anchorToClosing;
+                      }
+                    }),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     for (final st in StagingStatus.values)
-                      _StatusBadge(status: st, count: _s.count(st)),
+                      if (_s.count(st) > 0 || st != StagingStatus.skip)
+                        _StatusBadge(status: st, count: _s.count(st)),
                   ],
                 ),
               ],
             ),
           ),
+          if (alreadyCount > 0) ...[
+            const SizedBox(height: 12),
+            WarningBanner(
+              message:
+                  '$alreadyCount baris sudah pernah diimpor sebelumnya dan otomatis dilewati agar tidak dobel.',
+            ),
+          ],
           if (!check.isBalanced) ...[
             const SizedBox(height: 12),
             WarningBanner(
@@ -100,12 +157,19 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
                   (i) => i.copyWith(included: v),
                 ),
               ),
-              onCategory: (c) => setState(
-                () => _s = _s.updateItem(
-                  item.index,
-                  (i) => i.copyWith(categoryId: c),
-                ),
-              ),
+              onCategory: (c) {
+                CategoryGuesser.learnRule(
+                  prefs: ref.read(sharedPreferencesProvider),
+                  description: item.row.description,
+                  categoryId: c,
+                );
+                setState(
+                  () => _s = _s.updateItem(
+                    item.index,
+                    (i) => i.copyWith(categoryId: c),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 8),
           ],
@@ -123,12 +187,21 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           onPressed: included == 0
               ? null
-              : () {
+              : () async {
                   HapticFeedback.mediumImpact();
                   final n = ref.read(financeProvider.notifier);
-                  if (isNew) n.addAccount(widget.newAccount!);
-                  n.commitStaging(_s);
-                  Navigator.of(context).pop(true);
+                  if (isNew) await n.addAccount(widget.newAccount!);
+                  await n.commitStaging(
+                    _s,
+                    overrideFinalBalance: isNew ? null : targetBal,
+                    statementEndDate: _s.effectiveEndDate,
+                  );
+                  await StatementFingerprint.recordImported(
+                    prefs: ref.read(sharedPreferencesProvider),
+                    statement: _s.statement,
+                    now: ref.read(clockProvider)(),
+                  );
+                  if (context.mounted) Navigator.of(context).pop(true);
                 },
           child: Text('Simpan $included transaksi'),
         ),
@@ -152,7 +225,14 @@ class _BalanceRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
-        Text(label),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
         const SizedBox(width: 6),
         Icon(
           ok ? Icons.check_circle_rounded : Icons.error_rounded,
@@ -182,6 +262,7 @@ class _StatusBadge extends StatelessWidget {
     StagingStatus.baru => AppTokens.brandEmerald,
     StagingStatus.merge => const Color(0xFF0EA5E9),
     StagingStatus.pair => const Color(0xFF8B5CF6),
+    StagingStatus.alreadyImported => AppTokens.semanticAmber,
     StagingStatus.skip => const Color(0xFF94A3B8),
   };
 
@@ -272,29 +353,42 @@ class _StagingTile extends StatelessWidget {
                           style: TextStyle(color: t.textMuted, fontSize: 12),
                         ),
                       )
+                    else if (item.status == StagingStatus.alreadyImported)
+                      Flexible(
+                        child: Text(
+                          'Dilewati (sudah diimpor)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: t.textMuted, fontSize: 12),
+                        ),
+                      )
                     else if (item.status != StagingStatus.merge)
                       Flexible(
                         child: InkWell(
                           onTap: () async {
                             final c = await showModalBottomSheet<String>(
                               context: context,
+                              isScrollControlled: true,
                               builder: (_) => SafeArea(
-                                child: Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final c in defaultCategories)
-                                      ActionChip(
-                                        avatar: Icon(
-                                          categoryIcon(c.id),
-                                          size: 16,
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final c in defaultCategories)
+                                        ActionChip(
+                                          avatar: Icon(
+                                            categoryIcon(c.id),
+                                            size: 16,
+                                          ),
+                                          label: Text(c.name),
+                                          onPressed: () =>
+                                              Navigator.pop(context, c.id),
                                         ),
-                                        label: Text(c.name),
-                                        onPressed: () =>
-                                            Navigator.pop(context, c.id),
-                                      ),
-                                  ],
-                                ).paddingAll(16),
+                                    ],
+                                  ),
+                                ),
                               ),
                             );
                             if (c != null) onCategory(c);
@@ -340,9 +434,4 @@ extension on _StatusBadge {
       style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 12),
     );
   }
-}
-
-extension on Widget {
-  Widget paddingAll(double v) =>
-      Padding(padding: EdgeInsets.all(v), child: this);
 }

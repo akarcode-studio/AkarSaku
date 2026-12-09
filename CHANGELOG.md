@@ -5,6 +5,28 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.2.0] - 2026-12-09
+
+### Ditambahkan
+- **3-Lapis Anti-Duplikat E-Statement & Chronological Anchor Balance:**
+  - `StatementFingerprint`: mendeteksi & memperingatkan bila dokumen e-statement yang sama sudah pernah diimpor.
+  - `DeduplicationService.findAlreadyImported` + `StagingStatus.alreadyImported` (*Sudah Ada*): baris PDF yang sudah pernah masuk otomatis dilewati (`included: false`) sehingga impor ulang/periode tumpang tindih tidak pernah menduplikasi transaksi atau saldo.
+  - **Chronological Anchor Balance**: otomatis menjangkar saldo rekening ke *Saldo Akhir PDF* (+ transaksi manual setelah periode PDF) untuk statement terbaru, serta menjaga saldo tetap utuh (`historicalNoChange`) saat backfill e-statement bulan lampau.
+  - Deteksi otomatis transfer ke/dari nama pemilik akun sendiri + dialog hapus rekening dengan pilihan *Rekening Saja* atau *Rekening & Mutasi*.
+- **Halaman Profil Saya (`/profil`):** Kustomisasi foto avatar / 5 tema warna avatar, ringkasan 2×2 aktivitas akun, edit identitas finansial, reset password Firebase, dan pintasan 1-tap dari header aplikasi.
+- **Kustomisasi Penuh (`/kustomisasi`):**
+  - **Bahasa Aplikasi (`Bahasa Indonesia` / `English`)**.
+  - **5 Warna Aksen (`Emerald`, `Sapphire`, `Violet`, `Amber`, `Rose`)** & kerapatan kartu (`Nyaman` / `Ringkas`).
+  - **Tata Letak Home Bento** (sembunyikan/tampilkan tiap kartu di layar Hari Ini).
+  - **Target Rasio Budget Custom** (`50/30/20`, `60/20/20`, `70/20/10`, `50/20/30`) yang dibandingkan langsung di tab *Analitik*.
+  - **Kategori Custom User** (buat/hapus kategori sendiri lengkap dengan pilihan ikon & grup).
+- **Bulk Edit Mutasi, Auto-Kategori Ulang 1-Tap & Undo:** Pilih banyak mutasi di *Riwayat Mutasi* untuk ganti kategori massal, tandai *Transfer Sendiri*, atau hapus dengan tombol **Urungkan (Undo)** + tombol *Auto-Kategori Ulang* untuk mutasi lama.
+- **Smart Split Bill / Patungan & Piutang (`/patungan`):** Bagi rata tagihan bersama teman dengan presisi bilangan bulat, pantau total piutang belum dibayar, dan 1-tap **Lunas** yang otomatis mencatat pemasukan penggantian ke rekening.
+- **Lampiran Foto Struk:** Lampirkan foto struk di *Catat Cepat* (dengan ekstraksi nominal cepat) maupun di *Detail Mutasi*.
+- **Home Screen Widget Jatah Harian:** Widget layar utama Android native (`AkarSakuWidgetProvider`) & bridge iOS yang menampilkan *Jatah Harian* secara langsung dengan kepatuhan penuh pada *Privacy Mode* (`Rp ••••••`).
+
+---
+
 ## [1.1.3] - 2026-12-08
 
 ### Ditambahkan

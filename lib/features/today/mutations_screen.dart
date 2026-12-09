@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +10,15 @@ import '../../shared/data/default_categories.dart';
 import '../../shared/models/transaction.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/providers/preferences_provider.dart';
+import '../../shared/services/receipt_attachment_store.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/transaction_tile.dart';
 import '../../shared/widgets/ui_states.dart';
 import '../capture/import/category_guesser.dart';
 
-/// Layar Riwayat Mutasi lengkap dengan pencarian, filter, dan lazy loading
-/// (paginasi otomatis 25 item per batch agar tetap ringan di 60/120Hz).
+/// Layar Riwayat Mutasi lengkap dengan pencarian, filter, lazy loading (25/batch),
+/// Auto-Kategori Ulang 1-tap, Edit Massal (Bulk Edit), Lampiran Struk, dan Undo Hapus.
 class MutationsScreen extends ConsumerStatefulWidget {
   const MutationsScreen({super.key, this.initialAccountId});
 
@@ -36,6 +40,9 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
   String? _accountId;
   int _visibleCount = _pageSize;
   bool _loadingMore = false;
+
+  bool _bulkMode = false;
+  final Set<String> _selectedIds = {};
 
   @override
   void initState() {
@@ -68,6 +75,112 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
   }
 
   void _resetPagination() => _visibleCount = _pageSize;
+
+  void _toggleSelect(String id) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selectedIds.contains(id)) {
+        _selectedIds.remove(id);
+      } else {
+        _selectedIds.add(id);
+      }
+    });
+  }
+
+  Future<void> _autoRecategorize() async {
+    HapticFeedback.lightImpact();
+    final updated = await ref
+        .read(financeProvider.notifier)
+        .recategorizeUncategorizedTransactions();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          updated == 0
+              ? 'Semua mutasi sudah punya kategori spesifik.'
+              : '$updated mutasi berhasil dikategorikan otomatis!',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _bulkPickCategory() async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in allCategories)
+                ActionChip(
+                  avatar: Icon(categoryIcon(c.id), size: 16),
+                  label: Text(c.name),
+                  onPressed: () => Navigator.pop(context, c.id),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    HapticFeedback.mediumImpact();
+    final ids = {..._selectedIds};
+    await ref
+        .read(financeProvider.notifier)
+        .bulkUpdateTransactions(ids: ids, categoryId: chosen);
+    setState(() {
+      _selectedIds.clear();
+      _bulkMode = false;
+    });
+  }
+
+  Future<void> _bulkMarkTransfer() async {
+    HapticFeedback.mediumImpact();
+    final ids = {..._selectedIds};
+    await ref
+        .read(financeProvider.notifier)
+        .bulkUpdateTransactions(
+          ids: ids,
+          categoryId: 'transfer',
+          type: TxType.transfer,
+        );
+    setState(() {
+      _selectedIds.clear();
+      _bulkMode = false;
+    });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${ids.length} mutasi ditandai Transfer Sendiri.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _bulkDeleteWithUndo() async {
+    HapticFeedback.mediumImpact();
+    final ids = {..._selectedIds};
+    setState(() {
+      _selectedIds.clear();
+      _bulkMode = false;
+    });
+    final notifier = ref.read(financeProvider.notifier);
+    final deleted = await notifier.bulkDeleteTransactions(ids);
+    if (!mounted || deleted.isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${deleted.length} mutasi dihapus.'),
+        action: SnackBarAction(
+          label: 'Urungkan',
+          onPressed: () => notifier.restoreDeletedTransactions(deleted),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +216,60 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
     final hasMore = displayCount < filtered.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat Mutasi')),
+      appBar: AppBar(
+        title: Text(
+          _bulkMode ? '${_selectedIds.length} dipilih' : 'Riwayat Mutasi',
+        ),
+        actions: [
+          if (!_bulkMode)
+            IconButton(
+              tooltip: 'Auto-Kategori Ulang',
+              icon: const Icon(Icons.auto_fix_high_rounded),
+              onPressed: _autoRecategorize,
+            ),
+          TextButton(
+            onPressed: () => setState(() {
+              _bulkMode = !_bulkMode;
+              _selectedIds.clear();
+            }),
+            child: Text(_bulkMode ? 'Batal' : 'Pilih'),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _bulkMode && _selectedIds.isNotEmpty
+          ? SafeArea(
+              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: BentoCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _bulkPickCategory,
+                      icon: const Icon(Icons.sell_outlined, size: 18),
+                      label: const Text('Kategori'),
+                    ),
+                    TextButton.icon(
+                      onPressed: _bulkMarkTransfer,
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      label: const Text('Transfer'),
+                    ),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppTokens.semanticRose,
+                      ),
+                      onPressed: _bulkDeleteWithUndo,
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: const Text('Hapus'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: CustomScrollView(
         controller: _scrollCtrl,
         slivers: [
@@ -322,10 +488,23 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                             ),
                           ),
                         ),
-                      TransactionTile(
-                        tx: tx,
-                        accountName: accName,
-                        onTap: () => _showDetail(context, ref, tx, accName),
+                      Row(
+                        children: [
+                          if (_bulkMode)
+                            Checkbox(
+                              value: _selectedIds.contains(tx.id),
+                              onChanged: (_) => _toggleSelect(tx.id),
+                            ),
+                          Expanded(
+                            child: TransactionTile(
+                              tx: tx,
+                              accountName: accName,
+                              onTap: () => _bulkMode
+                                  ? _toggleSelect(tx.id)
+                                  : _showDetail(context, ref, tx, accName),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   );
@@ -374,6 +553,19 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
         tx: tx,
         accountName: accountName,
         dateLabel: _dateLabel(tx.date),
+        onDeletedWithUndo: (deleted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Mutasi dihapus.'),
+              action: SnackBarAction(
+                label: 'Urungkan',
+                onPressed: () => ref
+                    .read(financeProvider.notifier)
+                    .restoreDeletedTransactions([deleted]),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -384,11 +576,13 @@ class _MutationDetailSheet extends ConsumerStatefulWidget {
     required this.tx,
     required this.accountName,
     required this.dateLabel,
+    required this.onDeletedWithUndo,
   });
 
   final TransactionRecord tx;
   final String? accountName;
   final String dateLabel;
+  final ValueChanged<TransactionRecord> onDeletedWithUndo;
 
   @override
   ConsumerState<_MutationDetailSheet> createState() =>
@@ -412,9 +606,15 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
       _categoryId = newCatId;
       _editingCategory = false;
     });
+    final isTransfer = newCatId == 'transfer';
     await ref
         .read(financeProvider.notifier)
-        .updateTransaction(widget.tx.copyWith(categoryId: newCatId));
+        .updateTransaction(
+          widget.tx.copyWith(
+            categoryId: newCatId,
+            type: isTransfer ? TxType.transfer : widget.tx.type,
+          ),
+        );
     if (_rememberRule) {
       await CategoryGuesser.learnRule(
         prefs: ref.read(sharedPreferencesProvider),
@@ -434,6 +634,16 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
     }
   }
 
+  Future<void> _attachReceipt() async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    final path = files.isEmpty ? null : files.first.path;
+    if (path == null) return;
+    HapticFeedback.lightImpact();
+    await ref
+        .read(receiptAttachmentProvider.notifier)
+        .attach(widget.tx.id, path);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tx = widget.tx;
@@ -441,9 +651,14 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
     final cat = categoryById(_categoryId);
     final hh = tx.date.hour.toString().padLeft(2, '0');
     final mm = tx.date.minute.toString().padLeft(2, '0');
-    final availableCats = tx.type == TxType.income
-        ? incomeCategoryIds
-        : expenseCategoryIds;
+    final availableCats = [
+      ...(tx.type == TxType.income ? incomeCategoryIds : expenseCategoryIds),
+      'transfer',
+    ];
+    final receiptPath = ref.watch(receiptAttachmentProvider)[tx.id];
+    final receiptFile = receiptPath != null && File(receiptPath).existsSync()
+        ? File(receiptPath)
+        : null;
 
     return Container(
       decoration: BoxDecoration(
@@ -615,7 +830,38 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
             _DetailRow(label: 'Waktu', value: '${widget.dateLabel} · $hh:$mm'),
             if (tx.note != null && tx.note!.isNotEmpty)
               _DetailRow(label: 'Catatan', value: tx.note!),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+
+            // ── Lampiran Foto Struk ──
+            if (receiptFile != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
+                child: SizedBox(
+                  height: 120,
+                  width: double.infinity,
+                  child: Image.file(receiptFile, fit: BoxFit.cover),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => ref
+                      .read(receiptAttachmentProvider.notifier)
+                      .remove(tx.id),
+                  icon: const Icon(Icons.close_rounded, size: 16),
+                  label: const Text('Hapus Foto Struk'),
+                ),
+              ),
+            ] else
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _attachReceipt,
+                  icon: const Icon(Icons.receipt_rounded, size: 18),
+                  label: const Text('Lampirkan Foto Struk'),
+                ),
+              ),
+            const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -623,10 +869,17 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
                   foregroundColor: AppTokens.semanticRose,
                   side: const BorderSide(color: AppTokens.semanticRose),
                 ),
-                onPressed: () {
+                onPressed: () async {
                   HapticFeedback.mediumImpact();
-                  ref.read(financeProvider.notifier).deleteTransaction(tx.id);
-                  Navigator.of(context).pop();
+                  final deleted = await ref
+                      .read(financeProvider.notifier)
+                      .bulkDeleteTransactions({tx.id});
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    if (deleted.isNotEmpty) {
+                      widget.onDeletedWithUndo(deleted.first);
+                    }
+                  }
                 },
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
                 label: const Text('Hapus Mutasi'),

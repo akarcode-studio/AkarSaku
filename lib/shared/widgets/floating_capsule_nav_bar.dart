@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_tokens.dart';
+import '../providers/customization_provider.dart';
 
 class CapsuleNavItem {
   const CapsuleNavItem({
@@ -26,6 +27,29 @@ class FloatingCapsuleNavBar extends StatelessWidget {
     required this.onTap,
     required this.onCenterTap,
   }) : assert(items.length == 4);
+
+  static List<CapsuleNavItem> itemsFor(AppLocale loc) => [
+    CapsuleNavItem(
+      icon: Icons.wb_sunny_outlined,
+      activeIcon: Icons.wb_sunny,
+      label: tr(loc, 'Hari Ini', 'Today'),
+    ),
+    CapsuleNavItem(
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet,
+      label: tr(loc, 'Dompet', 'Wallet'),
+    ),
+    CapsuleNavItem(
+      icon: Icons.event_note_outlined,
+      activeIcon: Icons.event_note,
+      label: tr(loc, 'Komitmen', 'Plan'),
+    ),
+    CapsuleNavItem(
+      icon: Icons.insights_outlined,
+      activeIcon: Icons.insights,
+      label: tr(loc, 'Bedah', 'Insights'),
+    ),
+  ];
 
   static const defaultItems = [
     CapsuleNavItem(
@@ -61,10 +85,12 @@ class FloatingCapsuleNavBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(AppTokens.radiusPill);
 
+    final primary = Theme.of(context).colorScheme.primary;
+
     Widget tab(int i) {
       final item = items[i];
       final active = i == currentIndex;
-      final color = active ? AppTokens.brandEmerald : t.textMuted;
+      final color = active ? primary : t.textMuted;
       return Expanded(
         child: Semantics(
           selected: active,
@@ -138,7 +164,7 @@ class FloatingCapsuleNavBar extends StatelessWidget {
                     button: true,
                     label: 'Catat transaksi',
                     child: Material(
-                      color: AppTokens.brandEmerald,
+                      color: primary,
                       shape: const CircleBorder(),
                       elevation: 0,
                       child: InkWell(

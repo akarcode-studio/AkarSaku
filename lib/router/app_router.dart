@@ -6,9 +6,12 @@ import '../features/auth/onboarding_screen.dart';
 import '../features/auth/sign_in_screen.dart';
 import '../features/commitments/commitments_screen.dart';
 import '../features/insights/insights_screen.dart';
+import '../features/settings/customization_screen.dart';
+import '../features/settings/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/mutations_screen.dart';
 import '../features/today/today_screen.dart';
+import '../features/wallet/split_bill_screen.dart';
 import '../features/wallet/wallet_screen.dart';
 import '../shared/providers/auth_providers.dart';
 import '../shared/providers/finance_providers.dart';
@@ -20,7 +23,10 @@ abstract final class AppRoutes {
   static const commitments = '/komitmen';
   static const insights = '/bedah';
   static const settings = '/pengaturan';
+  static const profile = '/profil';
+  static const customization = '/kustomisasi';
   static const mutations = '/mutasi';
+  static const splitBill = '/patungan';
   static const signIn = '/masuk';
   static const onboarding = '/mulai';
 }
@@ -108,10 +114,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SettingsScreen(),
       ),
       GoRoute(
+        path: AppRoutes.profile,
+        builder: (_, _) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.customization,
+        builder: (_, _) => const CustomizationScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.mutations,
         builder: (_, state) => MutationsScreen(
           initialAccountId: state.uri.queryParameters['accountId'],
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.splitBill,
+        builder: (_, _) => const SplitBillScreen(),
       ),
     ],
   );

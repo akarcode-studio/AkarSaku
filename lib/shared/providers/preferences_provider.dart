@@ -18,6 +18,8 @@ abstract final class PrefKeys {
   static const fxRatesCache = 'fx_rates_cache';
   static const fxRatesUpdatedAt = 'fx_rates_updated_at';
   static const fxManualRates = 'fx_manual_rates';
+  static const profileAvatarPath = 'profile_avatar_path';
+  static const profileAvatarTheme = 'profile_avatar_theme';
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(

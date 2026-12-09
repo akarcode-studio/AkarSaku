@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,13 +11,16 @@ import '../../shared/data/default_categories.dart';
 import '../../shared/models/account.dart';
 import '../../shared/models/transaction.dart';
 import '../../shared/providers/finance_providers.dart';
+import '../../shared/providers/preferences_provider.dart';
 import '../../shared/providers/privacy_mode_provider.dart';
+import '../../shared/services/receipt_attachment_store.dart';
 import '../../shared/widgets/ui_states.dart';
 import 'domain/keypad_expression.dart';
 import 'import/import_target.dart';
 import 'import/parser_registry_provider.dart';
 import 'import/pdf_text_extractor.dart';
 import 'import/staging.dart';
+import 'import/statement_fingerprint.dart';
 import 'import/statement_models.dart';
 import 'staging_review_screen.dart';
 
@@ -119,6 +123,21 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
   String? _toAccountId;
   String? _categoryId;
   bool _showAllCategories = false;
+  String? _receiptPath;
+
+  Future<void> _pickReceipt() async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (files.isEmpty || !mounted) return;
+    final f = files.first;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _receiptPath = f.path;
+      final hint = ReceiptAttachmentNotifier.extractAmountHint(f.name);
+      if (hint != null && _expr.value == 0) {
+        _expr = KeypadExpression('$hint');
+      }
+    });
+  }
 
   void _press(KeypadExpression Function(KeypadExpression) f) {
     HapticFeedback.lightImpact();
@@ -139,9 +158,10 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
         ? 'transfer'
         : (_categoryId ?? (_type == TxType.income ? 'other_income' : 'other'));
     final to = accounts.where((a) => a.id == _toAccountId).firstOrNull;
+    final txId = n.newId();
     n.addTransaction(
       TransactionRecord(
-        id: n.newId(),
+        id: txId,
         accountId: _accountId!,
         type: _type,
         amount: _expr.value,
@@ -153,6 +173,9 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
       ),
       toAccountId: _type == TxType.transfer ? _toAccountId : null,
     );
+    if (_receiptPath != null) {
+      ref.read(receiptAttachmentProvider.notifier).attach(txId, _receiptPath!);
+    }
     HapticFeedback.mediumImpact();
     Navigator.of(context).pop();
     ScaffoldMessenger.maybeOf(context)
@@ -271,6 +294,19 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
                           );
                         },
                       ),
+                    ActionChip(
+                      avatar: Icon(
+                        _receiptPath != null
+                            ? Icons.check_circle_rounded
+                            : Icons.camera_alt_outlined,
+                        size: 16,
+                        color: _receiptPath != null
+                            ? AppTokens.brandEmerald
+                            : null,
+                      ),
+                      label: Text(_receiptPath != null ? 'Struk ✓' : 'Struk'),
+                      onPressed: _pickReceipt,
+                    ),
                   ],
                 ),
               ],
@@ -447,6 +483,33 @@ class _ImportTabState extends ConsumerState<ImportTab> {
   bool _busy = false;
 
   Future<void> _openStaging(ParsedStatement statement) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final prev = StatementFingerprint.findExisting(prefs, statement);
+    if (prev != null && mounted) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('E-Statement Sudah Pernah Diimpor'),
+          content: Text(
+            'Dokumen ${prev.bankLabel} (${prev.periodLabel}) sudah pernah diimpor pada '
+            '${prev.importedAt.day}/${prev.importedAt.month}/${prev.importedAt.year}. '
+            'Membatalkan mencegah mutasi dobel.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Tinjau Ulang'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Batal'),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true || !mounted) return;
+    }
+
     final notifier = ref.read(financeProvider.notifier);
     final s = ref.read(financeProvider);
     final target = ImportTargetResolver.resolve(
@@ -459,6 +522,7 @@ class _ImportTabState extends ConsumerState<ImportTab> {
       statement: statement,
       accountId: target.resolved.id,
       existing: target.isNew ? const [] : s.transactions,
+      ownerName: s.profile.displayName,
     );
     final nav = Navigator.of(context);
     nav.pop();

@@ -9,6 +9,7 @@ import '../../core/utils/date_helpers.dart';
 import '../../router/app_router.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/commitment.dart';
+import '../../shared/providers/customization_provider.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/frosted_hero_card.dart';
@@ -27,15 +28,18 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(financeProvider);
+    final custom = ref.watch(customizationProvider);
+    final loc = custom.locale;
+    final layout = custom.homeLayout;
     final allowance = ref.watch(dailyAllowanceProvider);
     final today = ref.watch(clockProvider)();
     final nudge = NudgeService.pick(s, allowance, today);
     final recent = s.recentTransactions.take(6).toList();
 
     if (!s.isLoaded) {
-      return const TabScreen(
-        title: 'Hari Ini',
-        children: [
+      return TabScreen(
+        title: tr(loc, 'Hari Ini', 'Today'),
+        children: const [
           SkeletonBox(height: 180),
           SkeletonBox(height: 120),
           SkeletonBox(height: 120),
@@ -44,8 +48,8 @@ class TodayScreen extends ConsumerWidget {
     }
 
     return TabScreen(
-      title: 'Hari Ini',
-      subtitle: 'Halo, ${s.profile.displayName}',
+      title: tr(loc, 'Hari Ini', 'Today'),
+      subtitle: '${tr(loc, 'Halo', 'Hello')}, ${s.profile.displayName}',
       children: [
         if (s.accounts.isEmpty || s.transactions.isEmpty)
           _GettingStartedCard(hasAccounts: s.accounts.isNotEmpty),
@@ -53,49 +57,55 @@ class TodayScreen extends ConsumerWidget {
           allowance: allowance,
           hasAccounts: s.accounts.isNotEmpty,
         ),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: const [
-              Expanded(child: _BestCardTile()),
-              SizedBox(width: AppTokens.bentoGap),
-              Expanded(child: _NearestBillTile()),
-            ],
-          ),
-        ),
-        _SummaryGrid(allowance: allowance),
-        if (nudge != null) _NudgeCard(nudge: nudge),
-        BentoCard(
-          title: 'Transaksi Terbaru',
-          trailing: recent.isEmpty
-              ? null
-              : TextButton(
-                  key: const Key('view-all-mutations'),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+        if (layout.showBestCard && layout.showNearestBill)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: const [
+                Expanded(child: _BestCardTile()),
+                SizedBox(width: AppTokens.bentoGap),
+                Expanded(child: _NearestBillTile()),
+              ],
+            ),
+          )
+        else if (layout.showBestCard)
+          const _BestCardTile()
+        else if (layout.showNearestBill)
+          const _NearestBillTile(),
+        if (layout.showSummaryGrid) _SummaryGrid(allowance: allowance),
+        if (layout.showNudge && nudge != null) _NudgeCard(nudge: nudge),
+        if (layout.showRecentTransactions)
+          BentoCard(
+            title: 'Transaksi Terbaru',
+            trailing: recent.isEmpty
+                ? null
+                : TextButton(
+                    key: const Key('view-all-mutations'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                    ),
+                    onPressed: () => context.push(AppRoutes.mutations),
+                    child: const Text('Lihat Semua'),
                   ),
-                  onPressed: () => context.push(AppRoutes.mutations),
-                  child: const Text('Lihat Semua'),
-                ),
-          child: recent.isEmpty
-              ? EmptyState(
-                  icon: Icons.receipt_long_rounded,
-                  message: 'Belum ada transaksi. Mulai catat dalam 3 detik.',
-                  ctaLabel: 'Catat Transaksi Pertama',
-                  onCta: () => CaptureBottomSheet.show(context),
-                )
-              : Column(
-                  children: [
-                    for (final tx in recent)
-                      TransactionTile(
-                        tx: tx,
-                        accountName: s.accountById(tx.accountId)?.name,
-                        onTap: () => context.push(AppRoutes.mutations),
-                      ),
-                  ],
-                ),
-        ),
+            child: recent.isEmpty
+                ? EmptyState(
+                    icon: Icons.receipt_long_rounded,
+                    message: 'Belum ada transaksi. Mulai catat dalam 3 detik.',
+                    ctaLabel: 'Catat Transaksi Pertama',
+                    onCta: () => CaptureBottomSheet.show(context),
+                  )
+                : Column(
+                    children: [
+                      for (final tx in recent)
+                        TransactionTile(
+                          tx: tx,
+                          accountName: s.accountById(tx.accountId)?.name,
+                          onTap: () => context.push(AppRoutes.mutations),
+                        ),
+                    ],
+                  ),
+          ),
       ],
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/utils/date_helpers.dart';
+import '../../../shared/models/account.dart';
 import '../../../shared/models/transaction.dart';
 import 'balance_validator.dart';
 import 'category_guesser.dart';
@@ -17,11 +19,26 @@ enum StagingStatus {
   /// Transfer ke/dari rekening sendiri.
   pair('Pair'),
 
+  /// Sudah pernah diimpor dari PDF sebelumnya → otomatis dilewati.
+  alreadyImported('Sudah Ada'),
+
   /// Tidak diimpor: pergerakan antar kantong, atau nominal < Rp 1.
   skip('Lewati');
 
   const StagingStatus(this.label);
   final String label;
+}
+
+/// Mode pembaruan saldo rekening saat menyimpan e-statement.
+enum BalanceApplyMode {
+  /// Jangkar saldo ke Saldo Akhir PDF (+ transaksi manual setelah tanggal akhir PDF).
+  anchorToClosing,
+
+  /// Impor mutasi bulan lampau (backfill): saldo berjalan saat ini tidak diubah.
+  historicalNoChange,
+
+  /// Tambahkan selisih baris baru (`balance + balanceDelta`).
+  deltaOnly,
 }
 
 @immutable
@@ -73,6 +90,75 @@ class StagingSession {
 
   int count(StagingStatus s) => items.where((i) => i.status == s).length;
 
+  /// Tanggal akhir efektif dari e-statement ini.
+  DateTime? get effectiveEndDate {
+    if (statement.periodEnd != null) {
+      return DateHelpers.dateOnly(statement.periodEnd!);
+    }
+    if (statement.rows.isEmpty) return null;
+    var maxDate = DateHelpers.dateOnly(statement.rows.first.date);
+    for (final r in statement.rows) {
+      final d = DateHelpers.dateOnly(r.date);
+      if (d.isAfter(maxDate)) maxDate = d;
+    }
+    return maxDate;
+  }
+
+  /// Apakah e-statement ini lebih lama dari statement terakhir akun (backfill historis).
+  bool isHistoricalFor(Account? existingAccount) {
+    final lastEnd = existingAccount?.lastStatementEndDate;
+    final thisEnd = effectiveEndDate;
+    if (lastEnd == null || thisEnd == null) return false;
+    return thisEnd.isBefore(DateHelpers.dateOnly(lastEnd));
+  }
+
+  /// Mode saldo terbaik secara default agar saldo selalu akurat.
+  BalanceApplyMode defaultBalanceMode({
+    required Account? existingAccount,
+    required bool isNewAccount,
+  }) {
+    if (isNewAccount) return BalanceApplyMode.deltaOnly;
+    if (isHistoricalFor(existingAccount)) {
+      return BalanceApplyMode.historicalNoChange;
+    }
+    if (balanceCheck.isBalanced) return BalanceApplyMode.anchorToClosing;
+    return BalanceApplyMode.deltaOnly;
+  }
+
+  /// Hitung estimasi saldo akhir rekening setelah impor sesuai [mode].
+  int computeResultingBalance({
+    required int currentBalance,
+    required List<TransactionRecord> existingTransactions,
+    required BalanceApplyMode mode,
+  }) {
+    switch (mode) {
+      case BalanceApplyMode.historicalNoChange:
+        return currentBalance;
+      case BalanceApplyMode.anchorToClosing:
+        final end = effectiveEndDate;
+        var postManualDelta = 0;
+        if (end != null) {
+          for (final t in existingTransactions) {
+            if (t.accountId == accountId &&
+                !t.isVerifiedByPdf &&
+                DateHelpers.dateOnly(t.date).isAfter(end)) {
+              postManualDelta += t.signedAmount();
+            }
+          }
+        }
+        return balanceCheck.closingRupiah + postManualDelta;
+      case BalanceApplyMode.deltaOnly:
+        var delta = 0;
+        for (final item in items.where((i) => i.included)) {
+          if (item.status == StagingStatus.baru ||
+              item.status == StagingStatus.pair) {
+            delta += item.row.signed;
+          }
+        }
+        return currentBalance + delta;
+    }
+  }
+
   StagingSession updateItem(int index, StagingItem Function(StagingItem) f) =>
       StagingSession(
         accountId: accountId,
@@ -104,36 +190,73 @@ class StagingCommit {
 }
 
 abstract final class StagingBuilder {
-  /// Pipeline: BalanceValidator → Dedup → TransferPairing → status.
+  /// Deteksi apakah baris mutasi adalah transfer dari/ke nama pemilik akun sendiri.
+  static bool isLikelyOwnTransfer(String description, String? ownerName) {
+    if (ownerName == null) return false;
+    final parts = ownerName
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.length >= 3 && p != 'kamu')
+        .toList();
+    if (parts.isEmpty) return false;
+    final d = description.toLowerCase();
+    final isTransferSyntax =
+        d.contains('transfer') ||
+        d.contains('trsf') ||
+        d.contains('bi-fast') ||
+        d.contains('bif ');
+    if (!isTransferSyntax) return false;
+    return parts.any(d.contains);
+  }
+
+  /// Pipeline: BalanceValidator → AlreadyImported → Dedup Manual → TransferPairing → status.
   static StagingSession build({
     required ParsedStatement statement,
     required String accountId,
     required List<TransactionRecord> existing,
+    String? ownerName,
   }) {
     final rows = statement.rows;
     final check = BalanceValidator.validate(statement);
 
     bool skipped(int i) => rows[i].isInternal || rows[i].amount <= 0;
 
-    // Dedup hanya untuk baris yang akan diimpor (indeks dipetakan balik).
     final importable = [
       for (var i = 0; i < rows.length; i++)
         if (!skipped(i)) i,
     ];
-    final dupes = {
-      for (final m in DeduplicationService.findMatches(
-        rows: [for (final i in importable) rows[i]],
+    final importableRows = [for (final i in importable) rows[i]];
+
+    // Lapisan 1: baris yang SUDAH pernah diimpor dari PDF sebelumnya.
+    final already = {
+      for (final m in DeduplicationService.findAlreadyImported(
+        rows: importableRows,
         accountId: accountId,
         existing: existing,
       ))
         importable[m.rowIndex]: m.transaction,
     };
 
-    // Kandidat pairing: baris non-duplikat di akun ini vs transaksi DB
-    // di akun lain.
+    // Lapisan 2: baris non-already yang cocok dengan catatan manual (±1 hari).
+    final excludeImportable = {
+      for (var idx = 0; idx < importable.length; idx++)
+        if (already.containsKey(importable[idx])) idx,
+    };
+    final dupes = {
+      for (final m in DeduplicationService.findMatches(
+        rows: importableRows,
+        accountId: accountId,
+        existing: existing,
+        excludeRowIndices: excludeImportable,
+      ))
+        importable[m.rowIndex]: m.transaction,
+    };
+
+    // Kandidat pairing: baris non-duplikat di akun ini vs transaksi DB di akun lain.
     final candidates = <TransferCandidate>[
       for (var i = 0; i < rows.length; i++)
-        if (!skipped(i) && !dupes.containsKey(i))
+        if (!skipped(i) && !already.containsKey(i) && !dupes.containsKey(i))
           TransferCandidate(
             ref: 'row:$i',
             accountId: accountId,
@@ -154,7 +277,6 @@ abstract final class StagingBuilder {
     final pairOf = <int, String>{};
     for (final p in TransferPairingService.pair(candidates)) {
       final a = p.outgoing.ref, b = p.incoming.ref;
-      // Hanya pasangan baris↔transaksi akun lain yang relevan.
       if (a.startsWith('row:') && b.startsWith('tx:')) {
         pairOf[int.parse(a.substring(4))] = b;
       } else if (b.startsWith('row:') && a.startsWith('tx:')) {
@@ -171,6 +293,15 @@ abstract final class StagingBuilder {
             status: StagingStatus.skip,
             categoryId: 'transfer',
             included: false,
+          )
+        else if (already[i] case final tx?)
+          StagingItem(
+            index: i,
+            row: rows[i],
+            status: StagingStatus.alreadyImported,
+            categoryId: tx.categoryId,
+            included: false,
+            matchedTx: tx,
           )
         else if (dupes[i] case final tx?)
           StagingItem(
@@ -193,10 +324,12 @@ abstract final class StagingBuilder {
             index: i,
             row: rows[i],
             status: StagingStatus.baru,
-            categoryId: CategoryGuesser.guess(
-              rows[i].description,
-              isCredit: rows[i].isCredit,
-            ),
+            categoryId: isLikelyOwnTransfer(rows[i].description, ownerName)
+                ? 'transfer'
+                : CategoryGuesser.guess(
+                    rows[i].description,
+                    isCredit: rows[i].isCredit,
+                  ),
           ),
     ];
 
@@ -222,6 +355,7 @@ abstract final class StagingBuilder {
     for (final item in s.items.where((i) => i.included)) {
       switch (item.status) {
         case StagingStatus.skip:
+        case StagingStatus.alreadyImported:
           break;
         case StagingStatus.merge:
           verified.add(item.matchedTx!.id);
@@ -229,6 +363,7 @@ abstract final class StagingBuilder {
         case StagingStatus.baru:
           final id = idGen();
           final isPair = item.status == StagingStatus.pair;
+          final isOwnTransfer = item.categoryId == 'transfer';
           final pairedTxId = isPair && item.pairedRef!.startsWith('tx:')
               ? item.pairedRef!.substring(3)
               : null;
@@ -236,7 +371,7 @@ abstract final class StagingBuilder {
             TransactionRecord(
               id: id,
               accountId: s.accountId,
-              type: isPair
+              type: (isPair || isOwnTransfer)
                   ? TxType.transfer
                   : (item.row.isCredit ? TxType.income : TxType.expense),
               amount: item.row.amount,

@@ -1,0 +1,319 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_tokens.dart';
+import '../data/default_categories.dart';
+import '../models/category.dart';
+import 'preferences_provider.dart';
+
+enum AppLocale {
+  id('Bahasa Indonesia'),
+  en('English');
+
+  const AppLocale(this.label);
+  final String label;
+}
+
+/// Helper terjemahan cepat ID / EN.
+String tr(AppLocale locale, String idText, String enText) =>
+    locale == AppLocale.en ? enText : idText;
+
+enum AccentPalette {
+  emerald('Emerald', AppTokens.brandEmerald, AppTokens.brandDeep),
+  sapphire('Sapphire', Color(0xFF0EA5E9), Color(0xFF1E3A8A)),
+  violet('Violet', Color(0xFF8B5CF6), Color(0xFF3B0764)),
+  amber('Amber', Color(0xFFF59E0B), Color(0xFF78350F)),
+  rose('Rose', Color(0xFFF43F5E), Color(0xFF881337));
+
+  const AccentPalette(this.label, this.primary, this.deep);
+  final String label;
+  final Color primary;
+  final Color deep;
+}
+
+enum CardDensity {
+  comfortable('Nyaman'),
+  compact('Ringkas');
+
+  const CardDensity(this.label);
+  final String label;
+}
+
+@immutable
+class CustomCategoryItem {
+  const CustomCategoryItem({
+    required this.id,
+    required this.name,
+    required this.iconKey,
+    required this.group,
+  });
+
+  final String id;
+  final String name;
+  final String iconKey;
+  final SpendingGroup group;
+
+  Category toCategory() => Category(
+    id: id,
+    name: name,
+    icon: (customCategoryIconChoices[iconKey] ?? Icons.sell_rounded).codePoint,
+    group: group,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'iconKey': iconKey,
+    'group': group.name,
+  };
+
+  factory CustomCategoryItem.fromJson(Map<String, dynamic> m) =>
+      CustomCategoryItem(
+        id: m['id'] as String,
+        name: m['name'] as String,
+        iconKey: (m['iconKey'] as String?) ?? 'tag',
+        group: SpendingGroup.values.firstWhere(
+          (g) => g.name == m['group'],
+          orElse: () => SpendingGroup.wants,
+        ),
+      );
+}
+
+@immutable
+class HomeBentoLayout {
+  const HomeBentoLayout({
+    this.showBestCard = true,
+    this.showNearestBill = true,
+    this.showSummaryGrid = true,
+    this.showNudge = true,
+    this.showRecentTransactions = true,
+  });
+
+  final bool showBestCard;
+  final bool showNearestBill;
+  final bool showSummaryGrid;
+  final bool showNudge;
+  final bool showRecentTransactions;
+
+  HomeBentoLayout copyWith({
+    bool? showBestCard,
+    bool? showNearestBill,
+    bool? showSummaryGrid,
+    bool? showNudge,
+    bool? showRecentTransactions,
+  }) => HomeBentoLayout(
+    showBestCard: showBestCard ?? this.showBestCard,
+    showNearestBill: showNearestBill ?? this.showNearestBill,
+    showSummaryGrid: showSummaryGrid ?? this.showSummaryGrid,
+    showNudge: showNudge ?? this.showNudge,
+    showRecentTransactions:
+        showRecentTransactions ?? this.showRecentTransactions,
+  );
+
+  Map<String, Object?> toJson() => {
+    'showBestCard': showBestCard,
+    'showNearestBill': showNearestBill,
+    'showSummaryGrid': showSummaryGrid,
+    'showNudge': showNudge,
+    'showRecentTransactions': showRecentTransactions,
+  };
+
+  factory HomeBentoLayout.fromJson(Map<String, dynamic> m) => HomeBentoLayout(
+    showBestCard: (m['showBestCard'] as bool?) ?? true,
+    showNearestBill: (m['showNearestBill'] as bool?) ?? true,
+    showSummaryGrid: (m['showSummaryGrid'] as bool?) ?? true,
+    showNudge: (m['showNudge'] as bool?) ?? true,
+    showRecentTransactions: (m['showRecentTransactions'] as bool?) ?? true,
+  );
+}
+
+@immutable
+class TargetBudgetRatio {
+  const TargetBudgetRatio({
+    this.needsPct = 50,
+    this.wantsPct = 30,
+    this.savingsPct = 20,
+  });
+
+  final int needsPct;
+  final int wantsPct;
+  final int savingsPct;
+
+  Map<String, Object?> toJson() => {
+    'needsPct': needsPct,
+    'wantsPct': wantsPct,
+    'savingsPct': savingsPct,
+  };
+
+  factory TargetBudgetRatio.fromJson(Map<String, dynamic> m) =>
+      TargetBudgetRatio(
+        needsPct: (m['needsPct'] as num?)?.round() ?? 50,
+        wantsPct: (m['wantsPct'] as num?)?.round() ?? 30,
+        savingsPct: (m['savingsPct'] as num?)?.round() ?? 20,
+      );
+}
+
+@immutable
+class CustomizationState {
+  const CustomizationState({
+    this.locale = AppLocale.id,
+    this.accent = AccentPalette.emerald,
+    this.density = CardDensity.comfortable,
+    this.homeLayout = const HomeBentoLayout(),
+    this.targetRatio = const TargetBudgetRatio(),
+    this.customCategories = const [],
+  });
+
+  final AppLocale locale;
+  final AccentPalette accent;
+  final CardDensity density;
+  final HomeBentoLayout homeLayout;
+  final TargetBudgetRatio targetRatio;
+  final List<CustomCategoryItem> customCategories;
+
+  CustomizationState copyWith({
+    AppLocale? locale,
+    AccentPalette? accent,
+    CardDensity? density,
+    HomeBentoLayout? homeLayout,
+    TargetBudgetRatio? targetRatio,
+    List<CustomCategoryItem>? customCategories,
+  }) => CustomizationState(
+    locale: locale ?? this.locale,
+    accent: accent ?? this.accent,
+    density: density ?? this.density,
+    homeLayout: homeLayout ?? this.homeLayout,
+    targetRatio: targetRatio ?? this.targetRatio,
+    customCategories: customCategories ?? this.customCategories,
+  );
+}
+
+const _kCustomizationKey = 'akarsaku_customizations_v1';
+
+final customizationProvider =
+    NotifierProvider<CustomizationNotifier, CustomizationState>(
+      CustomizationNotifier.new,
+    );
+
+class CustomizationNotifier extends Notifier<CustomizationState> {
+  @override
+  CustomizationState build() {
+    final raw = ref
+        .watch(sharedPreferencesProvider)
+        .getString(_kCustomizationKey);
+    if (raw == null || raw.isEmpty) {
+      syncCustomCategoriesRegistry(const [], const {});
+      return const CustomizationState();
+    }
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final custom = [
+        for (final item in (m['customCategories'] as List?) ?? const [])
+          CustomCategoryItem.fromJson(Map<String, dynamic>.from(item as Map)),
+      ];
+      _syncRegistry(custom);
+      return CustomizationState(
+        locale: AppLocale.values.firstWhere(
+          (l) => l.name == m['locale'],
+          orElse: () => AppLocale.id,
+        ),
+        accent: AccentPalette.values.firstWhere(
+          (a) => a.name == m['accent'],
+          orElse: () => AccentPalette.emerald,
+        ),
+        density: CardDensity.values.firstWhere(
+          (d) => d.name == m['density'],
+          orElse: () => CardDensity.comfortable,
+        ),
+        homeLayout: m['homeLayout'] is Map
+            ? HomeBentoLayout.fromJson(
+                Map<String, dynamic>.from(m['homeLayout'] as Map),
+              )
+            : const HomeBentoLayout(),
+        targetRatio: m['targetRatio'] is Map
+            ? TargetBudgetRatio.fromJson(
+                Map<String, dynamic>.from(m['targetRatio'] as Map),
+              )
+            : const TargetBudgetRatio(),
+        customCategories: custom,
+      );
+    } catch (_) {
+      syncCustomCategoriesRegistry(const [], const {});
+      return const CustomizationState();
+    }
+  }
+
+  void _syncRegistry(List<CustomCategoryItem> custom) {
+    syncCustomCategoriesRegistry(
+      [for (final c in custom) c.toCategory()],
+      {for (final c in custom) c.id: c.iconKey},
+    );
+  }
+
+  Future<void> _save(CustomizationState next) async {
+    _syncRegistry(next.customCategories);
+    state = next;
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(
+          _kCustomizationKey,
+          jsonEncode({
+            'locale': next.locale.name,
+            'accent': next.accent.name,
+            'density': next.density.name,
+            'homeLayout': next.homeLayout.toJson(),
+            'targetRatio': next.targetRatio.toJson(),
+            'customCategories': [
+              for (final c in next.customCategories) c.toJson(),
+            ],
+          }),
+        );
+  }
+
+  Future<void> setLocale(AppLocale locale) =>
+      _save(state.copyWith(locale: locale));
+
+  Future<void> setAccent(AccentPalette accent) =>
+      _save(state.copyWith(accent: accent));
+
+  Future<void> setDensity(CardDensity density) =>
+      _save(state.copyWith(density: density));
+
+  Future<void> updateHomeLayout(HomeBentoLayout layout) =>
+      _save(state.copyWith(homeLayout: layout));
+
+  Future<void> setTargetRatio(TargetBudgetRatio ratio) =>
+      _save(state.copyWith(targetRatio: ratio));
+
+  Future<void> addCustomCategory({
+    required String name,
+    required String iconKey,
+    required SpendingGroup group,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final id = 'custom_${DateTime.now().microsecondsSinceEpoch}';
+    final item = CustomCategoryItem(
+      id: id,
+      name: trimmed,
+      iconKey: iconKey,
+      group: group,
+    );
+    await _save(
+      state.copyWith(customCategories: [...state.customCategories, item]),
+    );
+  }
+
+  Future<void> removeCustomCategory(String id) async {
+    await _save(
+      state.copyWith(
+        customCategories: [
+          for (final c in state.customCategories)
+            if (c.id != id) c,
+        ],
+      ),
+    );
+  }
+}

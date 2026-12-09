@@ -188,53 +188,96 @@ final List<Category> defaultCategories = [
   ),
 ];
 
-/// Daftar ID seluruh kategori pengeluaran.
-final List<String> expenseCategoryIds = [
-  for (final c in defaultCategories)
+/// Kategori buatan user (di-load saat startup & diperbarui lewat CustomizationNotifier).
+final List<Category> _customCategories = [];
+final Map<String, String> _customIconKeys = {};
+
+void syncCustomCategoriesRegistry(
+  List<Category> custom,
+  Map<String, String> iconKeys,
+) {
+  _customCategories
+    ..clear()
+    ..addAll(custom);
+  _customIconKeys
+    ..clear()
+    ..addAll(iconKeys);
+}
+
+List<Category> get allCategories => [
+  ...defaultCategories,
+  ..._customCategories,
+];
+
+/// Daftar ID seluruh kategori pengeluaran (bawaan + custom user).
+List<String> get expenseCategoryIds => [
+  for (final c in allCategories)
     if (c.group != SpendingGroup.income && c.group != SpendingGroup.transfer)
       c.id,
 ];
 
-/// Daftar ID seluruh kategori pemasukan.
-final List<String> incomeCategoryIds = [
-  for (final c in defaultCategories)
+/// Daftar ID seluruh kategori pemasukan (bawaan + custom user).
+List<String> get incomeCategoryIds => [
+  for (final c in allCategories)
     if (c.group == SpendingGroup.income) c.id,
 ];
 
-Category categoryById(String id) => defaultCategories.firstWhere(
+Category categoryById(String id) => allCategories.firstWhere(
   (c) => c.id == id,
   orElse: () => defaultCategories.firstWhere((c) => c.id == 'other'),
 );
 
-/// Ikon konstan per kategori (hindari IconData dinamis → tree-shaking aman).
-IconData categoryIcon(String id) => switch (id) {
-  'food' => Icons.restaurant_rounded,
-  'groceries' => Icons.local_grocery_store_rounded,
-  'transport' => Icons.directions_car_rounded,
-  'fuel' => Icons.local_gas_station_rounded,
-  'bills' => Icons.receipt_long_rounded,
-  'internet' => Icons.wifi_rounded,
-  'housing' => Icons.home_rounded,
-  'health' => Icons.favorite_rounded,
-  'education' => Icons.school_rounded,
-  'family' => Icons.family_restroom_rounded,
-  'coffee' => Icons.local_cafe_rounded,
-  'shopping' => Icons.shopping_bag_rounded,
-  'entertainment' => Icons.movie_rounded,
-  'subscription' => Icons.subscriptions_rounded,
-  'personal_care' => Icons.spa_rounded,
-  'hobby' => Icons.fitness_center_rounded,
-  'travel' => Icons.flight_rounded,
-  'gift' => Icons.volunteer_activism_rounded,
-  'pets' => Icons.pets_rounded,
-  'savings' => Icons.savings_rounded,
-  'salary' => Icons.payments_rounded,
-  'bonus' => Icons.card_giftcard_rounded,
-  'freelance' => Icons.laptop_mac_rounded,
-  'business' => Icons.storefront_rounded,
-  'investment_return' => Icons.trending_up_rounded,
-  'cashback' => Icons.redeem_rounded,
-  'other_income' => Icons.south_west_rounded,
-  'transfer' => Icons.swap_horiz_rounded,
-  _ => Icons.more_horiz_rounded,
+/// Pilihan ikon konstan untuk kategori custom user (aman dari tree-shaking).
+const Map<String, IconData> customCategoryIconChoices = {
+  'tag': Icons.sell_rounded,
+  'coffee': Icons.local_cafe_rounded,
+  'cart': Icons.shopping_cart_rounded,
+  'car': Icons.directions_car_rounded,
+  'home': Icons.home_rounded,
+  'heart': Icons.favorite_rounded,
+  'book': Icons.menu_book_rounded,
+  'star': Icons.star_rounded,
+  'game': Icons.sports_esports_rounded,
+  'work': Icons.work_rounded,
+  'child': Icons.child_care_rounded,
+  'build': Icons.build_rounded,
 };
+
+/// Ikon konstan per kategori (hindari IconData dinamis → tree-shaking aman).
+IconData categoryIcon(String id) {
+  final customKey = _customIconKeys[id];
+  if (customKey != null && customCategoryIconChoices.containsKey(customKey)) {
+    return customCategoryIconChoices[customKey]!;
+  }
+  return switch (id) {
+    'food' => Icons.restaurant_rounded,
+    'groceries' => Icons.local_grocery_store_rounded,
+    'transport' => Icons.directions_car_rounded,
+    'fuel' => Icons.local_gas_station_rounded,
+    'bills' => Icons.receipt_long_rounded,
+    'internet' => Icons.wifi_rounded,
+    'housing' => Icons.home_rounded,
+    'health' => Icons.favorite_rounded,
+    'education' => Icons.school_rounded,
+    'family' => Icons.family_restroom_rounded,
+    'coffee' => Icons.local_cafe_rounded,
+    'shopping' => Icons.shopping_bag_rounded,
+    'entertainment' => Icons.movie_rounded,
+    'subscription' => Icons.subscriptions_rounded,
+    'personal_care' => Icons.spa_rounded,
+    'hobby' => Icons.fitness_center_rounded,
+    'travel' => Icons.flight_rounded,
+    'gift' => Icons.volunteer_activism_rounded,
+    'pets' => Icons.pets_rounded,
+    'savings' => Icons.savings_rounded,
+    'salary' => Icons.payments_rounded,
+    'bonus' => Icons.card_giftcard_rounded,
+    'freelance' => Icons.laptop_mac_rounded,
+    'business' => Icons.storefront_rounded,
+    'investment_return' => Icons.trending_up_rounded,
+    'cashback' => Icons.redeem_rounded,
+    'other_income' => Icons.south_west_rounded,
+    'transfer' => Icons.swap_horiz_rounded,
+    _ => Icons.more_horiz_rounded,
+  };
+}

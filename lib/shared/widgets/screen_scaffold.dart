@@ -74,6 +74,11 @@ class TabScreen extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Profil',
+                      onPressed: () => context.push('/profil'),
+                      icon: const Icon(Icons.person_outline_rounded),
+                    ),
+                    IconButton(
                       tooltip: 'Pengaturan',
                       onPressed: () => context.push('/pengaturan'),
                       icon: const Icon(Icons.settings_outlined),

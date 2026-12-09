@@ -139,6 +139,7 @@ class Account {
     this.cardWallpaper,
     this.completenessPct = 0,
     this.lastReconciledAt,
+    this.lastStatementEndDate,
     this.ccMeta,
     this.bankCode,
   });
@@ -159,6 +160,9 @@ class Account {
   final String? cardWallpaper;
   final int completenessPct;
   final DateTime? lastReconciledAt;
+
+  /// Tanggal akhir periode e-statement terbaru yang pernah diimpor ke akun ini.
+  final DateTime? lastStatementEndDate;
   final CreditCardMeta? ccMeta;
 
   /// Kode bank untuk impor e-statement (mis. `BCA`, `JAGO`).
@@ -175,6 +179,7 @@ class Account {
     bool clearCardWallpaper = false,
     int? completenessPct,
     DateTime? lastReconciledAt,
+    DateTime? lastStatementEndDate,
     CreditCardMeta? ccMeta,
   }) => Account(
     id: id,
@@ -191,6 +196,7 @@ class Account {
         : (cardWallpaper ?? this.cardWallpaper),
     completenessPct: completenessPct ?? this.completenessPct,
     lastReconciledAt: lastReconciledAt ?? this.lastReconciledAt,
+    lastStatementEndDate: lastStatementEndDate ?? this.lastStatementEndDate,
     ccMeta: ccMeta ?? this.ccMeta,
     bankCode: bankCode,
   );
@@ -204,9 +210,11 @@ class Account {
     'maskedNumber': maskedNumber,
     'expiry': expiry,
     'cardTheme': cardTheme,
-    'cardWallpaper': cardWallpaper,
+    if (cardWallpaper != null) 'cardWallpaper': cardWallpaper,
     'completenessPct': completenessPct,
     'lastReconciledAt': lastReconciledAt,
+    if (lastStatementEndDate != null)
+      'lastStatementEndDate': lastStatementEndDate,
     'ccMeta': ccMeta?.toMap(),
     'bankCode': bankCode,
   };
@@ -224,6 +232,7 @@ class Account {
     cardWallpaper: m['cardWallpaper'] as String?,
     completenessPct: (m['completenessPct'] as int?) ?? 0,
     lastReconciledAt: m['lastReconciledAt'] as DateTime?,
+    lastStatementEndDate: m['lastStatementEndDate'] as DateTime?,
     ccMeta: m['ccMeta'] == null
         ? null
         : CreditCardMeta.fromMap(Map<String, Object?>.from(m['ccMeta'] as Map)),
