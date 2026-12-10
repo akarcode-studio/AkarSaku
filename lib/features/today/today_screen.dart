@@ -9,6 +9,7 @@ import '../../core/utils/date_helpers.dart';
 import '../../router/app_router.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/commitment.dart';
+import '../../shared/models/transaction.dart';
 import '../../shared/providers/customization_provider.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/widgets/bento_card.dart';
@@ -18,6 +19,7 @@ import '../../shared/widgets/screen_scaffold.dart';
 import '../../shared/widgets/transaction_tile.dart';
 import '../../shared/widgets/ui_states.dart';
 import '../capture/capture_bottom_sheet.dart';
+import '../capture/notification/pending_captures.dart';
 import '../wallet/add_account_sheet.dart';
 import 'domain/daily_allowance_service.dart';
 import 'domain/nudge_service.dart';
@@ -74,6 +76,7 @@ class TodayScreen extends ConsumerWidget {
           const _NearestBillTile(),
         if (layout.showSummaryGrid) _SummaryGrid(allowance: allowance),
         if (layout.showNudge && nudge != null) _NudgeCard(nudge: nudge),
+        const _PendingCapturesCard(),
         if (layout.showRecentTransactions)
           BentoCard(
             title: 'Transaksi Terbaru',
@@ -497,6 +500,62 @@ class _SummaryGrid extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _PendingCapturesCard extends ConsumerWidget {
+  const _PendingCapturesCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pending = ref.watch(pendingCapturesProvider);
+    if (pending.isEmpty) return const SizedBox.shrink();
+    final notifier = ref.read(pendingCapturesProvider.notifier);
+    return BentoCard(
+      title: 'Notifikasi Bank Terdeteksi',
+      accent: AppTokens.brandEmerald,
+      child: Column(
+        children: [
+          for (final p in pending)
+            ListTile(
+              key: Key('pending-${p.id}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                p.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: PrivacyAmountText(
+                p.type == TxType.income ? p.amount : -p.amount,
+                signed: true,
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Abaikan',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => notifier.dismiss(p.id),
+                  ),
+                  FilledButton.tonal(
+                    onPressed: () async {
+                      final ok = await notifier.confirm(p.id);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Tambah rekening dulu di tab Dompet'),
+                          ),
+                        );
+                      }
+                    },
+                    child: const Text('Catat'),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
