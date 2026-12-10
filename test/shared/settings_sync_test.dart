@@ -5,9 +5,9 @@ import 'package:akarsaku/shared/providers/customization_provider.dart';
 import 'package:akarsaku/shared/providers/preferences_provider.dart';
 import 'package:akarsaku/shared/services/settings_sync_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _wait([int ms = 600]) =>
