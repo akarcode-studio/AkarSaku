@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,9 +45,9 @@ jobs:
           retention-days: 7
 
   ios:
-    name: Build iOS (simulator, tanpa signing)
+    name: Build iOS Release IPA (tanpa signing)
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -55,16 +56,44 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # GoogleService-Info.plist asli tidak di-commit (repo publik). Xcode
-      # hanya butuh file-nya ada; config runtime dari --dart-define.
-      - name: Placeholder GoogleService-Info.plist
+      # Gunakan GitHub Secret GOOGLE_SERVICE_INFO_PLIST_B64 / FIREBASE_ENV_JSON
+      # bila tersedia; fallback ke plist placeholder agar CI PR tetap hijau
+      # (plist asli juga bisa disuntikkan lokal via ./tool/prepare_ipa.sh).
+      - name: Configure Firebase iOS
+        env:
+          PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+          FIREBASE_ENV: ${{ secrets.FIREBASE_ENV_JSON }}
         run: |
-          [ -f ios/Runner/GoogleService-Info.plist ] || cat > ios/Runner/GoogleService-Info.plist <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict></dict></plist>
-          PLIST
-      - run: flutter build ios --simulator --debug --no-codesign
+          if [ -n "$PLIST_B64" ]; then
+            printf '%s' "$PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
+          elif [ ! -f ios/Runner/GoogleService-Info.plist ]; then
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="UTF-8"?>' \
+              '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+              '<plist version="1.0"><dict></dict></plist>' \
+              > ios/Runner/GoogleService-Info.plist
+          fi
+          if [ -n "$FIREBASE_ENV" ]; then
+            printf '%s\n' "$FIREBASE_ENV" > firebase.env.json
+          fi
+      - name: Build iOS release (device arm64, no-codesign)
+        run: |
+          if [ -f firebase.env.json ]; then
+            flutter build ios --release --no-codesign --dart-define-from-file=firebase.env.json
+          else
+            flutter build ios --release --no-codesign
+          fi
+      - name: Package AkarSaku.ipa
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -qry AkarSaku.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: akarsaku-ios-ipa
+          path: build/ios/ipa/AkarSaku.ipa
+          retention-days: 14
 
   firestore-rules:
     name: Firestore rules (emulator)
