@@ -1,10 +1,11 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../providers/customization_provider.dart';
+import '../i18n/app_text.dart';
 
 class CapsuleNavItem {
   const CapsuleNavItem({

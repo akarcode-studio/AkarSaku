@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/constants/holidays.dart';
 import '../../core/theme/app_tokens.dart';
@@ -23,6 +23,7 @@ import '../capture/notification/pending_captures.dart';
 import '../wallet/add_account_sheet.dart';
 import 'domain/daily_allowance_service.dart';
 import 'domain/nudge_service.dart';
+import '../../shared/i18n/app_text.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -324,7 +325,7 @@ class _BestCardTile extends ConsumerWidget {
     return BentoCard(
       title: 'Kartu Terbaik',
       trailing: PopupMenuButton<String>(
-        tooltip: 'Pilih kategori belanja',
+        tooltip: context.str('Pilih kategori belanja'),
         initialValue: cat,
         onSelected: ref.read(activeSpendCategoryProvider.notifier).set,
         itemBuilder: (_) => [
@@ -534,7 +535,7 @@ class _PendingCapturesCard extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: 'Abaikan',
+                    tooltip: context.str('Abaikan'),
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => notifier.dismiss(p.id),
                   ),

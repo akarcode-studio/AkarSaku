@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/ambient_backdrop.dart';
 import '../../core/theme/app_tokens.dart';
@@ -17,6 +17,7 @@ import '../../shared/providers/privacy_mode_provider.dart';
 import '../../shared/widgets/bento_card.dart';
 import 'app_lock.dart';
 import 'profile_screen.dart';
+import '../../shared/i18n/app_text.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -285,8 +286,8 @@ class SettingsScreen extends ConsumerWidget {
                 Icons.logout_rounded,
                 color: AppTokens.semanticRose,
               ),
-              title: const Text(
-                'Keluar',
+              title: Text(
+                context.strAs('Keluar', 'Sign Out'),
                 style: TextStyle(color: AppTokens.semanticRose),
               ),
               subtitle: Text(authUser?.email ?? ''),

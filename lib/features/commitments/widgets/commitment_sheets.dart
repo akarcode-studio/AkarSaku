@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/data/default_categories.dart';
@@ -9,6 +9,7 @@ import '../../../shared/models/category.dart';
 import '../../../shared/models/commitment.dart';
 import '../../../shared/models/goal.dart';
 import '../../../shared/providers/finance_providers.dart';
+import '../../../shared/i18n/app_text.dart';
 
 /// Modal tambah tagihan / cicilan / langganan nyata user.
 class AddCommitmentSheet extends ConsumerStatefulWidget {
@@ -100,8 +101,10 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nama (mis. Internet Rumah, Cicilan Laptop)',
+              decoration: InputDecoration(
+                labelText: context.str(
+                  'Nama (mis. Internet Rumah, Cicilan Laptop)',
+                ),
                 isDense: true,
               ),
             ),
@@ -109,8 +112,8 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
             TextField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Nominal (Rp)',
+              decoration: InputDecoration(
+                labelText: context.str('Nominal (Rp)'),
                 prefixText: 'Rp ',
                 isDense: true,
               ),
@@ -130,8 +133,8 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
             const SizedBox(height: 10),
             DropdownButtonFormField<Frequency>(
               initialValue: _frequency,
-              decoration: const InputDecoration(
-                labelText: 'Frekuensi',
+              decoration: InputDecoration(
+                labelText: context.str('Frekuensi'),
                 isDense: true,
               ),
               items: const [
@@ -182,8 +185,10 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
             TextField(
               controller: _tenorCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Sisa tenor (opsional, kosongkan bila rutin terus)',
+              decoration: InputDecoration(
+                labelText: context.str(
+                  'Sisa tenor (opsional, kosongkan bila rutin terus)',
+                ),
                 isDense: true,
               ),
             ),
@@ -278,8 +283,8 @@ class _AddBudgetSheetState extends ConsumerState<AddBudgetSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _categoryId,
-              decoration: const InputDecoration(
-                labelText: 'Kategori',
+              decoration: InputDecoration(
+                labelText: context.str('Kategori'),
                 isDense: true,
               ),
               items: [
@@ -294,8 +299,8 @@ class _AddBudgetSheetState extends ConsumerState<AddBudgetSheet> {
             TextField(
               controller: _limitCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Batas Budget (Rp)',
+              decoration: InputDecoration(
+                labelText: context.str('Batas Budget (Rp)'),
                 prefixText: 'Rp ',
                 isDense: true,
               ),
@@ -422,8 +427,10 @@ class _AddGoalSheetState extends ConsumerState<AddGoalSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nama Target (mis. Dana Darurat, DP Rumah)',
+              decoration: InputDecoration(
+                labelText: context.str(
+                  'Nama Target (mis. Dana Darurat, DP Rumah)',
+                ),
                 isDense: true,
               ),
             ),
@@ -431,8 +438,8 @@ class _AddGoalSheetState extends ConsumerState<AddGoalSheet> {
             TextField(
               controller: _targetCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Target Nominal (Rp)',
+              decoration: InputDecoration(
+                labelText: context.str('Target Nominal (Rp)'),
                 prefixText: 'Rp ',
                 isDense: true,
               ),
@@ -441,8 +448,8 @@ class _AddGoalSheetState extends ConsumerState<AddGoalSheet> {
             TextField(
               controller: _currentCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Saldo Terkumpul Saat Ini (Rp)',
+              decoration: InputDecoration(
+                labelText: context.str('Saldo Terkumpul Saat Ini (Rp)'),
                 prefixText: 'Rp ',
                 isDense: true,
               ),
@@ -454,8 +461,8 @@ class _AddGoalSheetState extends ConsumerState<AddGoalSheet> {
                   child: TextField(
                     controller: _monthlyCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Setoran/bln (Rp)',
+                    decoration: InputDecoration(
+                      labelText: context.str('Setoran/bln (Rp)'),
                       isDense: true,
                     ),
                   ),
@@ -465,9 +472,9 @@ class _AddGoalSheetState extends ConsumerState<AddGoalSheet> {
                   child: TextField(
                     controller: _pyfCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Pay Yourself First (%)',
-                      hintText: 'mis. 10',
+                    decoration: InputDecoration(
+                      labelText: context.str('Pay Yourself First (%)'),
+                      hintText: context.str('mis. 10'),
                       isDense: true,
                     ),
                   ),

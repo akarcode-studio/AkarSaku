@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
+import '../../core/utils/card_number.dart';
 import '../../router/app_router.dart';
 import '../../shared/models/account.dart';
 import '../../shared/providers/finance_providers.dart';
@@ -20,6 +21,7 @@ import 'widgets/card_customize_sheet.dart';
 import 'widgets/credit_card_smart_panel.dart';
 import 'widgets/exchange_rate_sheet.dart';
 import 'widgets/reconcile_balance_sheet.dart';
+import '../../shared/i18n/app_text.dart';
 
 class WalletScreen extends ConsumerWidget {
   const WalletScreen({super.key});
@@ -492,7 +494,7 @@ class VisualCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          account.maskedNumber ?? '',
+                          maskCardNumber(account.maskedNumber),
                           style: white.copyWith(
                             color: Colors.white70,
                             letterSpacing: 1,
@@ -501,7 +503,7 @@ class VisualCard extends StatelessWidget {
                         const Spacer(),
                         if (account.expiry != null)
                           Text(
-                            account.expiry!,
+                            formatExpiry(account.expiry),
                             style: white.copyWith(color: Colors.white70),
                           ),
                       ],

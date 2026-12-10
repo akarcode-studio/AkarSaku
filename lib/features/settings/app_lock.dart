@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/providers/preferences_provider.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Aktif/nonaktif kunci biometrik (disimpan lokal).
 final biometricLockEnabledProvider =

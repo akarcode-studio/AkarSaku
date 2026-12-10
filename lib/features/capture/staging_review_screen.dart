@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
@@ -13,6 +13,7 @@ import '../../shared/widgets/ui_states.dart';
 import 'import/category_guesser.dart';
 import 'import/staging.dart';
 import 'import/statement_fingerprint.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Staging Review: semua impor WAJIB lewat layar ini sebelum disimpan.
 class StagingReviewScreen extends ConsumerStatefulWidget {
@@ -34,6 +35,7 @@ class StagingReviewScreen extends ConsumerStatefulWidget {
 class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
   late StagingSession _s = widget.session;
   BalanceApplyMode? _balanceMode;
+  bool _saving = false;
 
   @override
   Widget build(BuildContext context) {
@@ -185,23 +187,42 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
         child: FilledButton(
           key: const Key('commit-staging'),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          onPressed: included == 0
+          onPressed: included == 0 || _saving
               ? null
               : () async {
                   HapticFeedback.mediumImpact();
-                  final n = ref.read(financeProvider.notifier);
-                  if (isNew) await n.addAccount(widget.newAccount!);
-                  await n.commitStaging(
-                    _s,
-                    overrideFinalBalance: isNew ? null : targetBal,
-                    statementEndDate: _s.effectiveEndDate,
-                  );
-                  await StatementFingerprint.recordImported(
-                    prefs: ref.read(sharedPreferencesProvider),
-                    statement: _s.statement,
-                    now: ref.read(clockProvider)(),
-                  );
-                  if (context.mounted) Navigator.of(context).pop(true);
+                  final messenger = ScaffoldMessenger.of(context);
+                  final nav = Navigator.of(context);
+                  setState(() => _saving = true);
+                  try {
+                    final n = ref.read(financeProvider.notifier);
+                    // State lokal langsung terbarui; ack server bisa lama saat
+                    // offline, jadi tunggu singkat saja agar tombol tidak "diam".
+                    await (() async {
+                      if (isNew) await n.addAccount(widget.newAccount!);
+                      await n.commitStaging(
+                        _s,
+                        overrideFinalBalance: isNew ? null : targetBal,
+                        statementEndDate: _s.effectiveEndDate,
+                      );
+                    })().timeout(const Duration(seconds: 4), onTimeout: () {});
+                    await StatementFingerprint.recordImported(
+                      prefs: ref.read(sharedPreferencesProvider),
+                      statement: _s.statement,
+                      now: ref.read(clockProvider)(),
+                    );
+                    messenger.showSnackBar(
+                      SnackBar(content: Text('$included transaksi tersimpan.')),
+                    );
+                    nav.pop(true);
+                  } catch (_) {
+                    if (mounted) setState(() => _saving = false);
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Gagal menyimpan. Coba lagi.'),
+                      ),
+                    );
+                  }
                 },
           child: Text('Simpan $included transaksi'),
         ),
