@@ -203,46 +203,71 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
     final raw = ref
         .watch(sharedPreferencesProvider)
         .getString(_kCustomizationKey);
-    if (raw == null || raw.isEmpty) {
-      syncCustomCategoriesRegistry(const [], const {});
-      return const CustomizationState();
-    }
     try {
-      final m = jsonDecode(raw) as Map<String, dynamic>;
-      final custom = [
-        for (final item in (m['customCategories'] as List?) ?? const [])
-          CustomCategoryItem.fromJson(Map<String, dynamic>.from(item as Map)),
-      ];
-      _syncRegistry(custom);
-      return CustomizationState(
-        locale: AppLocale.values.firstWhere(
-          (l) => l.name == m['locale'],
-          orElse: () => AppLocale.id,
-        ),
-        accent: AccentPalette.values.firstWhere(
-          (a) => a.name == m['accent'],
-          orElse: () => AccentPalette.emerald,
-        ),
-        density: CardDensity.values.firstWhere(
-          (d) => d.name == m['density'],
-          orElse: () => CardDensity.comfortable,
-        ),
-        homeLayout: m['homeLayout'] is Map
-            ? HomeBentoLayout.fromJson(
-                Map<String, dynamic>.from(m['homeLayout'] as Map),
-              )
-            : const HomeBentoLayout(),
-        targetRatio: m['targetRatio'] is Map
-            ? TargetBudgetRatio.fromJson(
-                Map<String, dynamic>.from(m['targetRatio'] as Map),
-              )
-            : const TargetBudgetRatio(),
-        customCategories: custom,
-      );
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = _decode(raw);
+        _syncRegistry(decoded.customCategories);
+        return decoded;
+      }
+    } catch (_) {}
+    syncCustomCategoriesRegistry(const [], const {});
+    return const CustomizationState();
+  }
+
+  CustomizationState _decode(String raw) {
+    final m = jsonDecode(raw) as Map<String, dynamic>;
+    final custom = [
+      for (final item in (m['customCategories'] as List?) ?? const [])
+        CustomCategoryItem.fromJson(Map<String, dynamic>.from(item as Map)),
+    ];
+    return CustomizationState(
+      locale: AppLocale.values.firstWhere(
+        (l) => l.name == m['locale'],
+        orElse: () => AppLocale.id,
+      ),
+      accent: AccentPalette.values.firstWhere(
+        (a) => a.name == m['accent'],
+        orElse: () => AccentPalette.emerald,
+      ),
+      density: CardDensity.values.firstWhere(
+        (d) => d.name == m['density'],
+        orElse: () => CardDensity.comfortable,
+      ),
+      homeLayout: m['homeLayout'] is Map
+          ? HomeBentoLayout.fromJson(
+              Map<String, dynamic>.from(m['homeLayout'] as Map),
+            )
+          : const HomeBentoLayout(),
+      targetRatio: m['targetRatio'] is Map
+          ? TargetBudgetRatio.fromJson(
+              Map<String, dynamic>.from(m['targetRatio'] as Map),
+            )
+          : const TargetBudgetRatio(),
+      customCategories: custom,
+    );
+  }
+
+  String _encode(CustomizationState s) => jsonEncode({
+    'locale': s.locale.name,
+    'accent': s.accent.name,
+    'density': s.density.name,
+    'homeLayout': s.homeLayout.toJson(),
+    'targetRatio': s.targetRatio.toJson(),
+    'customCategories': [for (final c in s.customCategories) c.toJson()],
+  });
+
+  /// JSON pengaturan saat ini (untuk sinkronisasi lintas perangkat).
+  String get json => _encode(state);
+
+  /// Terapkan pengaturan dari perangkat lain; JSON rusak diabaikan.
+  Future<void> applyRemote(String raw) async {
+    final CustomizationState next;
+    try {
+      next = _decode(raw);
     } catch (_) {
-      syncCustomCategoriesRegistry(const [], const {});
-      return const CustomizationState();
+      return;
     }
+    await _save(next);
   }
 
   void _syncRegistry(List<CustomCategoryItem> custom) {
@@ -257,19 +282,7 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
     state = next;
     await ref
         .read(sharedPreferencesProvider)
-        .setString(
-          _kCustomizationKey,
-          jsonEncode({
-            'locale': next.locale.name,
-            'accent': next.accent.name,
-            'density': next.density.name,
-            'homeLayout': next.homeLayout.toJson(),
-            'targetRatio': next.targetRatio.toJson(),
-            'customCategories': [
-              for (final c in next.customCategories) c.toJson(),
-            ],
-          }),
-        );
+        .setString(_kCustomizationKey, _encode(next));
   }
 
   Future<void> setLocale(AppLocale locale) =>

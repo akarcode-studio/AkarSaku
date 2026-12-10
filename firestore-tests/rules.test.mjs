@@ -123,3 +123,21 @@ describe('validasi tipe data', () => {
     await assertFails(setDoc(doc(db, 'users/alice/monthly_summaries/desember'), { income: 1 }));
   });
 });
+
+describe('settings sinkronisasi', () => {
+  const settings = (o = {}) => ({
+    customization: '{"accent":"violet"}', themeMode: 'dark', ambientPreset: 'aurora',
+    updatedAt: Timestamp.now(), ...o,
+  });
+
+  test('pemilik bisa tulis settings/app, user lain tidak', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/app'), settings()));
+    await assertFails(setDoc(doc(bob(), 'users/alice/settings/app'), settings()));
+  });
+
+  test('field asing, tipe salah, dan id selain app ditolak', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/app'), settings({ extra: 1 })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/app'), settings({ themeMode: 1 })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/other'), settings()));
+  });
+});
