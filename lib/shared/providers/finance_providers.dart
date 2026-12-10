@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/date_helpers.dart';
 import '../../features/capture/import/category_guesser.dart';
 import '../../features/capture/import/staging.dart';
 import '../../features/commitments/domain/budget_evaluator.dart';
@@ -682,6 +683,42 @@ final dailyAllowanceProvider = Provider<DailyAllowance>((ref) {
     accounts: s.accounts,
     commitments: s.commitments,
     goals: s.goals,
+  );
+});
+
+/// Pengeluaran hari ini vs rata-rata harian bulan kalender lalu.
+class SpendingComparison {
+  const SpendingComparison({
+    required this.todayTotal,
+    required this.lastMonthDailyAvg,
+  });
+  final int todayTotal;
+  final int lastMonthDailyAvg;
+
+  /// Selisih persen terhadap rata-rata; null bila bulan lalu tak ada data.
+  int? get deltaPct => lastMonthDailyAvg <= 0
+      ? null
+      : (todayTotal - lastMonthDailyAvg) * 100 ~/ lastMonthDailyAvg;
+}
+
+final spendingComparisonProvider = Provider<SpendingComparison>((ref) {
+  final s = ref.watch(financeProvider);
+  final today = DateHelpers.dateOnly(ref.watch(clockProvider)());
+  final lm = DateTime(today.year, today.month - 1);
+  final lmEnd = DateTime(today.year, today.month);
+  var todayTotal = 0;
+  var lmTotal = 0;
+  for (final t in s.transactions) {
+    if (t.type != TxType.expense) continue;
+    if (DateHelpers.dateOnly(t.date) == today) {
+      todayTotal += t.amount;
+    } else if (!t.date.isBefore(lm) && t.date.isBefore(lmEnd)) {
+      lmTotal += t.amount;
+    }
+  }
+  return SpendingComparison(
+    todayTotal: todayTotal,
+    lastMonthDailyAvg: lmTotal ~/ DateHelpers.daysInMonth(lm.year, lm.month),
   );
 });
 
