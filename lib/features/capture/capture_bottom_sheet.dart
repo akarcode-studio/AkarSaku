@@ -25,6 +25,18 @@ import 'import/statement_models.dart';
 import 'staging_review_screen.dart';
 
 /// Modal bottom sheet (frosted) 2 tab: Catat Cepat & Impor PDF.
+/// Permintaan membuka Catat Cepat dari luar UI (deep link); dikonsumsi `AppShell`.
+final captureRequestProvider = NotifierProvider<CaptureRequest, bool>(
+  CaptureRequest.new,
+);
+
+class CaptureRequest extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void request() => state = true;
+  void clear() => state = false;
+}
+
 class CaptureBottomSheet extends StatelessWidget {
   const CaptureBottomSheet({super.key, this.initialTab = 0});
 

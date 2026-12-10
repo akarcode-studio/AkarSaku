@@ -41,4 +41,18 @@ void main() {
     expect(back.type, r.type);
     expect(back.at, r.at);
   });
+
+  test('teks tempel: bank terdeteksi dari kata kunci', () {
+    expect(BankNotificationParser.detectBank('BRImo: Pembayaran'), 'BRI');
+    expect(BankNotificationParser.detectBank('m-BCA transfer'), 'BCA');
+    expect(BankNotificationParser.detectBank('Bank Jago debit'), 'JAGO');
+    expect(BankNotificationParser.detectBank('Pembayaran Rp 1.000'), '');
+    final r = BankNotificationParser.parseText(
+      bank: '',
+      text: 'Pembayaran Rp 9.000 ke Kopi Tuku',
+      at: DateTime(2026, 12, 10),
+    )!;
+    expect(r.title, 'Kopi Tuku');
+    expect(r.amount, 9000);
+  });
 }

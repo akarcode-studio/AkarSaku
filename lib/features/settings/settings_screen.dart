@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -148,6 +149,30 @@ class SettingsScreen extends ConsumerWidget {
               } else {
                 await n.disable();
               }
+            },
+          ),
+          ListTile(
+            dense: true,
+            title: const Text('Tempel notifikasi bank'),
+            subtitle: const Text(
+              'Salin teks notifikasi dari app bank, lalu ketuk di sini',
+            ),
+            trailing: const Icon(Icons.content_paste_rounded),
+            onTap: () async {
+              final clip = await Clipboard.getData(Clipboard.kTextPlain);
+              final ok = ref
+                  .read(pendingCapturesProvider.notifier)
+                  .addFromText(clip?.text ?? '');
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok
+                        ? 'Ditambahkan ke Hari Ini, tinggal ketuk Catat'
+                        : 'Teks di clipboard bukan notifikasi transaksi',
+                  ),
+                ),
+              );
             },
           ),
           if (Platform.isAndroid)

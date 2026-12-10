@@ -43,7 +43,8 @@ class ParsedBankNotification {
       caseSensitive: false,
     ).firstMatch(text);
     final who = m?.group(1)?.trim() ?? '';
-    return who.isEmpty || who.length > 60 ? 'Notifikasi $bankCode' : who;
+    if (who.isNotEmpty && who.length <= 60) return who;
+    return bankCode.isEmpty ? 'Notifikasi bank' : 'Notifikasi $bankCode';
   }
 }
 
@@ -75,7 +76,25 @@ abstract final class BankNotificationParser {
     required DateTime at,
   }) {
     final bank = packages[package];
-    if (bank == null) return null;
+    return bank == null ? null : parseText(bank: bank, text: text, at: at);
+  }
+
+  /// Tebak bank dari teks yang ditempel user; kosong bila tidak terbaca.
+  static String detectBank(String text) {
+    final lower = text.toLowerCase();
+    if (lower.contains('jago')) return 'JAGO';
+    if (lower.contains('brimo') || RegExp(r'\bbri\b').hasMatch(lower)) {
+      return 'BRI';
+    }
+    if (RegExp(r'\bbca\b').hasMatch(lower)) return 'BCA';
+    return '';
+  }
+
+  static ParsedBankNotification? parseText({
+    required String bank,
+    required String text,
+    required DateTime at,
+  }) {
     final lower = text.toLowerCase();
     if (_skip.hasMatch(lower)) return null;
     final raw = _amount.firstMatch(text)?.group(1);
