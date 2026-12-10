@@ -597,6 +597,7 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
   @override
   void initState() {
     super.initState();
+    ref.read(receiptAttachmentProvider.notifier).resolve(widget.tx.id);
     _categoryId = widget.tx.categoryId;
   }
 

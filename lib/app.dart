@@ -7,6 +7,7 @@ import 'router/app_router.dart';
 import 'shared/providers/customization_provider.dart';
 import 'shared/providers/preferences_provider.dart';
 import 'shared/services/home_widget_sync_service.dart';
+import 'shared/services/settings_sync_service.dart';
 import 'shared/widgets/app_splash_overlay.dart';
 
 class AkarSakuApp extends ConsumerWidget {
@@ -15,6 +16,7 @@ class AkarSakuApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(homeWidgetAutoSyncProvider);
+    ref.watch(settingsSyncProvider);
     final custom = ref.watch(customizationProvider);
     final compact = custom.density == CardDensity.compact;
     return MaterialApp.router(

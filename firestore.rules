@@ -127,6 +127,14 @@ service cloud.firestore {
         && optTs(d, 'updatedAt');
     }
 
+    function validSettings(d) {
+      return d.keys().hasOnly(['customization', 'themeMode', 'ambientPreset', 'updatedAt'])
+        && (!('customization' in d) || (d.customization is string && d.customization.size() <= 50000))
+        && optString(d, 'themeMode')
+        && optString(d, 'ambientPreset')
+        && optTs(d, 'updatedAt');
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && validProfile(request.resource.data);
@@ -150,6 +158,12 @@ service cloud.firestore {
       match /goals/{id} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && validGoal(request.resource.data);
+      }
+      match /settings/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && id == 'app'
+          && validSettings(request.resource.data);
       }
       match /categories/{id} {
         allow read, delete: if isOwner(uid);
