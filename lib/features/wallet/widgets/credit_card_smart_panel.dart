@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/providers/finance_providers.dart';
 import '../../../shared/widgets/bento_card.dart';
 import '../../../shared/widgets/privacy_amount_text.dart';
 import '../domain/credit_card_analytics.dart';
+import '../../../shared/i18n/app_text.dart';
 
 /// Smart Panel Kartu Kredit (TASK 3.4):
 /// - Sisa cap reward bulanan
@@ -214,7 +215,7 @@ class _CreditCardSmartPanelState extends ConsumerState<CreditCardSmartPanel> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: t.borderSubtle.withValues(alpha: 0.5),
+              color: t.borderSubtle,
               borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
             ),
             child: Row(

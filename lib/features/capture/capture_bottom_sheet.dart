@@ -3,7 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
@@ -23,8 +23,21 @@ import 'import/staging.dart';
 import 'import/statement_fingerprint.dart';
 import 'import/statement_models.dart';
 import 'staging_review_screen.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Modal bottom sheet (frosted) 2 tab: Catat Cepat & Impor PDF.
+/// Permintaan membuka Catat Cepat dari luar UI (deep link); dikonsumsi `AppShell`.
+final captureRequestProvider = NotifierProvider<CaptureRequest, bool>(
+  CaptureRequest.new,
+);
+
+class CaptureRequest extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void request() => state = true;
+  void clear() => state = false;
+}
+
 class CaptureBottomSheet extends StatelessWidget {
   const CaptureBottomSheet({super.key, this.initialTab = 0});
 
@@ -547,9 +560,11 @@ class _ImportTabState extends ConsumerState<ImportTab> {
           controller: c,
           obscureText: true,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Password e-statement',
-            helperText: 'Biasanya tanggal lahir / kombinasi dari bank.',
+          decoration: InputDecoration(
+            labelText: context.str('Password e-statement'),
+            helperText: context.str(
+              'Biasanya tanggal lahir / kombinasi dari bank.',
+            ),
           ),
           onSubmitted: (v) => Navigator.of(ctx).pop(v),
         ),

@@ -82,6 +82,18 @@ class PendingCaptures extends Notifier<List<ParsedBankNotification>> {
     ref.read(sharedPreferencesProvider).setString(_key, json);
   }
 
+  /// Tambah dari teks notifikasi yang ditempel user. False bila bukan transaksi.
+  bool addFromText(String text) {
+    final p = BankNotificationParser.parseText(
+      bank: BankNotificationParser.detectBank(text),
+      text: text,
+      at: ref.read(clockProvider)(),
+    );
+    if (p == null) return false;
+    if (!state.any((e) => e.id == p.id)) _set([...state, p]);
+    return true;
+  }
+
   void dismiss(String id) => _set([
     for (final e in state)
       if (e.id != id) e,

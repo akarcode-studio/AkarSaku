@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/onboarding_screen.dart';
 import '../features/auth/sign_in_screen.dart';
+import '../features/capture/capture_bottom_sheet.dart';
 import '../features/commitments/commitments_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/settings/customization_screen.dart';
@@ -29,6 +30,9 @@ abstract final class AppRoutes {
   static const splitBill = '/patungan';
   static const signIn = '/masuk';
   static const onboarding = '/mulai';
+
+  /// Deep link `akarsaku://app/capture` (Action Button / Back Tap / Shortcuts).
+  static const capture = '/capture';
 }
 
 /// Memicu redirect ulang saat status login berubah.
@@ -67,6 +71,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.capture,
+        redirect: (_, _) {
+          ref.read(captureRequestProvider.notifier).request();
+          return AppRoutes.today;
+        },
+      ),
       GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(
         path: AppRoutes.onboarding,

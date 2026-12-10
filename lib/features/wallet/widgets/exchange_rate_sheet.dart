@@ -1,10 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../domain/exchange_rate_service.dart';
+import '../../../shared/i18n/app_text.dart';
 
 /// Modal Bottom Sheet untuk melihat, menyegarkan (Frankfurter API),
 /// dan mengatur kurs manual per mata uang.
@@ -125,8 +126,8 @@ class ExchangeRateSheet extends ConsumerWidget {
           controller: controller,
           keyboardType: TextInputType.number,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Nominal dalam Rupiah (Rp)',
+          decoration: InputDecoration(
+            labelText: context.str('Nominal dalam Rupiah (Rp)'),
             prefixText: 'Rp ',
           ),
         ),
@@ -216,12 +217,12 @@ class _RateRow extends StatelessWidget {
         children: [
           if (onReset != null)
             IconButton(
-              tooltip: 'Kembali ke otomatis',
+              tooltip: context.str('Kembali ke otomatis'),
               icon: const Icon(Icons.restore_rounded, size: 18),
               onPressed: onReset,
             ),
           IconButton(
-            tooltip: 'Ubah kurs manual',
+            tooltip: context.str('Ubah kurs manual'),
             icon: const Icon(Icons.edit_rounded, size: 18),
             onPressed: onEdit,
           ),
