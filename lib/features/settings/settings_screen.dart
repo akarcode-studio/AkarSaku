@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/ambient_backdrop.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../router/app_router.dart';
+import '../capture/notification/pending_captures.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/providers/auth_providers.dart';
 import '../../shared/providers/finance_providers.dart';
@@ -149,6 +150,17 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
+          if (Platform.isAndroid)
+            ListTile(
+              dense: true,
+              title: const Text('Auto-capture notifikasi bank'),
+              subtitle: const Text(
+                'Izinkan akses notifikasi agar notif BCA, BRImo & Jago '
+                'muncul di Hari Ini untuk dicatat 1 tap',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: BankNotificationChannel.openSettings,
+            ),
           const Divider(height: 12),
 
           // ── Pengaturan Finansial ──
