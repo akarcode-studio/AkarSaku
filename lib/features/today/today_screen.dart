@@ -168,14 +168,15 @@ class _GettingStartedCard extends StatelessWidget {
   }
 }
 
-class _HeroAllowance extends StatelessWidget {
+class _HeroAllowance extends ConsumerWidget {
   const _HeroAllowance({required this.allowance, this.hasAccounts = true});
   final DailyAllowance allowance;
   final bool hasAccounts;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
+    final cmp = ref.watch(spendingComparisonProvider);
     final a = allowance;
     final accent = !hasAccounts
         ? AppTokens.brandEmerald
@@ -266,8 +267,46 @@ class _HeroAllowance extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: t.textMuted),
             ),
+          if (hasAccounts && cmp.deltaPct != null) ...[
+            const SizedBox(height: 8),
+            _ComparisonChip(cmp: cmp),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _ComparisonChip extends StatelessWidget {
+  const _ComparisonChip({required this.cmp});
+  final SpendingComparison cmp;
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = cmp.deltaPct!;
+    final over = pct > 0;
+    final color = over ? AppTokens.semanticAmber : AppTokens.brandEmerald;
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: context.tokens.textMuted,
+    );
+    return Wrap(
+      key: const Key('spending-comparison'),
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      children: [
+        Icon(
+          over ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+          size: 16,
+          color: color,
+        ),
+        Text(
+          '${pct.abs()}% ${over ? 'di atas' : 'di bawah'} rata-rata bulan lalu · ',
+          style: style?.copyWith(color: color, fontWeight: FontWeight.w600),
+        ),
+        PrivacyAmountText(cmp.todayTotal, compact: true, style: style),
+        Text('/ ', style: style),
+        PrivacyAmountText(cmp.lastMonthDailyAvg, compact: true, style: style),
+      ],
     );
   }
 }
