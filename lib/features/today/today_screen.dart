@@ -286,9 +286,8 @@ class _ComparisonChip extends StatelessWidget {
     final pct = cmp.deltaPct!;
     final over = pct > 0;
     final color = over ? AppTokens.semanticAmber : AppTokens.brandEmerald;
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: context.tokens.textMuted,
-    );
+    final base = Theme.of(context).textTheme.bodySmall;
+    final style = base?.copyWith(color: context.tokens.textMuted);
     return Wrap(
       key: const Key('spending-comparison'),
       crossAxisAlignment: WrapCrossAlignment.center,
