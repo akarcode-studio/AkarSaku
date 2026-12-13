@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import 'domain/split_bill_provider.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Layar Smart Split Bill / Patungan & Piutang Teman.
 class SplitBillScreen extends ConsumerStatefulWidget {
@@ -96,8 +97,8 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
               children: [
                 TextField(
                   controller: _titleCtrl,
-                  decoration: const InputDecoration(
-                    hintText: 'Acara (mis. Makan Malam Tim)',
+                  decoration: InputDecoration(
+                    hintText: context.str('Acara (mis. Makan Malam Tim)'),
                     isDense: true,
                   ),
                 ),
@@ -105,8 +106,8 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                 TextField(
                   controller: _totalCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    hintText: 'Total Tagihan',
+                  decoration: InputDecoration(
+                    hintText: context.str('Total Tagihan'),
                     prefixText: 'Rp ',
                     isDense: true,
                   ),
@@ -114,8 +115,10 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _friendsCtrl,
-                  decoration: const InputDecoration(
-                    hintText: 'Nama teman, pisahkan koma (mis. Budi, Sari)',
+                  decoration: InputDecoration(
+                    hintText: context.str(
+                      'Nama teman, pisahkan koma (mis. Budi, Sari)',
+                    ),
                     isDense: true,
                   ),
                 ),
@@ -123,8 +126,10 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: _accountId,
-                    decoration: const InputDecoration(
-                      labelText: 'Rekening Talangan & Terima Bayaran',
+                    decoration: InputDecoration(
+                      labelText: context.str(
+                        'Rekening Talangan & Terima Bayaran',
+                      ),
                       isDense: true,
                     ),
                     items: [

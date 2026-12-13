@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/date_helpers.dart';
@@ -17,6 +17,7 @@ import 'domain/recurring_commitment_service.dart';
 import 'domain/savings_impulse_service.dart';
 import 'domain/wishlist_and_challenge_provider.dart';
 import 'widgets/commitment_sheets.dart';
+import '../../shared/i18n/app_text.dart';
 
 class CommitmentsScreen extends ConsumerStatefulWidget {
   const CommitmentsScreen({super.key});
@@ -173,7 +174,7 @@ class _BillsTab extends ConsumerWidget {
                                   DateHelpers.dateOnly(c.nextDueDate),
                                 ))
                               IconButton(
-                                tooltip: 'Tandai lunas',
+                                tooltip: context.str('Tandai lunas'),
                                 icon: const Icon(
                                   Icons.check_circle_outline_rounded,
                                   size: 20,
@@ -606,8 +607,8 @@ class _SavingsAndImpulseTabState extends ConsumerState<_SavingsAndImpulseTab> {
             children: [
               TextField(
                 controller: _checkTitleCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Barang yang ingin dibeli',
+                decoration: InputDecoration(
+                  labelText: context.str('Barang yang ingin dibeli'),
                   isDense: true,
                 ),
               ),
@@ -615,8 +616,8 @@ class _SavingsAndImpulseTabState extends ConsumerState<_SavingsAndImpulseTab> {
               TextField(
                 controller: _checkPriceCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Harga (Rp)',
+                decoration: InputDecoration(
+                  labelText: context.str('Harga (Rp)'),
                   prefixText: 'Rp ',
                   isDense: true,
                 ),
@@ -898,8 +899,8 @@ class _InstallmentSimulatorCardState
               fontWeight: FontWeight.w700,
               fontFeatures: [FontFeature.tabularFigures()],
             ),
-            decoration: const InputDecoration(
-              hintText: '600,000',
+            decoration: InputDecoration(
+              hintText: context.str('600,000'),
               prefixText: 'Rp ',
               isDense: true,
             ),

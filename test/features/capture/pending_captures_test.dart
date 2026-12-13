@@ -47,4 +47,24 @@ void main() {
     expect(tx.type, TxType.expense);
     expect(c.read(pendingCapturesProvider), isEmpty);
   });
+
+  test('addFromText menambah item; teks non-transaksi ditolak', () async {
+    final now = DateTime(2026, 12, 10, 9);
+    SharedPreferences.setMockInitialValues({});
+    final sp = await SharedPreferences.getInstance();
+    final c = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sp),
+        clockProvider.overrideWithValue(() => now),
+        localSeedProvider.overrideWithValue(demoSeed(now)),
+      ],
+    );
+    addTearDown(c.dispose);
+    final n = c.read(pendingCapturesProvider.notifier);
+
+    expect(n.addFromText('Halo apa kabar'), isFalse);
+    expect(n.addFromText('BCA: Pembayaran Rp 12.000 di Warung'), isTrue);
+    expect(n.addFromText('BCA: Pembayaran Rp 12.000 di Warung'), isTrue);
+    expect(c.read(pendingCapturesProvider), hasLength(1));
+  });
 }

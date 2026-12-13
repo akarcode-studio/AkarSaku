@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
@@ -18,6 +18,7 @@ import 'domain/analytics_service.dart';
 import 'domain/encrypted_backup_service.dart';
 import 'domain/leak_detector_service.dart';
 import 'domain/report_export_service.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Layar 5: Bedah & Laporan (Fase 5.1 Analitik, 5.2 Bedah Bocor, 5.3 Laporan & Data).
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -756,8 +757,8 @@ class _ReportsTab extends ConsumerWidget {
           controller: ctrl,
           obscureText: true,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Passphrase (minimal 6 karakter)',
+          decoration: InputDecoration(
+            labelText: context.str('Passphrase (minimal 6 karakter)'),
           ),
         ),
         actions: [

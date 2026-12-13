@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../router/app_router.dart';
@@ -13,6 +13,7 @@ import '../../shared/providers/auth_providers.dart';
 import '../../shared/providers/finance_providers.dart';
 import '../../shared/providers/preferences_provider.dart';
 import '../../shared/widgets/bento_card.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Halaman Profil lengkap: identitas akun, kustomisasi avatar (foto/warna),
 /// ringkasan aktivitas keuangan, preferensi penghasilan & gajian, dan keamanan akun.
@@ -366,8 +367,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 TextField(
                   controller: _nameCtrl,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama Tampilan',
+                  decoration: InputDecoration(
+                    labelText: context.str('Nama Tampilan'),
                     isDense: true,
                   ),
                   onChanged: (_) => setState(() => _dirty = true),
@@ -375,8 +376,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<IncomeType>(
                   initialValue: _incomeType,
-                  decoration: const InputDecoration(
-                    labelText: 'Jenis Penghasilan (Cadangan Jatah Harian)',
+                  decoration: InputDecoration(
+                    labelText: context.str(
+                      'Jenis Penghasilan (Cadangan Jatah Harian)',
+                    ),
                     isDense: true,
                   ),
                   items: [
@@ -403,8 +406,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Expanded(
                       child: DropdownButtonFormField<int>(
                         initialValue: _payday,
-                        decoration: const InputDecoration(
-                          labelText: 'Tanggal Gajian',
+                        decoration: InputDecoration(
+                          labelText: context.str('Tanggal Gajian'),
                           isDense: true,
                         ),
                         items: [
@@ -425,8 +428,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _currency,
-                        decoration: const InputDecoration(
-                          labelText: 'Mata Uang Utama',
+                        decoration: InputDecoration(
+                          labelText: context.str('Mata Uang Utama'),
                           isDense: true,
                         ),
                         items: const [
@@ -577,7 +580,7 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: t.borderSubtle.withValues(alpha: 0.45),
+        color: t.borderSubtle,
         borderRadius: BorderRadius.circular(AppTokens.radiusSmall),
       ),
       child: Row(

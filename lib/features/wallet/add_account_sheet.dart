@@ -1,9 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../shared/models/account.dart';
 import '../../shared/providers/finance_providers.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Bank yang punya parser e-statement (kode disimpan di `Account.bankCode`).
 const importableBanks = {
@@ -120,9 +121,9 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
                 controller: _name,
                 maxLength: 60,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama akun',
-                  hintText: 'mis. BCA Utama, GoPay, Dompet',
+                decoration: InputDecoration(
+                  labelText: context.str('Nama akun'),
+                  hintText: context.str('mis. BCA Utama, GoPay, Dompet'),
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
@@ -130,8 +131,8 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
               if (_type == AccountType.bank) ...[
                 DropdownButtonFormField<String?>(
                   initialValue: _bank,
-                  decoration: const InputDecoration(
-                    labelText: 'Bank (untuk impor e-statement)',
+                  decoration: InputDecoration(
+                    labelText: context.str('Bank (untuk impor e-statement)'),
                   ),
                   items: [
                     const DropdownMenuItem(value: null, child: Text('Lainnya')),
@@ -160,8 +161,8 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
                   controller: _limit,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                    labelText: 'Limit kartu',
+                  decoration: InputDecoration(
+                    labelText: context.str('Limit kartu'),
                     prefixText: 'Rp ',
                   ),
                 ),

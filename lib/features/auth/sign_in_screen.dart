@@ -1,9 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/providers/auth_providers.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Layar Masuk / Daftar (Email + Password, Firebase Auth).
 class SignInScreen extends ConsumerStatefulWidget {
@@ -116,8 +117,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         key: const Key('auth-name'),
                         controller: _name,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Nama panggilan',
+                        decoration: InputDecoration(
+                          labelText: context.str('Nama panggilan'),
                         ),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Nama wajib diisi'
@@ -130,7 +131,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
-                      decoration: const InputDecoration(labelText: 'Email'),
+                      decoration: InputDecoration(
+                        labelText: context.str('Email'),
+                      ),
                       validator: (v) =>
                           (v == null ||
                               !RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()))
@@ -148,7 +151,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             : AutofillHints.password,
                       ],
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: context.str('Password'),
                         suffixIcon: IconButton(
                           tooltip: _obscure ? 'Tampilkan' : 'Sembunyikan',
                           icon: Icon(
@@ -180,7 +183,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(_register ? 'Daftar' : 'Masuk'),
+                          : Text(
+                              _register
+                                  ? 'Daftar'
+                                  : context.strAs('Masuk', 'Sign In'),
+                            ),
                     ),
                     if (!_register)
                       TextButton(

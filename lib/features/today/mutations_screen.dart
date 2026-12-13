@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
@@ -16,6 +16,7 @@ import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/transaction_tile.dart';
 import '../../shared/widgets/ui_states.dart';
 import '../capture/import/category_guesser.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Layar Riwayat Mutasi lengkap dengan pencarian, filter, lazy loading (25/batch),
 /// Auto-Kategori Ulang 1-tap, Edit Massal (Bulk Edit), Lampiran Struk, dan Undo Hapus.
@@ -223,7 +224,7 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
         actions: [
           if (!_bulkMode)
             IconButton(
-              tooltip: 'Auto-Kategori Ulang',
+              tooltip: context.str('Auto-Kategori Ulang'),
               icon: const Icon(Icons.auto_fix_high_rounded),
               onPressed: _autoRecategorize,
             ),
@@ -282,7 +283,9 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                   TextField(
                     controller: _searchCtrl,
                     decoration: InputDecoration(
-                      hintText: 'Cari mutasi, kategori, atau catatan...',
+                      hintText: context.str(
+                        'Cari mutasi, kategori, atau catatan...',
+                      ),
                       prefixIcon: const Icon(Icons.search_rounded, size: 20),
                       suffixIcon: _query.isEmpty
                           ? null

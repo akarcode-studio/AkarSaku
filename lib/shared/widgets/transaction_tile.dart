@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../data/default_categories.dart';
 import '../models/transaction.dart';
 import 'privacy_amount_text.dart';
+import '../i18n/app_text.dart';
 
 class TransactionTile extends StatelessWidget {
   const TransactionTile({

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/app_lock.dart';
 import 'router/app_router.dart';
+import 'shared/i18n/app_text.dart';
 import 'shared/providers/customization_provider.dart';
 import 'shared/providers/preferences_provider.dart';
 import 'shared/services/home_widget_sync_service.dart';
@@ -26,8 +27,11 @@ class AkarSakuApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(accent: custom.accent, compact: compact),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => AppSplashOverlay(
-        child: AppLockGate(child: child ?? const SizedBox()),
+      builder: (context, child) => AppLocaleScope(
+        locale: custom.locale,
+        child: AppSplashOverlay(
+          child: AppLockGate(child: child ?? const SizedBox()),
+        ),
       ),
     );
   }

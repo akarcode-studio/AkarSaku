@@ -15,6 +15,11 @@
 
 ---
 
+## Pintasan & Auto-capture
+- **Catat Cepat 1-tap:** deep link `akarsaku://app/capture`. iOS: app Pintasan (Shortcuts) → aksi *Open URL* → tetapkan ke Action Button / Back Tap. Android: tambahkan sebagai pintasan URL di launcher atau Tasker.
+- **Auto-capture notifikasi bank (Android):** Pengaturan → *Auto-capture notifikasi bank* → izinkan akses notifikasi. Notifikasi BCA, BRImo, dan Jago muncul di Hari Ini untuk dicatat 1 tap.
+- **Tempel notifikasi bank (semua platform):** salin teks notifikasi, lalu Pengaturan → *Tempel notifikasi bank*. Satu-satunya jalur di iOS.
+
 ## Tech Stack
 - **Framework:** Flutter 3.50+ (Dart 3.14+)
 - **State & Routing:** Riverpod 3 · `go_router`

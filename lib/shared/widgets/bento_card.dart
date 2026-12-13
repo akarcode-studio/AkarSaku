@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
+import '../i18n/app_text.dart';
 
 /// Kartu solid Bento (tanpa blur) dengan border 1px (DESIGN.md §1).
 class BentoCard extends StatelessWidget {

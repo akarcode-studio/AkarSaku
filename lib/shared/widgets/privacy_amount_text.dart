@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../providers/privacy_mode_provider.dart';
+import '../i18n/app_text.dart';
 
 /// SATU-SATUNYA komponen penampil nominal uang (SPEC.md §4).
 ///

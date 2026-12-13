@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/models/user_profile.dart';
 import '../../shared/providers/auth_providers.dart';
 import '../../shared/providers/finance_providers.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Onboarding user baru: profil dasar untuk menghitung Jatah Harian.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -77,8 +78,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       controller: _name,
                       textCapitalization: TextCapitalization.words,
                       maxLength: 40,
-                      decoration: const InputDecoration(
-                        labelText: 'Nama panggilan',
+                      decoration: InputDecoration(
+                        labelText: context.str('Nama panggilan'),
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
                           ? 'Nama wajib diisi'
@@ -108,8 +109,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     DropdownButtonFormField<int>(
                       key: const Key('onb-payday'),
                       initialValue: _payday,
-                      decoration: const InputDecoration(
-                        labelText: 'Tanggal gajian / pemasukan utama',
+                      decoration: InputDecoration(
+                        labelText: context.str(
+                          'Tanggal gajian / pemasukan utama',
+                        ),
                       ),
                       items: [
                         for (var d = 1; d <= 31; d++)
@@ -130,7 +133,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: _busy
                           ? null
                           : () => ref.read(firebaseAuthProvider).signOut(),
-                      child: const Text('Keluar'),
+                      child: Text(context.strAs('Keluar', 'Sign Out')),
                     ),
                   ],
                 ),

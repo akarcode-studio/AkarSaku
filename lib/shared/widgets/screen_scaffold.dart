@@ -1,11 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../providers/privacy_mode_provider.dart';
+import '../i18n/app_text.dart';
 
 /// Kerangka layar tab: judul besar, tombol Privacy Mode 1-tap & Pengaturan,
 /// konten scroll dengan padding bawah untuk nav kapsul.
@@ -74,12 +75,12 @@ class TabScreen extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Profil',
+                      tooltip: context.str('Profil'),
                       onPressed: () => context.push('/profil'),
                       icon: const Icon(Icons.person_outline_rounded),
                     ),
                     IconButton(
-                      tooltip: 'Pengaturan',
+                      tooltip: context.str('Pengaturan'),
                       onPressed: () => context.push('/pengaturan'),
                       icon: const Icon(Icons.settings_outlined),
                     ),

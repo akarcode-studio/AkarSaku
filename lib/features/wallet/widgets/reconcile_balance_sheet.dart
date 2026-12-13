@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/models/account.dart';
 import '../../../shared/providers/finance_providers.dart';
 import '../../../shared/widgets/privacy_amount_text.dart';
 import '../domain/reconciliation_service.dart';
+import '../../../shared/i18n/app_text.dart';
 
 /// Modal Bottom Sheet untuk alur "Cocokkan Saldo" (rekonsiliasi rekening).
 class ReconcileBalanceSheet extends ConsumerStatefulWidget {
@@ -131,8 +132,8 @@ class _ReconcileBalanceSheetState extends ConsumerState<ReconcileBalanceSheet> {
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: account.id,
-              decoration: const InputDecoration(
-                labelText: 'Pilih Rekening',
+              decoration: InputDecoration(
+                labelText: context.str('Pilih Rekening'),
                 isDense: true,
               ),
               items: [
@@ -165,7 +166,7 @@ class _ReconcileBalanceSheetState extends ConsumerState<ReconcileBalanceSheet> {
               controller: _balanceCtrl,
               keyboardType: const TextInputType.numberWithOptions(signed: true),
               decoration: InputDecoration(
-                labelText: 'Saldo Aktual (${account.currency})',
+                labelText: context.str('Saldo Aktual (${account.currency})'),
                 helperText: account.type == AccountType.creditCard
                     ? 'Gunakan tanda minus (-) untuk tagihan kartu kredit.'
                     : null,
@@ -234,8 +235,8 @@ class _ReconcileBalanceSheetState extends ConsumerState<ReconcileBalanceSheet> {
               ),
               TextField(
                 controller: _noteCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Catatan (opsional)',
+                decoration: InputDecoration(
+                  labelText: context.str('Catatan (opsional)'),
                   isDense: true,
                 ),
               ),

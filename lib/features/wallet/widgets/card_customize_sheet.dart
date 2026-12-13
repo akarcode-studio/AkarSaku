@@ -1,11 +1,13 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/utils/card_number.dart';
 import '../../../shared/models/account.dart';
 import '../../../shared/providers/finance_providers.dart';
+import '../../../shared/i18n/app_text.dart';
 
 /// Modal Bottom Sheet untuk kustomisasi tema warna, wallpaper (pola / foto),
 /// nomor samaran, dan expiry pada Visual Card.
@@ -55,10 +57,10 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
     super.initState();
     _theme = widget.account.cardTheme;
     _wallpaper = widget.account.cardWallpaper;
-    _maskedCtrl = TextEditingController(
-      text: widget.account.maskedNumber ?? '',
+    _maskedCtrl = TextEditingController();
+    _expiryCtrl = TextEditingController(
+      text: formatExpiry(widget.account.expiry),
     );
-    _expiryCtrl = TextEditingController(text: widget.account.expiry ?? '');
   }
 
   @override
@@ -66,6 +68,11 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
     _maskedCtrl.dispose();
     _expiryCtrl.dispose();
     super.dispose();
+  }
+
+  bool get _expiryOk {
+    final e = _expiryCtrl.text.trim();
+    return e.isEmpty || isValidExpiry(e);
   }
 
   bool get _isCustomImage =>
@@ -83,7 +90,8 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
 
   void _save() {
     HapticFeedback.lightImpact();
-    final masked = _maskedCtrl.text.trim();
+    // Hanya 4 digit terakhir yang disimpan; nomor lengkap dibuang.
+    final masked = maskCardNumber(_maskedCtrl.text);
     final expiry = _expiryCtrl.text.trim();
     ref
         .read(financeProvider.notifier)
@@ -187,9 +195,14 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
                   flex: 2,
                   child: TextField(
                     controller: _maskedCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Nomor Samaran',
-                      hintText: '•••• 4821',
+                    keyboardType: TextInputType.number,
+                    inputFormatters: const [CardNumberFormatter()],
+                    decoration: InputDecoration(
+                      labelText: context.str('Nomor Kartu'),
+                      hintText: maskCardNumber(widget.account.maskedNumber),
+                      helperText: context.str(
+                        'Hanya 4 digit terakhir disimpan',
+                      ),
                       isDense: true,
                     ),
                   ),
@@ -198,9 +211,13 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
                 Expanded(
                   child: TextField(
                     controller: _expiryCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Expiry',
-                      hintText: '08/28',
+                    keyboardType: TextInputType.number,
+                    inputFormatters: const [ExpiryFormatter()],
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: context.str('Expiry'),
+                      hintText: context.str('08/28'),
+                      errorText: _expiryOk ? null : 'MM/YY',
                       isDense: true,
                     ),
                   ),
@@ -211,7 +228,7 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _save,
+                onPressed: _expiryOk ? _save : null,
                 child: const Text('Simpan Tampilan Kartu'),
               ),
             ),

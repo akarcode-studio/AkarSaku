@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/models/category.dart';
 import '../../shared/providers/customization_provider.dart';
 import '../../shared/widgets/bento_card.dart';
+import '../../shared/i18n/app_text.dart';
 
 /// Halaman Kustomisasi penuh: Bahasa (ID/EN), Warna Aksen & Kerapatan Kartu,
 /// Tata Letak Home Bento, Target Rasio Budget, dan Kategori Custom User.

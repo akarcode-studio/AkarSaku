@@ -14,6 +14,15 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    void openRequested() => WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted || !ref.read(captureRequestProvider)) return;
+      ref.read(captureRequestProvider.notifier).clear();
+      CaptureBottomSheet.show(context);
+    });
+    if (ref.read(captureRequestProvider)) openRequested();
+    ref.listen(captureRequestProvider, (_, pending) {
+      if (pending) openRequested();
+    });
     return AmbientBackdrop(
       preset: ref.watch(ambientPresetProvider),
       child: Scaffold(
