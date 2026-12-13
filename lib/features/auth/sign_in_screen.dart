@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 
@@ -22,6 +23,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   var _register = false;
   var _busy = false;
   var _obscure = true;
+  var _googleBusy = false;
   String? _error;
 
   @override
@@ -56,6 +58,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       setState(() => _error = authErrorMessage(e.code));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _googleBusy = true;
+      _error = null;
+    });
+    try {
+      await signInWithGoogle(ref.read(firebaseAuthProvider));
+    } on FirebaseAuthException catch (e) {
+      if (mounted) setState(() => _error = authErrorMessage(e.code));
+    } on PlatformException catch (e) {
+      if (mounted) setState(() => _error = authErrorMessage(e.code));
+    } catch (_) {
+      // GoogleSignInException (dibatalkan user) — diam saja
+      return;
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
     }
   }
 
@@ -189,6 +210,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   : context.strAs('Masuk', 'Sign In'),
                             ),
                     ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const Key('auth-google'),
+                      onPressed: (_busy || _googleBusy)
+                          ? null
+                          : _signInWithGoogle,
+                      icon: _googleBusy
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.g_mobiledata_rounded, size: 22),
+                      label: Text(context.str('Masuk dengan Google')),
+                    ),
                     if (!_register)
                       TextButton(
                         onPressed: _busy ? null : _resetPassword,
@@ -232,5 +267,7 @@ String authErrorMessage(String code) => switch (code) {
   'network-request-failed' => 'Tidak ada koneksi internet.',
   'operation-not-allowed' =>
     'Login email belum diaktifkan di Firebase Console.',
+  'sign-in-cancelled' => 'Login dibatalkan.',
+  'network_error' => 'Tidak ada koneksi internet.',
   _ => 'Gagal masuk. Coba lagi.',
 };

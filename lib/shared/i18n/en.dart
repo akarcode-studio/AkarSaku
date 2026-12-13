@@ -240,6 +240,7 @@ const enStrings = <String, String>{
   'Login email belum diaktifkan di Firebase Console.':
       'Email login is not enabled in the Firebase Console.',
   'Gagal masuk. Coba lagi.': 'Sign-in failed. Try again.',
+  'Masuk dengan Google': 'Sign in with Google',
   'Kenalan dulu, yuk': "Let's get acquainted",
   'Dipakai untuk menghitung Jatah Harian-mu sampai gajian berikutnya.':
       'Used to calculate your Daily Allowance until your next payday.',
