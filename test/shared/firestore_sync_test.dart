@@ -194,6 +194,42 @@ void main() {
       final d = await db.doc('users/u1').get();
       expect(d.data()!['paydayDate'], 1);
     });
+
+    test(
+      'resetAllData menghapus seluruh dokumen users/{uid}/** dari 0',
+      () async {
+        final n = c.read(financeProvider.notifier);
+        await n.updateProfile(
+          const UserProfile(displayName: 'Dina', paydayDate: 25),
+        );
+        await n.addAccount(_bank(id: 'a1', balance: 500000));
+        await n.addTransaction(_tx('t1', 50000));
+        await _settle();
+
+        expect(
+          (await db.collection('users/u1/accounts').get()).docs,
+          isNotEmpty,
+        );
+        expect(
+          (await db.collection('users/u1/transactions').get()).docs,
+          isNotEmpty,
+        );
+
+        await n.resetAllData();
+        await _settle();
+
+        expect((await db.doc('users/u1').get()).exists, isFalse);
+        expect((await db.collection('users/u1/accounts').get()).docs, isEmpty);
+        expect(
+          (await db.collection('users/u1/transactions').get()).docs,
+          isEmpty,
+        );
+        final after = c.read(financeProvider);
+        expect(after.accounts, isEmpty);
+        expect(after.transactions, isEmpty);
+        expect(after.needsOnboarding, isTrue);
+      },
+    );
   });
 
   test('mode lokal (tanpa Firebase) mulai kosong, tanpa data contoh', () {

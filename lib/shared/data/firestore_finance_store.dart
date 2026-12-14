@@ -168,4 +168,38 @@ class FirestoreFinanceStore {
 
   /// ID dokumen baru (dibuat lokal, tanpa round-trip).
   String newId() => _col('transactions').doc().id;
+
+  /// Hapus seluruh data user (`users/{uid}/**` termasuk dokumen profil akar)
+  /// agar akun kembali bersih 100% dari nol (masuk kembali ke Onboarding).
+  Future<void> deleteAllUserData() async {
+    const subcollections = [
+      'accounts',
+      'transactions',
+      'commitments',
+      'budgets',
+      'goals',
+      'categories',
+      'monthly_summaries',
+      'settings',
+    ];
+    final refs = <DocumentReference<Map<String, dynamic>>>[];
+    for (final name in subcollections) {
+      final snap = await _col(name).get();
+      for (final doc in snap.docs) {
+        refs.add(doc.reference);
+      }
+    }
+    refs.add(_user);
+
+    // Firestore membatasi maksimal 500 operasi per WriteBatch.
+    const chunkSize = 400;
+    for (var i = 0; i < refs.length; i += chunkSize) {
+      final end = (i + chunkSize < refs.length) ? i + chunkSize : refs.length;
+      final batch = _db.batch();
+      for (var j = i; j < end; j++) {
+        batch.delete(refs[j]);
+      }
+      await batch.commit();
+    }
+  }
 }

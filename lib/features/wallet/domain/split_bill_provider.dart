@@ -234,4 +234,9 @@ class SplitBillNotifier extends Notifier<List<SplitBillRecord>> {
     for (final b in state)
       if (b.id != billId) b,
   ]);
+
+  Future<void> clearAll() async {
+    state = const [];
+    await ref.read(sharedPreferencesProvider).remove(_kSplitBillsKey);
+  }
 }

@@ -4,11 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/date_helpers.dart';
 import '../../features/capture/import/category_guesser.dart';
 import '../../features/capture/import/staging.dart';
+import '../../features/capture/import/statement_fingerprint.dart';
+import '../../features/capture/notification/pending_captures.dart';
 import '../../features/commitments/domain/budget_evaluator.dart';
 import '../../features/commitments/domain/recurring_commitment_service.dart';
+import '../../features/commitments/domain/wishlist_and_challenge_provider.dart';
 import '../../features/today/domain/best_card_recommender.dart';
 import '../../features/today/domain/daily_allowance_service.dart';
 import '../../features/wallet/domain/reconciliation_service.dart';
+import '../../features/wallet/domain/split_bill_provider.dart';
 import '../data/default_categories.dart';
 import '../data/finance_change.dart';
 import '../data/finance_state.dart';
@@ -20,7 +24,9 @@ import '../models/goal.dart';
 import '../models/transaction.dart';
 import '../models/user_profile.dart';
 import '../services/notification_service.dart';
+import '../services/receipt_attachment_store.dart';
 import 'auth_providers.dart';
+import 'preferences_provider.dart';
 
 /// Jam yang bisa di-override di test.
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
@@ -672,6 +678,38 @@ class FinanceNotifier extends Notifier<FinanceState> {
         upsertGoals: restored.goals,
       ),
     );
+  }
+
+  /// Hapus seluruh data keuangan (Firestore `users/{uid}/**`, struk,
+  /// fingerprint PDF, patungan, wishlist, tantangan, dan pengingat) agar
+  /// pengguna mulai bersih 100% dari nol.
+  Future<void> resetAllData() async {
+    final store = _store;
+    if (store != null) {
+      await store.deleteAllUserData();
+    }
+    try {
+      final prefs = ref.read(sharedPreferencesProvider);
+      await StatementFingerprint.clearAll(prefs);
+      await CategoryGuesser.clearLearnedRules(prefs);
+      await ref.read(receiptAttachmentProvider.notifier).clearAll();
+      await ref.read(splitBillProvider.notifier).clearAll();
+      await ref.read(impulseBrakeProvider.notifier).clearAll();
+      await ref.read(pendingCapturesProvider.notifier).clearAll();
+    } on Object {
+      // Headless unit test tanpa override sharedPreferencesProvider.
+    }
+    await ref
+        .read(notificationServiceProvider)
+        .cancelAll()
+        .catchError((Object _) {});
+
+    final firebaseOn = ref.read(firebaseEnabledProvider);
+    final displayName = firebaseOn
+        ? (ref.read(authUserProvider).value?.displayName ?? 'Kamu')
+        : 'Kamu';
+    state = FinanceState.empty(displayName)
+        .copyWith(needsOnboarding: firebaseOn);
   }
 }
 

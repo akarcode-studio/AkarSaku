@@ -77,6 +77,24 @@ class ReceiptAttachmentNotifier extends Notifier<Map<String, String>> {
     await _persist({...state}..remove(txId));
   }
 
+  /// Hapus seluruh foto struk lokal & cloud milik user (saat reset data dari 0).
+  Future<void> clearAll() async {
+    for (final entry in state.entries) {
+      _remote(entry.key)?.delete().catchError((Object _) {});
+      final f = File(entry.value);
+      if (f.existsSync()) {
+        try {
+          f.deleteSync();
+        } on Object {
+          // Abaikan bila file sudah tidak ada.
+        }
+      }
+    }
+    _missing.clear();
+    state = const {};
+    await ref.read(sharedPreferencesProvider).remove(_kReceiptsKey);
+  }
+
   /// Path foto struk di perangkat ini; bila belum ada, coba unduh dari cloud.
   Future<String?> resolve(String txId) async {
     final local = state[txId];

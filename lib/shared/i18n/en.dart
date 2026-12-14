@@ -489,6 +489,16 @@ const enStrings = <String, String>{
   'Bagianku: ': 'My share: ',
   'Defisit / Hentikan Pengeluaran Non-Esensial · ':
       'Deficit / Stop Non-Essential Spending · ',
+  'Reset Semua Data (Mulai dari 0)': 'Reset All Data (Start from 0)',
+  'Hapus semua rekening, mutasi, dan riwayat impor PDF':
+      'Delete all accounts, transactions, and PDF import history',
+  'Reset Semua Data?': 'Reset All Data?',
+  'Seluruh rekening, mutasi, riwayat impor PDF, tagihan, budget, target tabungan, dan patungan akan dihapus permanen agar kamu mulai bersih dari 0.': 'All accounts, transactions, PDF import history, bills, budgets, savings goals, and split bills will be permanently deleted so you start fresh from 0.',
+  'Ketik RESET untuk konfirmasi': 'Type RESET to confirm',
+  'Hapus & Mulai dari 0': 'Delete & Start from 0',
+  'Semua data berhasil direset. Mulai baru dari 0!':
+      'All data has been reset. Starting fresh from 0!',
+  'Gagal mereset data. Coba lagi.': 'Failed to reset data. Try again.',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.

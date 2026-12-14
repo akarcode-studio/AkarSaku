@@ -40,6 +40,12 @@ abstract final class CategoryGuesser {
     await prefs.setString(_prefKey, jsonEncode(_learnedRules));
   }
 
+  /// Hapus seluruh aturan kategori yang dipelajari (saat reset data dari 0).
+  static Future<void> clearLearnedRules(SharedPreferences prefs) async {
+    _learnedRules.clear();
+    await prefs.remove(_prefKey);
+  }
+
   /// Normalisasi deskripsi mutasi menjadi tanda tangan merchant/pola yang stabil
   /// (hilangkan angka tanggal/referensi, kode bank generik).
   static String normalizeSignature(String description) {

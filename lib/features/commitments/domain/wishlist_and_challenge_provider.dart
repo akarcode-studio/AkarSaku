@@ -220,4 +220,9 @@ class ImpulseBrakeNotifier extends Notifier<ImpulseBrakeState> {
       ),
     );
   }
+
+  Future<void> clearAll() async {
+    state = const ImpulseBrakeState();
+    await ref.read(sharedPreferencesProvider).remove(_kImpulseBrakeKey);
+  }
 }

@@ -154,6 +154,86 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  Future<void> _confirmAndResetData() async {
+    HapticFeedback.mediumImpact();
+    final ctrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final ready = ctrl.text.trim().toUpperCase() == 'RESET';
+          return AlertDialog(
+            title: Text(ctx.str('Reset Semua Data?')),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ctx.str(
+                    'Seluruh rekening, mutasi, riwayat impor PDF, tagihan, budget, target tabungan, dan patungan akan dihapus permanen agar kamu mulai bersih dari 0.',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    labelText: ctx.str('Ketik RESET untuk konfirmasi'),
+                    hintText: 'RESET',
+                    isDense: true,
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(ctx.str('Batal')),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTokens.semanticRose,
+                ),
+                onPressed: ready ? () => Navigator.of(ctx).pop(true) : null,
+                child: Text(ctx.str('Hapus & Mulai dari 0')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    ctrl.dispose();
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(financeProvider.notifier).resetAllData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.str('Semua data berhasil direset. Mulai baru dari 0!'),
+          ),
+        ),
+      );
+      if (!ref.read(firebaseEnabledProvider)) {
+        context.go('/hari-ini');
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.str('Gagal mereset data. Coba lagi.')),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final finance = ref.watch(financeProvider);
@@ -500,8 +580,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.pop(),
                 ),
+                const Divider(),
+                ListTile(
+                  key: const Key('reset-all-data-tile'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.restart_alt_rounded,
+                    color: AppTokens.semanticRose,
+                  ),
+                  title: Text(
+                    context.str('Reset Semua Data (Mulai dari 0)'),
+                    style: const TextStyle(
+                      color: AppTokens.semanticRose,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.str(
+                      'Hapus semua rekening, mutasi, dan riwayat impor PDF',
+                    ),
+                    style: TextStyle(color: t.textMuted, fontSize: 12),
+                  ),
+                  onTap: _saving ? null : _confirmAndResetData,
+                ),
                 if (firebaseOn) ...[
-                  const Divider(),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(

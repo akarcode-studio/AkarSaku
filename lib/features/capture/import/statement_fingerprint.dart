@@ -102,6 +102,10 @@ abstract final class StatementFingerprint {
     );
   }
 
+  /// Bersihkan seluruh riwayat fingerprint e-statement (saat reset data dari 0).
+  static Future<void> clearAll(SharedPreferences prefs) =>
+      prefs.remove(_prefKey);
+
   static List<ImportedStatementRecord> _loadAll(SharedPreferences prefs) {
     final raw = prefs.getString(_prefKey);
     if (raw == null || raw.isEmpty) return [];

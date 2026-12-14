@@ -99,6 +99,11 @@ class PendingCaptures extends Notifier<List<ParsedBankNotification>> {
       if (e.id != id) e,
   ]);
 
+  Future<void> clearAll() async {
+    state = const [];
+    await ref.read(sharedPreferencesProvider).remove(_key);
+  }
+
   /// Catat ke rekening dengan `bankCode` yang sama (fallback: rekening pertama).
   /// Mengembalikan false bila belum ada rekening.
   Future<bool> confirm(String id) async {
