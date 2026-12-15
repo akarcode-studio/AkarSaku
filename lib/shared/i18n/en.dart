@@ -499,6 +499,37 @@ const enStrings = <String, String>{
   'Semua data berhasil direset. Mulai baru dari 0!':
       'All data has been reset. Starting fresh from 0!',
   'Gagal mereset data. Coba lagi.': 'Failed to reset data. Try again.',
+  '4 Digit Terakhir': 'Last 4 Digits',
+  'Opsional, tepat 4 digit': 'Optional, 4 digits',
+  'Harus 4 digit': 'Must be 4 digits',
+  'Bahasa Aplikasi': 'App Language',
+  'Warna Aksen & Kerapatan': 'Accent Color & Density',
+  'Kartu di Layar Hari Ini': 'Cards on Today Screen',
+  'Target Rasio Budget (Kebutuhan/Keinginan/Tabungan)':
+      'Target Budget Ratio (Needs/Wants/Savings)',
+  'Kategori Custom Saya': 'My Custom Categories',
+  'Nama kategori baru (mis. Skincare, Sampingan)':
+      'New category name (e.g. Skincare, Side Hustle)',
+  'Tambah Kategori Custom': 'Add Custom Category',
+  'Minimal': 'Minimal',
+  'Saldo bebas defisit. Hentikan dulu pengeluaran non-esensial sampai gajian.':
+      'Free balance is in deficit. Pause non-essential spending until payday.',
+  'Gagal memperbarui kurs otomatis. Memakai kurs tersimpan.':
+      'Failed to refresh auto rates. Using cached rates.',
+  'Passphrase minimal 6 karakter.': 'Passphrase must be at least 6 characters.',
+  'Format file backup tidak dikenali.': 'Unrecognized backup file format.',
+  'Gagal masuk dengan Google. Coba lagi.':
+      'Failed to sign in with Google. Try again.',
+  'Gagal masuk dengan Google. Periksa koneksi internet dan coba lagi.': 'Failed to sign in with Google. Check your internet connection and try again.',
+  'Login Google dibatalkan.': 'Google sign-in canceled.',
+  'Proses login Google terganggu. Coba lagi.':
+      'Google sign-in was interrupted. Try again.',
+  'Konfigurasi Google Sign-In belum lengkap (aktifkan provider Google & SHA-1 di Firebase).': 'Google Sign-In configuration is incomplete (enable Google provider & SHA-1 in Firebase).',
+  'Layar login Google tidak tersedia saat ini.':
+      'Google sign-in screen is unavailable right now.',
+  'Token Google tidak ditemukan. Pastikan Google Sign-In aktif di Firebase.':
+      'Google token missing. Make sure Google Sign-In is enabled in Firebase.',
+  'Koneksi Database Diperlukan': 'Database Connection Required',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.
@@ -578,4 +609,72 @@ final enPatterns = <(RegExp, String)>[
   ),
   (RegExp(r'^Reward (.+)%$'), r'Reward $1%'),
   (RegExp(r'^Kantong: (.+)$'), r'Pocket: $1'),
+  (
+    RegExp(r'^(\d+) hari s/d gajian · cadangan (\d+)% sudah disisihkan$'),
+    r'$1 days until payday · $2% reserve set aside',
+  ),
+  (
+    RegExp(r'^(\d+)% di atas rata-rata bulan lalu · $'),
+    r'$1% above last month avg · ',
+  ),
+  (
+    RegExp(r'^(\d+)% di bawah rata-rata bulan lalu · $'),
+    r'$1% below last month avg · ',
+  ),
+  (RegExp(r'^(\d+) hari bebas bunga$'), r'$1 interest-free days'),
+  (
+    RegExp(r'^(\d+) hari lagi \(digeser hari kerja\)$'),
+    r'In $1 days (shifted to workday)',
+  ),
+  (RegExp(r'^(\d+) hari lagi$'), r'In $1 days'),
+  (RegExp(r'^(.+) ditandai lunas$'), r'$1 marked as paid'),
+  (
+    RegExp(r'^Budget (.+) sudah (\d+)%\. Rem sedikit, ya\.$'),
+    r'$1 budget is at $2%. Ease off a bit.',
+  ),
+  (
+    RegExp(
+      r'^(\d+) kali jajan kopi minggu ini\. Coba Tantangan Hemat 7 Hari\?$',
+    ),
+    r'$1 coffee treats this week. Try the 7-Day Savings Challenge?',
+  ),
+  (
+    RegExp(r'^Gajian tinggal (\d+) hari lagi\. Tahan sebentar!$'),
+    r'Payday is in $1 days. Hang in there!',
+  ),
+  (
+    RegExp(r'^(\d+) mutasi berhasil dikategorikan otomatis!$'),
+    r'$1 transactions auto-categorized!',
+  ),
+  (
+    RegExp(r'^(\d+) mutasi ditandai Transfer Sendiri\.$'),
+    r'$1 transactions marked as Own Transfer.',
+  ),
+  (RegExp(r'^(\d+) mutasi dihapus\.$'), r'$1 transactions deleted.'),
+  (RegExp(r'^(\d+) dipilih$'), r'$1 selected'),
+  (RegExp(r'^(\d+) transaksi terdeteksi$'), r'$1 transactions detected'),
+  (
+    RegExp(
+      r'^Cetak ringkasan arus kas, rasio kebutuhan/keinginan, kategori terbesar, dan daftar transaksi periode (.+)\.$',
+    ),
+    r'Print cashflow summary, needs/wants ratio, top categories, and transaction list for period $1.',
+  ),
+  (
+    RegExp(r'^(\d+) siklus lunas penuh · Layak aktif$'),
+    r'$1 consecutive full-paid cycles · Eligible',
+  ),
+  (
+    RegExp(r'^(\d+)/(\d+) siklus lunas penuh$'),
+    r'$1/$2 consecutive full-paid cycles',
+  ),
+  (
+    RegExp(
+      r'^(\d+) baris sudah pernah diimpor sebelumnya dan otomatis dilewati agar tidak dobel\.$',
+    ),
+    r'$1 rows were already imported earlier and skipped automatically to prevent duplicates.',
+  ),
+  (
+    RegExp(r'^Format e-statement (.+) belum didukung\.$'),
+    r'$1 e-statement format is not supported yet.',
+  ),
 ];

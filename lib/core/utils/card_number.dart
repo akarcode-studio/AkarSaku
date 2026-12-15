@@ -46,6 +46,24 @@ class CardNumberFormatter extends TextInputFormatter {
   }
 }
 
+/// Hanya angka, maksimal 4 digit (untuk input 4 digit terakhir kartu).
+class Last4CardDigitsFormatter extends TextInputFormatter {
+  const Last4CardDigitsFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(_nonDigit, '');
+    final capped = digits.length > 4 ? digits.substring(0, 4) : digits;
+    return TextEditingValue(
+      text: capped,
+      selection: TextSelection.collapsed(offset: capped.length),
+    );
+  }
+}
+
 /// Hanya angka, otomatis menyisipkan `/` menjadi `MM/YY`.
 class ExpiryFormatter extends TextInputFormatter {
   const ExpiryFormatter();

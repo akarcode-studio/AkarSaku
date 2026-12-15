@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('nomor kartu: spasi per 4 digit, tersimpan hanya 4 terakhir', (
+  testWidgets('input nomor kartu dibatasi tepat 4 digit terakhir', (
     tester,
   ) async {
     final c = await pumpApp(tester);
@@ -22,12 +22,12 @@ void main() {
     );
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Nomor Kartu'),
-      '4413580900294764',
+      find.widgetWithText(TextField, '4 Digit Terakhir'),
+      '47649999',
     );
     await tester.enterText(find.widgetWithText(TextField, 'Expiry'), '0731');
     await tester.pump();
-    expect(find.text('4413 5809 0029 4764'), findsOneWidget);
+    expect(find.text('4764'), findsOneWidget);
     expect(find.text('07/31'), findsOneWidget);
 
     await tester.tap(find.text('Simpan Tampilan Kartu'));

@@ -57,7 +57,15 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
     super.initState();
     _theme = widget.account.cardTheme;
     _wallpaper = widget.account.cardWallpaper;
-    _maskedCtrl = TextEditingController();
+    final existingDigits = (widget.account.maskedNumber ?? '').replaceAll(
+      RegExp(r'\D'),
+      '',
+    );
+    _maskedCtrl = TextEditingController(
+      text: existingDigits.length >= 4
+          ? existingDigits.substring(existingDigits.length - 4)
+          : '',
+    );
     _expiryCtrl = TextEditingController(
       text: formatExpiry(widget.account.expiry),
     );
@@ -68,6 +76,11 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
     _maskedCtrl.dispose();
     _expiryCtrl.dispose();
     super.dispose();
+  }
+
+  bool get _last4Ok {
+    final d = _maskedCtrl.text.trim();
+    return d.isEmpty || d.length == 4;
   }
 
   bool get _expiryOk {
@@ -190,19 +203,21 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
             ),
             const SizedBox(height: 14),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   flex: 2,
                   child: TextField(
                     controller: _maskedCtrl,
                     keyboardType: TextInputType.number,
-                    inputFormatters: const [CardNumberFormatter()],
+                    inputFormatters: const [Last4CardDigitsFormatter()],
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      labelText: context.str('Nomor Kartu'),
-                      hintText: maskCardNumber(widget.account.maskedNumber),
-                      helperText: context.str(
-                        'Hanya 4 digit terakhir disimpan',
-                      ),
+                      labelText: context.str('4 Digit Terakhir'),
+                      prefixText: '•••• ',
+                      hintText: '4821',
+                      helperText: context.str('Opsional, tepat 4 digit'),
+                      errorText: _last4Ok ? null : context.str('Harus 4 digit'),
                       isDense: true,
                     ),
                   ),
@@ -216,7 +231,8 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: context.str('Expiry'),
-                      hintText: context.str('08/28'),
+                      hintText: '08/28',
+                      helperText: 'MM/YY',
                       errorText: _expiryOk ? null : 'MM/YY',
                       isDense: true,
                     ),
@@ -228,7 +244,7 @@ class _CardCustomizeSheetState extends ConsumerState<CardCustomizeSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _expiryOk ? _save : null,
+                onPressed: (_expiryOk && _last4Ok) ? _save : null,
                 child: const Text('Simpan Tampilan Kartu'),
               ),
             ),
