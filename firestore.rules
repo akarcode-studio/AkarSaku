@@ -135,6 +135,12 @@ service cloud.firestore {
         && optTs(d, 'updatedAt');
     }
 
+    function validAppData(d) {
+      return d.keys().hasOnly(['payload', 'updatedAt'])
+        && d.payload is string && d.payload.size() <= 200000
+        && optTs(d, 'updatedAt');
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && validProfile(request.resource.data);
@@ -164,6 +170,12 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && id == 'app'
           && validSettings(request.resource.data);
+      }
+      match /app_data/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && docId in ['split_bills', 'impulse_brake', 'imported_statements', 'learned_rules']
+          && validAppData(request.resource.data);
       }
       match /categories/{id} {
         allow read, delete: if isOwner(uid);

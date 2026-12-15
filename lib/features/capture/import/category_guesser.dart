@@ -1,11 +1,15 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Klasifikasi kategori pintar on-device untuk e-statement bank Indonesia
 /// (mencakup 28 kategori AkarSaku + aturan yang dipelajari dari koreksi user).
 abstract final class CategoryGuesser {
   static const _prefKey = 'custom_category_rules_v1';
+
+  /// Sinyal perubahan lokal agar `appDataSyncProvider` segera mendorong ke Firestore.
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   /// Peta aturan pribadi yang dipelajari dari koreksi kategori user:
   /// `{ normalizedSignature: categoryId }`.
@@ -38,12 +42,33 @@ abstract final class CategoryGuesser {
     if (sig.length < 3) return;
     _learnedRules[sig] = categoryId;
     await prefs.setString(_prefKey, jsonEncode(_learnedRules));
+    revision.value++;
   }
 
   /// Hapus seluruh aturan kategori yang dipelajari (saat reset data dari 0).
   static Future<void> clearLearnedRules(SharedPreferences prefs) async {
     _learnedRules.clear();
     await prefs.remove(_prefKey);
+    revision.value++;
+  }
+
+  /// Ekspor JSON aturan kategori yang dipelajari untuk sinkronisasi Firestore.
+  static String exportJson() => jsonEncode(_learnedRules);
+
+  /// Terapkan snapshot aturan kategori dari Firestore.
+  static Future<void> applyRemote(SharedPreferences prefs, String raw) async {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      _learnedRules
+        ..clear()
+        ..addAll({
+          for (final e in decoded.entries) e.key.toString(): e.value.toString(),
+        });
+      await prefs.setString(_prefKey, raw);
+    } on Object {
+      // Abaikan payload rusak.
+    }
   }
 
   /// Normalisasi deskripsi mutasi menjadi tanda tangan merchant/pola yang stabil

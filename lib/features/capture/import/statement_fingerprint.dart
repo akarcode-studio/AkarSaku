@@ -41,6 +41,9 @@ class ImportedStatementRecord {
 abstract final class StatementFingerprint {
   static const _prefKey = 'imported_statements_registry_v1';
 
+  /// Sinyal perubahan lokal agar `appDataSyncProvider` segera mendorong ke Firestore.
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
+
   static String compute(ParsedStatement s) {
     final start = s.periodStart == null
         ? (s.rows.isEmpty ? '' : _ymd(s.rows.first.date))
@@ -100,11 +103,29 @@ abstract final class StatementFingerprint {
       _prefKey,
       jsonEncode([for (final r in existing) r.toJson()]),
     );
+    revision.value++;
   }
 
   /// Bersihkan seluruh riwayat fingerprint e-statement (saat reset data dari 0).
-  static Future<void> clearAll(SharedPreferences prefs) =>
-      prefs.remove(_prefKey);
+  static Future<void> clearAll(SharedPreferences prefs) async {
+    await prefs.remove(_prefKey);
+    revision.value++;
+  }
+
+  /// Ekspor JSON saat ini untuk sinkronisasi Firestore.
+  static String exportJson(SharedPreferences prefs) =>
+      prefs.getString(_prefKey) ?? '[]';
+
+  /// Terapkan snapshot fingerprint dari Firestore.
+  static Future<void> applyRemote(SharedPreferences prefs, String raw) async {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      await prefs.setString(_prefKey, raw);
+    } on Object {
+      // Abaikan payload rusak.
+    }
+  }
 
   static List<ImportedStatementRecord> _loadAll(SharedPreferences prefs) {
     final raw = prefs.getString(_prefKey);

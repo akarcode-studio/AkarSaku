@@ -291,7 +291,7 @@ class SettingsScreen extends ConsumerWidget {
                 style: TextStyle(color: AppTokens.semanticRose),
               ),
               subtitle: Text(authUser?.email ?? ''),
-              onTap: () => ref.read(firebaseAuthProvider).signOut(),
+              onTap: () => signOutAll(ref.read(firebaseAuthProvider)),
             )
           else
             const ListTile(

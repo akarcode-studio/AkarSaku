@@ -21,6 +21,7 @@ abstract final class FirebaseEnv {
   static const iosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
   static const iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
   static const iosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
+  static const webClientId = String.fromEnvironment('FIREBASE_WEB_CLIENT_ID');
 
   /// Database Firestore khusus AkarSaku (named database), supaya tidak
   /// bercampur dengan app lain di project Firebase yang sama.

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
@@ -70,11 +71,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       await signInWithGoogle(ref.read(firebaseAuthProvider));
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _error = authErrorMessage(e.code));
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return;
+      if (mounted) setState(() => _error = googleAuthErrorMessage(e.code));
     } on PlatformException catch (e) {
       if (mounted) setState(() => _error = authErrorMessage(e.code));
     } catch (_) {
-      // GoogleSignInException (dibatalkan user) — diam saja
-      return;
+      if (mounted) {
+        setState(() => _error = 'Gagal masuk dengan Google. Coba lagi.');
+      }
     } finally {
       if (mounted) setState(() => _googleBusy = false);
     }
@@ -269,5 +274,18 @@ String authErrorMessage(String code) => switch (code) {
     'Login email belum diaktifkan di Firebase Console.',
   'sign-in-cancelled' => 'Login dibatalkan.',
   'network_error' => 'Tidak ada koneksi internet.',
+  'missing-google-id-token' =>
+    'Token Google tidak ditemukan. Pastikan Google Sign-In aktif di Firebase.',
   _ => 'Gagal masuk. Coba lagi.',
+};
+
+String googleAuthErrorMessage(GoogleSignInExceptionCode code) => switch (code) {
+  GoogleSignInExceptionCode.canceled => 'Login Google dibatalkan.',
+  GoogleSignInExceptionCode.interrupted =>
+    'Proses login Google terganggu. Coba lagi.',
+  GoogleSignInExceptionCode.clientConfigurationError ||
+  GoogleSignInExceptionCode.providerConfigurationError => 'Konfigurasi Google Sign-In belum lengkap (aktifkan provider Google & SHA-1 di Firebase).',
+  GoogleSignInExceptionCode.uiUnavailable =>
+    'Layar login Google tidak tersedia saat ini.',
+  _ => 'Gagal masuk dengan Google. Periksa koneksi internet dan coba lagi.',
 };

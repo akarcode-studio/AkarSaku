@@ -239,4 +239,21 @@ class SplitBillNotifier extends Notifier<List<SplitBillRecord>> {
     state = const [];
     await ref.read(sharedPreferencesProvider).remove(_kSplitBillsKey);
   }
+
+  /// Ekspor JSON untuk sinkronisasi ke Firestore `users/{uid}/app_data/split_bills`.
+  String get json => jsonEncode([for (final b in state) b.toJson()]);
+
+  /// Terapkan snapshot dari Firestore; JSON rusak diabaikan.
+  Future<void> applyRemote(String raw) async {
+    try {
+      final list = jsonDecode(raw) as List;
+      final next = [
+        for (final item in list)
+          SplitBillRecord.fromJson(Map<String, dynamic>.from(item as Map)),
+      ];
+      await _save(next);
+    } on Object {
+      // Abaikan payload rusak.
+    }
+  }
 }

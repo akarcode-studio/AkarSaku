@@ -225,4 +225,29 @@ class ImpulseBrakeNotifier extends Notifier<ImpulseBrakeState> {
     state = const ImpulseBrakeState();
     await ref.read(sharedPreferencesProvider).remove(_kImpulseBrakeKey);
   }
+
+  /// Ekspor JSON untuk sinkronisasi ke Firestore `users/{uid}/app_data/impulse_brake`.
+  String get json => jsonEncode({
+    'wishlist': [for (final w in state.wishlist) w.toJson()],
+    'challenge': state.challenge.toJson(),
+  });
+
+  /// Terapkan snapshot dari Firestore; JSON rusak diabaikan.
+  Future<void> applyRemote(String raw) async {
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final list = [
+        for (final item in (decoded['wishlist'] as List?) ?? const [])
+          WishlistItem.fromJson(Map<String, dynamic>.from(item as Map)),
+      ];
+      final challenge = decoded['challenge'] is Map
+          ? SevenDayChallenge.fromJson(
+              Map<String, dynamic>.from(decoded['challenge'] as Map),
+            )
+          : const SevenDayChallenge();
+      await _save(ImpulseBrakeState(wishlist: list, challenge: challenge));
+    } on Object {
+      // Abaikan payload rusak.
+    }
+  }
 }

@@ -617,7 +617,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    onTap: () => ref.read(firebaseAuthProvider).signOut(),
+                    onTap: () => signOutAll(ref.read(firebaseAuthProvider)),
                   ),
                 ],
               ],

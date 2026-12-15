@@ -181,6 +181,7 @@ class FirestoreFinanceStore {
       'categories',
       'monthly_summaries',
       'settings',
+      'app_data',
     ];
     final refs = <DocumentReference<Map<String, dynamic>>>[];
     for (final name in subcollections) {

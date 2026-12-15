@@ -53,10 +53,16 @@ if [[ -f "$PLIST_SRC" ]] && $PB -c "Print :GOOGLE_APP_ID" "$PLIST_SRC" >/dev/nul
   cp "$PLIST_SRC" "$APP_DIR/GoogleService-Info.plist"
   echo "✓ GoogleService-Info.plist lokal berhasil disuntikkan ke Runner.app"
 
-  # Google Sign-In iOS wajib punya URL scheme REVERSED_CLIENT_ID di Info.plist,
-  # kalau tidak GIDSignIn melempar NSException (crash) saat tombol Google ditekan.
+  # Google Sign-In iOS wajib punya GIDClientID + URL scheme REVERSED_CLIENT_ID
+  # di Info.plist agar login Google berjalan mulus tanpa crash.
+  CLIENT_ID="$($PB -c "Print :CLIENT_ID" "$PLIST_SRC" 2>/dev/null || true)"
   REVERSED="$($PB -c "Print :REVERSED_CLIENT_ID" "$PLIST_SRC" 2>/dev/null || true)"
   INFO="$APP_DIR/Info.plist"
+  if [[ -n "$CLIENT_ID" ]]; then
+    $PB -c "Delete :GIDClientID" "$INFO" 2>/dev/null || true
+    $PB -c "Add :GIDClientID string $CLIENT_ID" "$INFO"
+    echo "✓ GIDClientID ditambahkan ke Info.plist"
+  fi
   if [[ -n "$REVERSED" ]] && ! $PB -c "Print :CFBundleURLTypes" "$INFO" 2>/dev/null | grep -q "$REVERSED"; then
     COUNT=$($PB -c "Print :CFBundleURLTypes" "$INFO" 2>/dev/null | grep -c "CFBundleURLSchemes" || true)
     $PB -c "Add :CFBundleURLTypes:$COUNT dict" "$INFO"

@@ -32,11 +32,41 @@ final currentUidProvider = Provider<String?>(
   (ref) => ref.watch(authUserProvider).value?.uid,
 );
 
-/// Sign in dengan Google. Lempar exception bila gagal/dibatalkan.
+var _googleSignInInitialized = false;
+
+/// Sign in dengan Google (Android & iOS via google_sign_in v7).
+/// Lempar exception bila gagal/dibatalkan.
 Future<UserCredential> signInWithGoogle(FirebaseAuth auth) async {
-  await GoogleSignIn.instance.initialize();
+  if (!_googleSignInInitialized) {
+    await GoogleSignIn.instance.initialize(
+      serverClientId: FirebaseEnv.webClientId.isEmpty
+          ? null
+          : FirebaseEnv.webClientId,
+    );
+    _googleSignInInitialized = true;
+  }
   final account = await GoogleSignIn.instance.authenticate();
   final gAuth = account.authentication;
-  final credential = GoogleAuthProvider.credential(idToken: gAuth.idToken);
+  final idToken = gAuth.idToken;
+  if (idToken == null || idToken.isEmpty) {
+    throw FirebaseAuthException(
+      code: 'missing-google-id-token',
+      message: 'Token Google tidak tersedia.',
+    );
+  }
+  final credential = GoogleAuthProvider.credential(idToken: idToken);
   return auth.signInWithCredential(credential);
+}
+
+/// Keluar dari Firebase Auth sekaligus sesi Google Sign-In agar pemilih
+/// akun Google muncul kembali saat login berikutnya.
+Future<void> signOutAll(FirebaseAuth auth) async {
+  if (_googleSignInInitialized) {
+    try {
+      await GoogleSignIn.instance.signOut();
+    } on Object {
+      // Abaikan bila belum pernah login Google.
+    }
+  }
+  await auth.signOut();
 }
