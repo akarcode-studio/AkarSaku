@@ -87,6 +87,12 @@ jobs:
         run: |
           mkdir -p build/ios/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          # Plist placeholder kosong membuat FirebaseApp.configure() crash saat
+          # launch; hapus dari IPA (suntik plist asli lewat tool/prepare_ipa.sh).
+          APP_PLIST=build/ios/ipa/Payload/Runner.app/GoogleService-Info.plist
+          if ! /usr/libexec/PlistBuddy -c "Print :GOOGLE_APP_ID" "$APP_PLIST" >/dev/null 2>&1; then
+            rm -f "$APP_PLIST"
+          fi
           cd build/ios/ipa
           zip -qry AkarSaku.ipa Payload
       - uses: actions/upload-artifact@v4

@@ -46,11 +46,29 @@ else
   exit 1
 fi
 
-if [[ -f "$PLIST_SRC" ]]; then
-  cp "$PLIST_SRC" "$TMP_DIR/ipa/Payload/Runner.app/GoogleService-Info.plist"
+APP_DIR="$TMP_DIR/ipa/Payload/Runner.app"
+PB=/usr/libexec/PlistBuddy
+
+if [[ -f "$PLIST_SRC" ]] && $PB -c "Print :GOOGLE_APP_ID" "$PLIST_SRC" >/dev/null 2>&1; then
+  cp "$PLIST_SRC" "$APP_DIR/GoogleService-Info.plist"
   echo "✓ GoogleService-Info.plist lokal berhasil disuntikkan ke Runner.app"
+
+  # Google Sign-In iOS wajib punya URL scheme REVERSED_CLIENT_ID di Info.plist,
+  # kalau tidak GIDSignIn melempar NSException (crash) saat tombol Google ditekan.
+  REVERSED="$($PB -c "Print :REVERSED_CLIENT_ID" "$PLIST_SRC" 2>/dev/null || true)"
+  INFO="$APP_DIR/Info.plist"
+  if [[ -n "$REVERSED" ]] && ! $PB -c "Print :CFBundleURLTypes" "$INFO" 2>/dev/null | grep -q "$REVERSED"; then
+    COUNT=$($PB -c "Print :CFBundleURLTypes" "$INFO" 2>/dev/null | grep -c "CFBundleURLSchemes" || true)
+    $PB -c "Add :CFBundleURLTypes:$COUNT dict" "$INFO"
+    $PB -c "Add :CFBundleURLTypes:$COUNT:CFBundleURLSchemes array" "$INFO"
+    $PB -c "Add :CFBundleURLTypes:$COUNT:CFBundleURLSchemes:0 string $REVERSED" "$INFO"
+    echo "✓ URL scheme Google Sign-In ditambahkan ke Info.plist"
+  fi
 else
-  echo "! Peringatan: ios/Runner/GoogleService-Info.plist tidak ditemukan, memakai plist bawaan CI."
+  # Plist kosong/placeholder membuat FirebaseApp.configure() crash saat launch.
+  # Lebih aman dihapus: app tetap jalan (mode lokal) tanpa Firebase.
+  rm -f "$APP_DIR/GoogleService-Info.plist"
+  echo "! ios/Runner/GoogleService-Info.plist asli tidak ditemukan — plist placeholder dihapus agar app tidak crash (mode lokal, tanpa sinkron cloud)."
 fi
 
 mkdir -p "$OUT_DIR"
