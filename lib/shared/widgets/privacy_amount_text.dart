@@ -21,6 +21,7 @@ class PrivacyAmountText extends ConsumerWidget {
     this.signed = false,
     this.compact = false,
     this.fit = false,
+    this.animated = false,
     this.color,
     this.textAlign,
   });
@@ -31,6 +32,7 @@ class PrivacyAmountText extends ConsumerWidget {
   final bool signed;
   final bool compact;
   final bool fit;
+  final bool animated;
   final Color? color;
   final TextAlign? textAlign;
 
@@ -51,29 +53,43 @@ class PrivacyAmountText extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final privacy = ref.watch(privacyModeProvider);
     final base = style ?? DefaultTextStyle.of(context).style;
-    final text = Text(
-      render(
-        amount,
-        privacy: privacy,
-        currency: currency,
-        signed: signed,
-        compact: compact,
-      ),
-      style: AppTheme.money(color == null ? base : base.copyWith(color: color)),
-      maxLines: 1,
-      softWrap: false,
-      textAlign: textAlign,
-      overflow: fit ? TextOverflow.visible : TextOverflow.ellipsis,
+    final moneyStyle = AppTheme.money(
+      color == null ? base : base.copyWith(color: color),
     );
-    if (!fit) return text;
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: switch (textAlign) {
-        TextAlign.right || TextAlign.end => Alignment.centerRight,
-        TextAlign.center => Alignment.center,
-        _ => Alignment.centerLeft,
-      },
-      child: text,
+
+    Widget buildText(int value) {
+      final text = Text(
+        render(
+          value,
+          privacy: privacy,
+          currency: currency,
+          signed: signed,
+          compact: compact,
+        ),
+        style: moneyStyle,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: textAlign,
+        overflow: fit ? TextOverflow.visible : TextOverflow.ellipsis,
+      );
+      if (!fit) return text;
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: switch (textAlign) {
+          TextAlign.right || TextAlign.end => Alignment.centerRight,
+          TextAlign.center => Alignment.center,
+          _ => Alignment.centerLeft,
+        },
+        child: text,
+      );
+    }
+
+    if (!animated || privacy) return buildText(amount);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: amount.toDouble()),
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeOutCubic,
+      builder: (_, val, _) => buildText(val.round()),
     );
   }
 }

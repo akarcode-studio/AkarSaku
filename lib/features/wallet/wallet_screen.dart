@@ -14,6 +14,7 @@ import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import '../../shared/widgets/screen_scaffold.dart';
 import '../../shared/widgets/ui_states.dart';
+import '../capture/capture_bottom_sheet.dart';
 import 'add_account_sheet.dart';
 import 'domain/exchange_rate_service.dart';
 import 'domain/split_bill_provider.dart';
@@ -49,6 +50,10 @@ class WalletScreen extends ConsumerWidget {
         : accounts.fold<int>(0, (x, a) => x + a.completenessPct) ~/
               accounts.length;
 
+    if (!s.isLoaded) {
+      return const TabScreen(title: 'Dompet', children: [BentoSkeletonList()]);
+    }
+
     if (accounts.isEmpty) {
       return TabScreen(
         title: 'Dompet',
@@ -58,6 +63,9 @@ class WalletScreen extends ConsumerWidget {
             message: 'Belum ada rekening. Tambahkan rekening, e-wallet, atau kartu kreditmu dulu.',
             ctaLabel: 'Tambah akun',
             onCta: () => showAddAccountSheet(context),
+            secondaryCtaLabel: 'Impor e-Statement PDF',
+            onSecondaryCta: () =>
+                CaptureBottomSheet.show(context, initialTab: 1),
           ),
         ],
       );
@@ -103,6 +111,7 @@ class WalletScreen extends ConsumerWidget {
                   assets - liabilities,
                   key: const Key('net-worth'),
                   fit: true,
+                  animated: true,
                   style: Theme.of(context).textTheme.headlineMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),

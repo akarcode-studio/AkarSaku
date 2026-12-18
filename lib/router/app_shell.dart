@@ -28,7 +28,20 @@ class AppShell extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: true,
-        body: shell,
+        body: TweenAnimationBuilder<double>(
+          key: ValueKey(shell.currentIndex),
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          builder: (_, v, child) => Opacity(
+            opacity: 0.85 + (0.15 * v),
+            child: Transform.translate(
+              offset: Offset(0, (1 - v) * 6),
+              child: child,
+            ),
+          ),
+          child: shell,
+        ),
         bottomNavigationBar: FloatingCapsuleNavBar(
           items: FloatingCapsuleNavBar.itemsFor(
             ref.watch(customizationProvider.select((c) => c.locale)),

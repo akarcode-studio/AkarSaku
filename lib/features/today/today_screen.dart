@@ -42,11 +42,7 @@ class TodayScreen extends ConsumerWidget {
     if (!s.isLoaded) {
       return TabScreen(
         title: tr(loc, 'Hari Ini', 'Today'),
-        children: const [
-          SkeletonBox(height: 180),
-          SkeletonBox(height: 120),
-          SkeletonBox(height: 120),
-        ],
+        children: const [BentoSkeletonList()],
       );
     }
 
@@ -98,6 +94,9 @@ class TodayScreen extends ConsumerWidget {
                     message: 'Belum ada transaksi. Mulai catat dalam 3 detik.',
                     ctaLabel: 'Catat Transaksi Pertama',
                     onCta: () => CaptureBottomSheet.show(context),
+                    secondaryCtaLabel: 'Impor e-Statement PDF',
+                    onSecondaryCta: () =>
+                        CaptureBottomSheet.show(context, initialTab: 1),
                   )
                 : Column(
                     children: [
@@ -236,6 +235,7 @@ class _HeroAllowance extends ConsumerWidget {
               a.amount,
               key: const Key('hero-allowance'),
               fit: true,
+              animated: true,
               color: a.isDeficit ? AppTokens.semanticRose : null,
               style: Theme.of(context).textTheme.displaySmall
                   ?.copyWith(fontWeight: FontWeight.w800),

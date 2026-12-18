@@ -530,6 +530,10 @@ const enStrings = <String, String>{
   'Token Google tidak ditemukan. Pastikan Google Sign-In aktif di Firebase.':
       'Google token missing. Make sure Google Sign-In is enabled in Firebase.',
   'Koneksi Database Diperlukan': 'Database Connection Required',
+  'Menyinkronkan...': 'Syncing...',
+  'Tersinkron': 'Synced',
+  'Offline · tersimpan lokal': 'Offline · saved locally',
+  'Impor e-Statement PDF': 'Import PDF e-Statement',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.

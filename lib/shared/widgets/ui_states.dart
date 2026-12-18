@@ -55,6 +55,29 @@ class _SkeletonBoxState extends State<SkeletonBox>
   }
 }
 
+/// Placeholder shimmer Bento lengkap saat menunggu snapshot Firestore pertama
+/// agar tidak muncul kilatan angka `Rp 0` sebelum data cloud masuk.
+class BentoSkeletonList extends StatelessWidget {
+  const BentoSkeletonList({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    children: [
+      SkeletonBox(height: 168, radius: AppTokens.radiusHero),
+      SizedBox(height: AppTokens.bentoGap),
+      Row(
+        children: [
+          Expanded(child: SkeletonBox(height: 108)),
+          SizedBox(width: AppTokens.bentoGap),
+          Expanded(child: SkeletonBox(height: 108)),
+        ],
+      ),
+      SizedBox(height: AppTokens.bentoGap),
+      SkeletonBox(height: 148),
+    ],
+  );
+}
+
 /// Animasi loading halus (3 titik Emerald berdenyut berurutan) untuk lazy loading.
 class AkarLoadingIndicator extends StatefulWidget {
   const AkarLoadingIndicator({super.key, this.label});
@@ -125,7 +148,7 @@ class _AkarLoadingIndicatorState extends State<AkarLoadingIndicator>
   }
 }
 
-/// Empty state: ikon minimalis + 1 kalimat panduan + 1 tombol CTA.
+/// Empty state: ikon minimalis + 1 kalimat panduan + 1–2 tombol CTA cepat.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -133,12 +156,16 @@ class EmptyState extends StatelessWidget {
     required this.message,
     required this.ctaLabel,
     required this.onCta,
+    this.secondaryCtaLabel,
+    this.onSecondaryCta,
   });
 
   final IconData icon;
   final String message;
   final String ctaLabel;
   final VoidCallback onCta;
+  final String? secondaryCtaLabel;
+  final VoidCallback? onSecondaryCta;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +191,19 @@ class EmptyState extends StatelessWidget {
                 ?.copyWith(color: t.textMuted),
           ),
           const SizedBox(height: AppTokens.space3),
-          FilledButton(onPressed: onCta, child: Text(ctaLabel)),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton(onPressed: onCta, child: Text(ctaLabel)),
+              if (secondaryCtaLabel != null && onSecondaryCta != null)
+                OutlinedButton(
+                  onPressed: onSecondaryCta,
+                  child: Text(secondaryCtaLabel!),
+                ),
+            ],
+          ),
         ],
       ),
     );

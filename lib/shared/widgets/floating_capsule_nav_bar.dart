@@ -104,18 +104,37 @@ class FloatingCapsuleNavBar extends StatelessWidget {
             },
             radius: 32,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedSwitcher(
+                  AnimatedContainer(
                     duration: AppTokens.motionFast,
-                    switchInCurve: AppTokens.motionCurve,
-                    child: Icon(
-                      active ? item.activeIcon : item.icon,
-                      key: ValueKey(active),
-                      color: color,
-                      size: 22,
+                    curve: AppTokens.motionCurve,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? primary.withValues(alpha: 0.14)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                    child: AnimatedScale(
+                      scale: active ? 1.06 : 1.0,
+                      duration: AppTokens.motionFast,
+                      curve: AppTokens.motionCurve,
+                      child: AnimatedSwitcher(
+                        duration: AppTokens.motionFast,
+                        switchInCurve: AppTokens.motionCurve,
+                        child: Icon(
+                          active ? item.activeIcon : item.icon,
+                          key: ValueKey(active),
+                          color: color,
+                          size: 21,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
