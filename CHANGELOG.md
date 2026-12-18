@@ -5,6 +5,38 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.3.0] - 2026-12-19
+
+### Ditambahkan
+- **100% Cloud Database Sync & Wajib Login:**
+  - Aplikasi produksi kini selalu mewajibkan login & koneksi cloud Firestore (database khusus `akarsaku`, tanpa fallback mode lokal tanpa akun).
+  - `AppDataSyncService`: sinkronisasi real-time lintas perangkat untuk **Patungan (Split Bill)**, **Wishlist & Tantangan 7 Hari**, **Fingerprint Riwayat Impor PDF**, dan **Aturan Kategori yang Dipelajari** di `users/{uid}/app_data/{docId}` beserta aturan keamanan `firestore.rules`.
+  - Sinkronisasi pengaturan lintas perangkat (`SettingsSyncService`) & cadangan foto struk ke Firebase Storage.
+- **Google Sign-In (Android & iOS):**
+  - Login 1-tap dengan akun Google (`google_sign_in v7`), pendaftaran SHA-1/SHA-256 Android, dukungan `GIDClientID` + `REVERSED_CLIENT_ID` iOS, `signOutAll()` untuk sesi bersih, serta penanganan pesan error yang jelas.
+- **Reset Semua Data (Mulai dari 0):** Menu aman dengan konfirmasi ketik `RESET` di halaman **Profil → Akun & Keamanan** untuk menghapus seluruh data cloud & lokal lalu kembali ke Onboarding awal.
+- **5 Peningkatan UI/UX Flagship:**
+  - **Shimmer Skeleton Bento** saat memuat snapshot cloud pertama (menghilangkan kilatan `Rp 0`).
+  - **Animated Counter** (`easeOutCubic`, `tabularFigures`, patuh *Privacy Mode*) pada Hero **Jatah Harian** dan **Net Worth**.
+  - **Transisi Tab Halus** (`180ms` fade + micro-slide) dan *active pill highlight* pada Floating Capsule Nav Bar.
+  - **Pull-to-Refresh + Pill Status Sync Cloud** (*Menyinkronkan / Tersinkron / Offline*) di header seluruh tab.
+  - **Empty State 2-CTA** langsung menyediakan tombol input manual maupun **Impor e-Statement PDF**.
+- **Desain Ulang Splash Screen Deep Emerald:** Radial ambient glow, pulse ring halus, wordmark 2 warna (`AkarSaku`), tagline pill, progress bar gradien, dan signature *by Akarcode Studio*.
+- **Auto-Capture Notifikasi Bank & Deep Link (`akarsaku://app/capture`):** Dukungan tangkap notifikasi transaksi bank Android & tempel notifikasi.
+- **CI Cloud iOS Release IPA:** Workflow GitHub Actions otomatis menghasilkan artifact `akarsaku-ios-ipa` (`AkarSaku.ipa`) + skrip lokal `tool/prepare_ipa.sh`.
+
+### Diperbaiki
+- **Crash Launch iOS:** Menghapus placeholder `GoogleService-Info.plist` kosong dari IPA CI agar `FirebaseApp.configure()` tidak melempar `NSException` saat aplikasi dibuka.
+- **Garis Bawah Kuning Splash Screen:** Membungkus `AppSplashOverlay` dengan `Material` agar seluruh teks mewarisi tipografi *Plus Jakarta Sans*.
+- **Input Nomor Kartu & Alignment Expiry:** Membatasi kolom kartu di *Kustomisasi Kartu* tepat **4 digit terakhir** (`Last4CardDigitsFormatter`) dan meluruskan posisi kolom `Expiry` (`MM/YY`).
+- **Terjemahan Bahasa Inggris Global:** Menambahkan 40+ string & pola dinamis yang sebelumnya masih berbahasa Indonesia di seluruh tab.
+
+### Diperbarui & Dirapikan
+- **Upgrade 45 Dependensi Flutter:** Termasuk `firebase_core 5.3.0`, `firebase_auth 7.2.0`, `cloud_firestore 7.3.0`, `firebase_storage 14.2.0`, `go_router 18.2.1`, `material_ui 1.14.0`, `file_picker 13.6.3`, `local_auth 3.0.4`, `flutter_local_notifications 23.2.0`, & `syncfusion_flutter_pdf 35.2.17`.
+- **Struktur Proyek & Dokumentasi:** Menghapus dokumen perencanaan usang, memindahkan `DESIGN.md`, `SCHEMA.md`, `SECURITY.md` ke `docs/`, dan menambahkan `.vscode/settings.json` untuk meredam error ekstensi `gradle-server`.
+
+---
+
 ## [1.2.0] - 2026-12-09
 
 ### Ditambahkan
