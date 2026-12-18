@@ -1,0 +1,24 @@
+AKARSAKU (by Akarcode Studio) — SVG LOGO KIT
+============================================
+
+1. FILOSOFI LOGO
+----------------
+- Saku / Dompet Geometris : Melambangkan pengelola uang harian (Jatah Harian & Dompet).
+- Kartu Mengintip (Tab)   : Melambangkan fitur Kartu Terbaik & Multi-Rekening.
+- Huruf "A" + Titik Benih : DNA Akarcode Studio (Akar / Pertumbuhan) dan kendali arus kas yang sehat.
+
+2. PALET WARNA (Selaras Akarcode Studio & Clean Frosted Bento)
+--------------------------------------------------------------
+- Deep Emerald (Primary)  : #0B3C2D
+- Emerald Deep (Gradient) : #062219
+- Teal / Mint (Accent)    : #20D4BF / #34D399
+- Charcoal (Dark Text)    : #0F172A
+- Off-White (Light Surface): #F8FAFC
+
+3. ISI PAKET (100% TRUE VECTOR SVG)
+-----------------------------------
+- 01_SVG_Icon_Mark/       : 9 variasi ikon & monogram (Squircle Dark/Light, Square, Circle, Transparent Mint/Emerald, Monochrome White/Black).
+- 02_SVG_Wordmark_Lockup/ : 6 variasi logo + tulisan "AkarSaku by Akarcode Studio" (Horizontal & Stacked, teks sudah di-outline jadi <path>).
+- 03_Flutter_App_Assets/  : Siap pakai di Flutter (Android Adaptive Icon Foreground/Background dengan safe-zone 62%, serta Splash Logo Dark/Light).
+- 04_Favicon_Web/         : favicon.svg siap pakai.
+- PREVIEW_ALL_LOGOS.html  : Buka file ini di browser setelah ekstrak ZIP untuk melihat preview semua logo sekaligus.

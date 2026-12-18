@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="4" y="4" width="504" height="504" rx="114" ry="114" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="8"/>
+  <g transform="translate(46, 38) scale(0.82)">
+  <defs>
+    <linearGradient id="pocketMain_sql" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="55%" stop-color="#0B3C2D"/>
+      <stop offset="100%" stop-color="#07281E"/>
+    </linearGradient>
+    <linearGradient id="cardBack_sql" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#20D4BF"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="pocketFold_sql" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#20D4BF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#041A13" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="akarA_sql" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="100%" stop-color="#20D4BF"/>
+    </linearGradient>
+  </defs>
+  <g id="akarsaku-mark-sql">
+    <g transform="rotate(-9 270 190)">
+      <rect x="134" y="106" width="252" height="156" rx="34" fill="url(#cardBack_sql)"/>
+    </g>
+    <path d="M 104 172 H 408 C 425.7 172 440 186.3 440 204 V 316 C 440 382.3 386.3 436 320 436 H 192 C 125.7 436 72 382.3 72 316 V 204 C 72 186.3 86.3 172 104 172 Z" fill="url(#pocketMain_sql)" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="3"/>
+    <path d="M 72 252 C 150 296 362 296 440 252 V 316 C 440 382.3 386.3 436 320 436 H 192 C 125.7 436 72 382.3 72 316 Z" fill="url(#pocketFold_sql)"/>
+    <path d="M 256 218 L 336 376 C 339.5 382.8 334.6 391 327 391 H 296.5 C 292.1 391 288.1 388.4 286.2 384.4 L 256 320 L 225.8 384.4 C 223.9 388.4 219.9 391 215.5 391 H 185 C 177.4 391 172.5 382.8 176 376 L 256 218 Z" fill="url(#akarA_sql)"/>
+    <circle cx="256" cy="364" r="17" fill="#5EEAD4"/>
+  </g></g>
+</svg>
