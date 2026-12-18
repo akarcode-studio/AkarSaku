@@ -84,6 +84,6 @@ lib/
 ---
 
 ## 5. Cara Kerja Agent per Sesi
-1. Baca `TASKS.md` untuk melihat tugas aktif terakhir, lalu rujuk detail teknisnya di `SPEC.md` dan `plan.md`.
+1. Rujuk standar teknis di `docs/SCHEMA.md`, `docs/SECURITY.md`, dan `docs/DESIGN.md` sebelum memodifikasi arsitektur atau UI.
 2. Sebelum menulis kode besar, tampilkan daftar file yang akan dibuat/dimodifikasi.
-3. Kerjakan satu sub-tugas hingga tuntas, jalankan `flutter analyze` & `flutter test`, lalu centang `[x]` di `TASKS.md`.
+3. Kerjakan satu sub-tugas hingga tuntas, lalu jalankan `flutter analyze` & `flutter test` sebelum commit.

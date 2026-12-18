@@ -101,13 +101,9 @@ npx firebase deploy --only firestore:akarsaku --project <id-proyek-firebase>
 |---|---|
 | `CHANGELOG.md` | Riwayat rilis & perubahan versi aplikasi |
 | `GEMINI.md` | Aturan kerja AI agent, standar kode, & ringkasan Design Tokens |
-| `plan.md` | Roadmap pengembangan Fase 0 sampai Fase 5 |
-| `SPEC.md` | Rumus finansial, alur deduplikasi PDF, & aturan bisnis |
-| `TASKS.md` | Checklist tugas atomik per fase |
-| `PROGRESS.md` | Log progres lintas sesi |
-| `DESIGN.md` | Panduan visual *Clean Frosted Bento* |
-| `SCHEMA.md` | Struktur koleksi Firestore & pipeline data |
-| `SECURITY.md` | Kebijakan keamanan, Privacy Mode, & enkripsi |
+| `docs/DESIGN.md` | Panduan visual *Clean Frosted Bento* |
+| `docs/SCHEMA.md` | Struktur koleksi Firestore & pipeline data |
+| `docs/SECURITY.md` | Kebijakan keamanan, Privacy Mode, & enkripsi |
 
 ---
 
