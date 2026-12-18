@@ -66,6 +66,20 @@ jobs:
         run: |
           if [ -n "$PLIST_B64" ]; then
             printf '%s' "$PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
+            PB=/usr/libexec/PlistBuddy
+            INFO=ios/Runner/Info.plist
+            CLIENT_ID="$($PB -c "Print :CLIENT_ID" ios/Runner/GoogleService-Info.plist 2>/dev/null || true)"
+            REVERSED="$($PB -c "Print :REVERSED_CLIENT_ID" ios/Runner/GoogleService-Info.plist 2>/dev/null || true)"
+            if [ -n "$CLIENT_ID" ]; then
+              $PB -c "Delete :GIDClientID" "$INFO" 2>/dev/null || true
+              $PB -c "Add :GIDClientID string $CLIENT_ID" "$INFO"
+            fi
+            if [ -n "$REVERSED" ] && ! $PB -c "Print :CFBundleURLTypes" "$INFO" 2>/dev/null | grep -q "$REVERSED"; then
+              COUNT=$($PB -c "Print :CFBundleURLTypes" "$INFO" 2>/dev/null | grep -c "CFBundleURLSchemes" || true)
+              $PB -c "Add :CFBundleURLTypes:$COUNT dict" "$INFO"
+              $PB -c "Add :CFBundleURLTypes:$COUNT:CFBundleURLSchemes array" "$INFO"
+              $PB -c "Add :CFBundleURLTypes:$COUNT:CFBundleURLSchemes:0 string $REVERSED" "$INFO"
+            fi
           elif [ ! -f ios/Runner/GoogleService-Info.plist ]; then
             printf '%s\n' \
               '<?xml version="1.0" encoding="UTF-8"?>' \
