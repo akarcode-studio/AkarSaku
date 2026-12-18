@@ -534,6 +534,19 @@ const enStrings = <String, String>{
   'Tersinkron': 'Synced',
   'Offline · tersimpan lokal': 'Offline · saved locally',
   'Impor e-Statement PDF': 'Import PDF e-Statement',
+  'Cari transaksi': 'Search transactions',
+  'Tinjau Tagihan / Jeda Goal': 'Review Bills / Pause Goals',
+  'Ketuk kartu untuk membuka detail & kustomisasi.':
+      'Tap a card to view details & customize.',
+  'Sudah berkategori & bebas duplikat': 'Categorized & duplicate-free',
+  'Riwayat Pembaruan': 'Changelog',
+  'Catatan fitur & perbaikan tiap versi': 'Features & fixes per release',
+  'Tentang AkarSaku': 'About AkarSaku',
+  'Komitmen Privasi On-Device': 'On-Device Privacy Commitment',
+  'Ekosistem & Kredit': 'Ecosystem & Credits',
+  'Lisensi Open-Source': 'Open-Source Licenses',
+  'Peningkatan': 'Improved',
+  'Perbaikan': 'Fixed',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.

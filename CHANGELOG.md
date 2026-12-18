@@ -5,6 +5,19 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.6.0] - 2026-12-19
+
+### Ditambahkan
+- **Apple Wallet Vertical Stacked Card Deck & Grouped Multi-Pocket:** Tumpukan kartu vertikal saling mengintip (`64px` peek) dengan animasi GPU kurva iOS (`Cubic(0.32, 0.72, 0.0, 1.0)`, `420ms`), tombol `Selesai`, panel aksi cepat, serta pengelompokan otomatis sub-pocket bank digital (Bank Jago, SeaBank, Superbank, Jenius).
+- **Review by Exception & Chunked WriteBatch (≤400 ops):** Layar *Staging Review* impor PDF kini memisahkan baris *Perlu Tinjauan* di atas dan melipat baris *Siap Simpan / Terverifikasi* ke akordeon di bawah; commit Firestore otomatis dipecah per 400 operasi.
+- **Pencarian Global 1-Tap & Long-Press FAB `+`:** Ikon cari (`🔍`) persisten di header seluruh tab, tombol aksi Mode Defisit (*Tinjau Tagihan / Jeda Goal*) pada Hero Card, dan tekan lama FAB `+` untuk lompat langsung ke tab Impor PDF.
+- **Halaman Changelog (`/changelog`) & About (`/tentang`):** Riwayat pembaruan kronologis dengan badge `Baru` / `Peningkatan` / `Perbaikan`, Komitmen Privasi On-Device, Lisensi Open-Source, kredit Akarcode Studio, dan **5-Tap Diagnostics Easter Egg** pada pil versi.
+
+### Diperbarui
+- **Design System v1.6.0 & Smart Contrast:** Obsidian Dark Tonal Elevation (`#080D0B` → `#111916` → `#1A2420`), Alabaster Light (`#F6F8F7`), Smart Contrast teks gelap `#07281E` pada tombol aksen `Mint` & `Amber`, dukungan `JetBrains Mono` (`AppTheme.mono`), serta ikon resmi **AkarSaku Logo Kit v2**.
+
+---
+
 ## [1.3.0] - 2026-12-19
 
 ### Ditambahkan

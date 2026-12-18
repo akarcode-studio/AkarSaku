@@ -150,31 +150,7 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          for (final item in _s.items) ...[
-            _StagingTile(
-              item: item,
-              onToggle: (v) => setState(
-                () => _s = _s.updateItem(
-                  item.index,
-                  (i) => i.copyWith(included: v),
-                ),
-              ),
-              onCategory: (c) {
-                CategoryGuesser.learnRule(
-                  prefs: ref.read(sharedPreferencesProvider),
-                  description: item.row.description,
-                  categoryId: c,
-                );
-                setState(
-                  () => _s = _s.updateItem(
-                    item.index,
-                    (i) => i.copyWith(categoryId: c),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
+          ..._buildReviewByException(t),
           if (_s.items.isEmpty)
             Text(
               'Tidak ada baris mutasi.',
@@ -228,6 +204,95 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
         ),
       ),
     );
+  }
+
+  Widget _tileFor(StagingItem item) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: _StagingTile(
+      item: item,
+      onToggle: (v) => setState(
+        () => _s = _s.updateItem(item.index, (i) => i.copyWith(included: v)),
+      ),
+      onCategory: (c) {
+        CategoryGuesser.learnRule(
+          prefs: ref.read(sharedPreferencesProvider),
+          description: item.row.description,
+          categoryId: c,
+        );
+        setState(
+          () =>
+              _s = _s.updateItem(item.index, (i) => i.copyWith(categoryId: c)),
+        );
+      },
+    ),
+  );
+
+  /// Review by Exception (SPEC.md §2.3): tampilkan baris yang butuh perhatian
+  /// di atas, dan lipat baris bersih siap simpan dalam akordeon di bawah.
+  List<Widget> _buildReviewByException(AkarColors t) {
+    if (_s.items.isEmpty) return const [];
+    final needsReview = <StagingItem>[];
+    final readyItems = <StagingItem>[];
+    for (final item in _s.items) {
+      final uncategorized =
+          item.categoryId == 'other' || item.categoryId == 'other_income';
+      final hasException = item.status != StagingStatus.baru || uncategorized;
+      if (hasException) {
+        needsReview.add(item);
+      } else {
+        readyItems.add(item);
+      }
+    }
+    return [
+      if (needsReview.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.pending_actions_rounded,
+                size: 16,
+                color: AppTokens.semanticAmber,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Perlu Tinjauan (${needsReview.length})',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+        for (final item in needsReview) _tileFor(item),
+      ],
+      if (readyItems.isNotEmpty) ...[
+        if (needsReview.isNotEmpty) const SizedBox(height: 6),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: ExpansionTile(
+            initiallyExpanded: readyItems.length <= 8,
+            tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+            childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            leading: const Icon(
+              Icons.verified_rounded,
+              size: 18,
+              color: AppTokens.brandEmerald,
+            ),
+            title: Text(
+              'Siap Simpan / Terverifikasi (${readyItems.length})',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            ),
+            subtitle: Text(
+              'Sudah berkategori & bebas duplikat',
+              style: TextStyle(color: t.textMuted, fontSize: 11.5),
+            ),
+            children: [for (final item in readyItems) _tileFor(item)],
+          ),
+        ),
+      ],
+    ];
   }
 }
 

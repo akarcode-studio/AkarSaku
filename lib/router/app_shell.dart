@@ -50,6 +50,8 @@ class AppShell extends ConsumerWidget {
           onTap: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
           onCenterTap: () => CaptureBottomSheet.show(context),
+          onCenterLongPress: () =>
+              CaptureBottomSheet.show(context, initialTab: 1),
         ),
       ),
     );

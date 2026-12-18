@@ -34,7 +34,7 @@ abstract final class AppTheme {
           brightness: brightness,
         ).copyWith(
           primary: accent.primary,
-          onPrimary: Colors.white,
+          onPrimary: accent.onPrimary,
           secondary: accent.deep,
           error: AppTokens.semanticRose,
           surface: c.bgCard,
@@ -118,4 +118,8 @@ abstract final class AppTheme {
       letterSpacing: -0.02 * size,
     );
   }
+
+  /// Gaya monospace (`JetBrains Mono`) untuk badge versi, nomor kartu, & rumus.
+  static TextStyle mono(TextStyle base) =>
+      useGoogleFonts ? GoogleFonts.jetBrainsMono(textStyle: base) : base;
 }

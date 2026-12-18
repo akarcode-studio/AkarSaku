@@ -249,7 +249,7 @@ class _HeroAllowance extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: t.textMuted),
             )
-          else if (a.isDeficit)
+          else if (a.isDeficit) ...[
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -264,8 +264,22 @@ class _HeroAllowance extends ConsumerWidget {
                   color: AppTokens.semanticRose,
                 ),
               ],
-            )
-          else
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const Key('deficit-review-cta'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTokens.semanticRose,
+                side: BorderSide(
+                  color: AppTokens.semanticRose.withValues(alpha: 0.45),
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+              onPressed: () => context.go(AppRoutes.commitments),
+              icon: const Icon(Icons.tune_rounded, size: 16),
+              label: const Text('Tinjau Tagihan / Jeda Goal'),
+            ),
+          ] else
             Text(
               '${a.daysUntilPayday} hari s/d gajian · cadangan ${a.reserveBps ~/ 100}% sudah disisihkan',
               style: Theme.of(context).textTheme.bodySmall

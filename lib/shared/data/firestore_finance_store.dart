@@ -118,52 +118,81 @@ class FirestoreFinanceStore {
     return ctrl.stream;
   }
 
-  /// Tulis satu perubahan secara atomik.
+  /// Tulis satu perubahan secara atomik (dipecah per 400 operasi agar aman
+  /// dari batas 500 operasi Firestore WriteBatch pada impor PDF besar).
   Future<void> apply(FinanceChange c) async {
     if (c.isEmpty) return;
-    final batch = _db.batch();
+    final ops = <void Function(WriteBatch)>[];
+
     if (c.profile case final p?) {
-      batch.set(
-        _user,
-        FirestoreCodec.encode(p.toMap()),
-        SetOptions(merge: true),
+      ops.add(
+        (b) => b.set(
+          _user,
+          FirestoreCodec.encode(p.toMap()),
+          SetOptions(merge: true),
+        ),
       );
     }
     for (final a in c.upsertAccounts) {
-      batch.set(_col('accounts').doc(a.id), FirestoreCodec.encode(a.toMap()));
+      ops.add(
+        (b) =>
+            b.set(_col('accounts').doc(a.id), FirestoreCodec.encode(a.toMap())),
+      );
     }
     for (final id in c.deleteAccountIds) {
-      batch.delete(_col('accounts').doc(id));
+      ops.add((b) => b.delete(_col('accounts').doc(id)));
     }
     for (final t in c.upsertTransactions) {
-      batch.set(
-        _col('transactions').doc(t.id),
-        FirestoreCodec.encode(t.toMap()),
+      ops.add(
+        (b) => b.set(
+          _col('transactions').doc(t.id),
+          FirestoreCodec.encode(t.toMap()),
+        ),
       );
     }
     for (final id in c.deleteTransactionIds) {
-      batch.delete(_col('transactions').doc(id));
+      ops.add((b) => b.delete(_col('transactions').doc(id)));
     }
     for (final cm in c.upsertCommitments) {
-      batch.set(
-        _col('commitments').doc(cm.id),
-        FirestoreCodec.encode(cm.toMap()),
+      ops.add(
+        (b) => b.set(
+          _col('commitments').doc(cm.id),
+          FirestoreCodec.encode(cm.toMap()),
+        ),
       );
     }
-    for (final b in c.upsertBudgets) {
-      batch.set(_col('budgets').doc(b.id), FirestoreCodec.encode(b.toMap()));
+    for (final bItem in c.upsertBudgets) {
+      ops.add(
+        (b) => b.set(
+          _col('budgets').doc(bItem.id),
+          FirestoreCodec.encode(bItem.toMap()),
+        ),
+      );
     }
     for (final g in c.upsertGoals) {
-      batch.set(_col('goals').doc(g.id), FirestoreCodec.encode(g.toMap()));
+      ops.add(
+        (b) => b.set(_col('goals').doc(g.id), FirestoreCodec.encode(g.toMap())),
+      );
     }
     final written = c.upsertAccounts.map((a) => a.id).toSet();
     for (final e in c.balanceDeltas.entries) {
       if (e.value == 0 || written.contains(e.key)) continue;
-      batch.update(_col('accounts').doc(e.key), {
-        'balance': FieldValue.increment(e.value),
-      });
+      ops.add(
+        (b) => b.update(_col('accounts').doc(e.key), {
+          'balance': FieldValue.increment(e.value),
+        }),
+      );
     }
-    await batch.commit();
+
+    const chunkSize = 400;
+    for (var i = 0; i < ops.length; i += chunkSize) {
+      final end = (i + chunkSize < ops.length) ? i + chunkSize : ops.length;
+      final batch = _db.batch();
+      for (var j = i; j < end; j++) {
+        ops[j](batch);
+      }
+      await batch.commit();
+    }
   }
 
   /// ID dokumen baru (dibuat lokal, tanpa round-trip).

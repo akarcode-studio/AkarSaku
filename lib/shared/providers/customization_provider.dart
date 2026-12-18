@@ -21,16 +21,20 @@ String tr(AppLocale locale, String idText, String enText) =>
     locale == AppLocale.en ? enText : idText;
 
 enum AccentPalette {
-  emerald('Emerald', AppTokens.brandEmerald, AppTokens.brandDeep),
-  sapphire('Sapphire', Color(0xFF0EA5E9), Color(0xFF1E3A8A)),
-  violet('Violet', Color(0xFF8B5CF6), Color(0xFF3B0764)),
-  amber('Amber', Color(0xFFF59E0B), Color(0xFF78350F)),
-  rose('Rose', Color(0xFFF43F5E), Color(0xFF881337));
+  emerald('Emerald', AppTokens.brandEmerald, AppTokens.brandDeep, Colors.white),
+  mint('Mint', Color(0xFF20D4BF), AppTokens.brandDeep, Color(0xFF07281E)),
+  sapphire('Ocean', Color(0xFF0EA5E9), Color(0xFF1E3A8A), Colors.white),
+  violet('Indigo', Color(0xFF6366F1), Color(0xFF312E81), Colors.white),
+  amber('Amber', Color(0xFFF59E0B), Color(0xFF78350F), Color(0xFF07281E)),
+  rose('Rose', Color(0xFFF43F5E), Color(0xFF881337), Colors.white);
 
-  const AccentPalette(this.label, this.primary, this.deep);
+  const AccentPalette(this.label, this.primary, this.deep, this.onPrimary);
   final String label;
   final Color primary;
   final Color deep;
+
+  /// Smart Contrast: teks gelap `#07281E` di atas tombol Mint/Amber, putih di atas lainnya.
+  final Color onPrimary;
 }
 
 enum CardDensity {

@@ -7,6 +7,8 @@ import '../features/auth/sign_in_screen.dart';
 import '../features/capture/capture_bottom_sheet.dart';
 import '../features/commitments/commitments_screen.dart';
 import '../features/insights/insights_screen.dart';
+import '../features/settings/about_screen.dart';
+import '../features/settings/changelog_screen.dart';
 import '../features/settings/customization_screen.dart';
 import '../features/settings/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -26,6 +28,8 @@ abstract final class AppRoutes {
   static const settings = '/pengaturan';
   static const profile = '/profil';
   static const customization = '/kustomisasi';
+  static const changelog = '/changelog';
+  static const about = '/tentang';
   static const mutations = '/mutasi';
   static const splitBill = '/patungan';
   static const signIn = '/masuk';
@@ -132,6 +136,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.customization,
         builder: (_, _) => const CustomizationScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.changelog,
+        builder: (_, _) => const ChangelogScreen(),
+      ),
+      GoRoute(path: AppRoutes.about, builder: (_, _) => const AboutScreen()),
       GoRoute(
         path: AppRoutes.mutations,
         builder: (_, state) => MutationsScreen(

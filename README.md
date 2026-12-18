@@ -1,4 +1,4 @@
-# AkarSaku `v1.3.0`
+# AkarSaku `v1.6.0`
 
 > **"Tahu. Atur. Tabung."** — Aplikasi keuangan pribadi *Clean Frosted Bento* oleh **Akarcode Studio**.
 

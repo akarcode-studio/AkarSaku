@@ -105,6 +105,12 @@ class TabScreen extends ConsumerWidget {
                         ),
                       ),
                       IconButton(
+                        key: const Key('global-search-btn'),
+                        tooltip: context.str('Cari transaksi'),
+                        onPressed: () => context.push('/mutasi'),
+                        icon: const Icon(Icons.search_rounded),
+                      ),
+                      IconButton(
                         key: const Key('privacy-toggle'),
                         tooltip: privacy
                             ? context.str('Tampilkan nominal')

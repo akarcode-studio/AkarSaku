@@ -27,6 +27,7 @@ class FloatingCapsuleNavBar extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.onCenterTap,
+    this.onCenterLongPress,
   }) : assert(items.length == 4);
 
   static List<CapsuleNavItem> itemsFor(AppLocale loc) => [
@@ -79,6 +80,7 @@ class FloatingCapsuleNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final VoidCallback onCenterTap;
+  final VoidCallback? onCenterLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +196,12 @@ class FloatingCapsuleNavBar extends StatelessWidget {
                           HapticFeedback.lightImpact();
                           onCenterTap();
                         },
+                        onLongPress: onCenterLongPress == null
+                            ? null
+                            : () {
+                                HapticFeedback.mediumImpact();
+                                onCenterLongPress!();
+                              },
                         child: const SizedBox(
                           width: 52,
                           height: 52,

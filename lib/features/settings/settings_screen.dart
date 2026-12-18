@@ -277,6 +277,23 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const Divider(height: 12),
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.new_releases_outlined),
+            title: const Text('Riwayat Pembaruan'),
+            subtitle: const Text('Catatan fitur & perbaikan tiap versi'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/changelog'),
+          ),
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.info_outline_rounded),
+            title: const Text('Tentang AkarSaku'),
+            subtitle: const Text('v1.6.0 · Akarcode Studio & Lisensi'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/tentang'),
+          ),
+          const Divider(height: 12),
 
           if (ref.watch(firebaseEnabledProvider))
             ListTile(

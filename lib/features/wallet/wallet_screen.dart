@@ -18,7 +18,7 @@ import '../capture/capture_bottom_sheet.dart';
 import 'add_account_sheet.dart';
 import 'domain/exchange_rate_service.dart';
 import 'domain/split_bill_provider.dart';
-import 'widgets/card_customize_sheet.dart';
+import 'widgets/apple_wallet_deck.dart';
 import 'widgets/credit_card_smart_panel.dart';
 import 'widgets/exchange_rate_sheet.dart';
 import 'widgets/reconcile_balance_sheet.dart';
@@ -138,49 +138,7 @@ class WalletScreen extends ConsumerWidget {
             ],
           ),
         ),
-        SizedBox(
-          height: 184,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final cardWidth = accounts.length == 1
-                  ? constraints.maxWidth
-                  : (constraints.maxWidth - 28).clamp(280.0, 380.0);
-              return ReorderableListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: accounts.length,
-                buildDefaultDragHandles: false,
-                proxyDecorator: (child, _, _) =>
-                    Material(color: Colors.transparent, child: child),
-                onReorderStart: (_) => HapticFeedback.mediumImpact(),
-                onReorderItem: (oldIndex, newIndex) {
-                  final ids = accounts.map((a) => a.id).toList();
-                  ids.insert(newIndex, ids.removeAt(oldIndex));
-                  ref.read(financeProvider.notifier).reorderAccounts(ids);
-                },
-                itemBuilder: (context, i) =>
-                    ReorderableDelayedDragStartListener(
-                      key: ValueKey(accounts[i].id),
-                      index: i,
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: i == accounts.length - 1 ? 0 : 12,
-                        ),
-                        child: VisualCard(
-                          account: accounts[i],
-                          width: cardWidth,
-                          onTap: () =>
-                              CardCustomizeSheet.show(context, accounts[i]),
-                        ),
-                      ),
-                    ),
-              );
-            },
-          ),
-        ),
-        Text(
-          'Ketuk kartu untuk kustomisasi · Tekan lama untuk atur urutan.',
-          style: TextStyle(color: t.textMuted, fontSize: 12),
-        ),
+        AppleWalletDeck(accounts: accounts),
         BentoCard(
           title: 'Kesehatan Akun',
           accent: completeness < 70 ? AppTokens.semanticAmber : null,
