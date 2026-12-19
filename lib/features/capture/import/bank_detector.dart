@@ -22,6 +22,13 @@ abstract final class BankDetector {
         caseSensitive: false,
       ),
     ),
+    (
+      BankCode.seabank,
+      RegExp(
+        r'NO\.?\s*REKENING\s+SEABANK|cs@seabank\.co\.id|aplikasi\s+SeaBank',
+        caseSensitive: false,
+      ),
+    ),
   ];
 
   /// Kata kunci umum — hanya dicek di area header (awal dokumen).
