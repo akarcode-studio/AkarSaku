@@ -141,6 +141,14 @@ class AkarSakuUiState extends ChangeNotifier {
   void Function(String billId)? onMarkBillPaid;
   void Function({String? name, int? payday, String? income})? onUpdateProfile;
   void Function(String txId)? onDeleteTransaction;
+  void Function({
+    required String id,
+    required String title,
+    required int amount,
+    required bool isExpense,
+    required String categoryId,
+  })?
+  onUpdateTransaction;
   VoidCallback? onSignOut;
   Future<void> Function()? onResetAllData;
 
@@ -440,6 +448,48 @@ class AkarSakuUiState extends ChangeNotifier {
     onDeleteTransaction?.call(removed.id);
     notifyListeners();
     return removed;
+  }
+
+  void removeTransactionById(String id) {
+    final idx = transactions.indexWhere((t) => t.id == id);
+    if (idx < 0) return;
+    removeTransactionAt(idx);
+  }
+
+  void updateTransaction({
+    required String id,
+    required String title,
+    required int amount,
+    required bool isExpense,
+    required String categoryName,
+    required String categoryId,
+    required IconData icon,
+  }) {
+    final idx = transactions.indexWhere((t) => t.id == id);
+    if (idx >= 0) {
+      final old = transactions[idx];
+      final nextSigned = isExpense ? -amount.abs() : amount.abs();
+      totalBalance += (nextSigned - old.amount);
+      transactions[idx] = TransactionModel(
+        id: old.id,
+        title: title,
+        category: categoryName,
+        accountName: old.accountName,
+        amount: nextSigned,
+        dateLabel: old.dateLabel,
+        verified: old.verified,
+        isTransferPair: old.isTransferPair,
+        icon: icon,
+      );
+    }
+    onUpdateTransaction?.call(
+      id: id,
+      title: title,
+      amount: amount.abs(),
+      isExpense: isExpense,
+      categoryId: categoryId,
+    );
+    notifyListeners();
   }
 
   void insertTransactionAt(int index, TransactionModel tx) {

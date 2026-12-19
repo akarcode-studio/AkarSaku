@@ -1,4 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../../shared/i18n/app_text.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../core/state/akarsaku_ui_state.dart';
@@ -6,6 +9,7 @@ import '../../core/theme/akarsaku_theme.dart';
 import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../core/widgets/formatters.dart';
+import 'transaction_detail_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   final AkarSakuUiState state;
@@ -491,6 +495,11 @@ class HomeScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
+                  ),
+                  onTap: () => TransactionDetailSheet.show(
+                    context,
+                    state: state,
+                    tx: tx,
                   ),
                   child: Row(
                     children: [

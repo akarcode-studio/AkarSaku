@@ -1,7 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../../shared/i18n/app_text.dart';
 
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/widgets/frosted_surface.dart';
+import '../home/transaction_detail_sheet.dart';
 import '../../core/widgets/formatters.dart';
 
 class SearchSheet extends StatefulWidget {
@@ -52,7 +55,7 @@ class _SearchSheetState extends State<SearchSheet> {
             autofocus: true,
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
-              hintText: 'Cari transaksi, merchant, atau bank...',
+              hintText: context.str('Cari transaksi, merchant, atau bank...'),
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true,
               fillColor: p.cardElevated,
@@ -86,6 +89,14 @@ class _SearchSheetState extends State<SearchSheet> {
                 final tx = filtered[i];
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    TransactionDetailSheet.show(
+                      context,
+                      state: widget.state,
+                      tx: tx,
+                    );
+                  },
                   leading: Icon(tx.icon, color: p.accent),
                   title: Text(
                     tx.title,

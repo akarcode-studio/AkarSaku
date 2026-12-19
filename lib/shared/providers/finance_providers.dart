@@ -184,16 +184,33 @@ class FinanceNotifier extends Notifier<FinanceState> {
         .catchError((Object _) {});
   }
 
-  /// Perbarui transaksi (mis. edit kategori / catatan) dan sinkronkan ke Firestore.
+  /// Perbarui transaksi (judul, nominal, tipe, kategori) + sesuaikan saldo
+  /// rekening secara atomik bila nominal atau tipe berubah.
   Future<void> updateTransaction(TransactionRecord updated) {
-    final exists = state.transactions.any((t) => t.id == updated.id);
-    if (!exists) return Future.value();
+    final idx = state.transactions.indexWhere((t) => t.id == updated.id);
+    if (idx < 0) return Future.value();
+    final old = state.transactions[idx];
+    final diff = updated.signedAmount() - old.signedAmount();
+    final nextAccounts = diff == 0
+        ? state.accounts
+        : [
+            for (final a in state.accounts)
+              a.id == updated.accountId
+                  ? a.copyWith(balance: a.balance + diff)
+                  : a,
+          ];
     state = state.copyWith(
+      accounts: nextAccounts,
       transactions: [
         for (final t in state.transactions) t.id == updated.id ? updated : t,
       ],
     );
-    return _persist(FinanceChange(upsertTransactions: [updated]));
+    return _persist(
+      FinanceChange(
+        upsertTransactions: [updated],
+        balanceDeltas: diff == 0 ? const {} : {updated.accountId: diff},
+      ),
+    );
   }
 
   /// Jalankan ulang auto-kategori pintar + aturan user pada mutasi existing

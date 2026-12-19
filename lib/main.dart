@@ -11,10 +11,12 @@ import 'core/theme/app_tokens.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/capture/import/category_guesser.dart';
 import 'features/shell/akarsaku_shell.dart';
+import 'shared/i18n/app_text.dart' show AppLocaleScope;
 import 'shared/models/account.dart';
 import 'shared/models/transaction.dart';
 import 'shared/models/user_profile.dart';
 import 'shared/providers/auth_providers.dart';
+import 'shared/providers/customization_provider.dart';
 import 'shared/providers/finance_providers.dart';
 import 'shared/providers/preferences_provider.dart';
 import 'shared/services/app_data_sync_service.dart';
@@ -130,6 +132,38 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
       ref.read(financeProvider.notifier).deleteTransaction(txId);
     };
 
+    _uiState.onUpdateTransaction =
+        ({
+          required String id,
+          required String title,
+          required int amount,
+          required bool isExpense,
+          required String categoryId,
+        }) {
+          final fs = ref.read(financeProvider);
+          final matches = fs.transactions.where((t) => t.id == id);
+          if (matches.isEmpty) return;
+          final old = matches.first;
+          ref
+              .read(financeProvider.notifier)
+              .updateTransaction(
+                TransactionRecord(
+                  id: old.id,
+                  accountId: old.accountId,
+                  type: isExpense ? TxType.expense : TxType.income,
+                  amount: amount,
+                  currency: old.currency,
+                  categoryId: categoryId,
+                  title: title,
+                  note: old.note,
+                  date: old.date,
+                  isVerifiedByPdf: old.isVerifiedByPdf,
+                  pairedTransferId: old.pairedTransferId,
+                  mood: old.mood,
+                ),
+              );
+        };
+
     _uiState.onUpdateProfile = ({String? name, int? payday, String? income}) {
       final cur = ref.read(financeProvider).profile;
       final nextIncome = switch (income) {
@@ -203,8 +237,10 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
             isDark: _uiState.isDark,
             accent: _uiState.accent,
           ),
-          builder: (_, child) =>
-              AppSplashOverlay(child: child ?? const SizedBox()),
+          builder: (_, child) => AppLocaleScope(
+            locale: _uiState.language == 'EN' ? AppLocale.en : AppLocale.id,
+            child: AppSplashOverlay(child: child ?? const SizedBox()),
+          ),
           home: home,
         );
       },
