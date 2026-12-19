@@ -760,6 +760,19 @@ const enStrings = <String, String>{
   'Semua Kategori': 'All Categories',
   'Tidak ada mutasi yang cocok dengan filter.':
       'No transactions match the current filter.',
+  'Tambah Kategori': 'Add Category',
+  'Tambah Kategori Baru': 'Add New Category',
+  'Nama Kategori': 'Category Name',
+  'Contoh: Hobi, Kucing, Cicilan': 'e.g. Hobby, Pets, Installment',
+  'Kelompok': 'Group',
+  'Pilih Ikon': 'Choose Icon',
+  'Belum ada CC': 'No CC yet',
+  'Ketuk untuk detail di Dompet': 'Tap for details in Wallet',
+  'Tambah di Dompet': 'Add in Wallet',
+  'Saldo Aktual (Rp)': 'Actual Balance (Rp)',
+  'Masukkan saldo aktual di m-banking / aplikasi bank kamu. Selisih akan dicatat otomatis.': 'Enter your actual balance in m-banking / bank app. Any difference will be logged automatically.',
+  'Format Berlaku harus MM/YY (contoh: 08/29)':
+      'Expiry format must be MM/YY (e.g. 08/29)',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.
@@ -982,4 +995,14 @@ final enPatterns = <(RegExp, String)>[
   ),
   (RegExp(r'^Lihat Semua Mutasi \((\d+)\)$'), r'View All Transactions ($1)'),
   (RegExp(r'^(\d+) mutasi$'), r'$1 transactions'),
+  (RegExp(r'^(\d+) akun belum dicocokkan$'), r'$1 accounts unreconciled'),
+  (
+    RegExp(r'^Defisit (.+) menuju gajian — tinjau tagihan$'),
+    r'Deficit $1 until payday — review bills',
+  ),
+  (RegExp(r'^Cocokkan Saldo (.+)$'), r'Reconcile $1 Balance'),
+  (
+    RegExp(r'^Saldo (.+) berhasil dicocokkan 100%$'),
+    r'$1 balance reconciled 100%',
+  ),
 ];

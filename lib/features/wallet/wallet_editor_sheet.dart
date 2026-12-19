@@ -202,7 +202,17 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
       '',
     );
     final last4 = _last4Ctrl.text.replaceAll(RegExp(r'[^0-9]'), '');
-    final expiry = _expiryCtrl.text.trim();
+    final rawExpiry = _expiryCtrl.text.trim();
+    final expiry = formatExpiry(rawExpiry);
+    if (rawExpiry.isNotEmpty && !isValidExpiry(expiry)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Format Berlaku harus MM/YY (contoh: 08/29)'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     HapticFeedback.mediumImpact();
     if (widget.existing == null) {

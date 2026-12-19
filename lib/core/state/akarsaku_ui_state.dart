@@ -255,6 +255,10 @@ class AkarSakuUiState extends ChangeNotifier {
   })?
   onUpdateWallet;
   void Function(String walletId)? onDeleteWallet;
+  void Function({required String walletId, required int actualBalance})?
+  onReconcileWallet;
+  void Function(TransactionModel tx)? onRestoreTransaction;
+  VoidCallback? onSettingsChanged;
   void Function({String? name, int? payday, String? income})? onUpdateProfile;
   void Function(String? path)? onUpdateAvatarPath;
   void Function(String txId)? onDeleteTransaction;
@@ -564,31 +568,37 @@ class AkarSakuUiState extends ChangeNotifier {
 
   void toggleTheme() {
     isDark = !isDark;
+    onSettingsChanged?.call();
     notifyListeners();
   }
 
   void setAccent(AkarAccent value) {
     accent = value;
+    onSettingsChanged?.call();
     notifyListeners();
   }
 
   void setAmbient(AkarAmbient value) {
     ambient = value;
+    onSettingsChanged?.call();
     notifyListeners();
   }
 
   void setDensity(AkarDensity value) {
     density = value;
+    onSettingsChanged?.call();
     notifyListeners();
   }
 
   void setLanguage(String value) {
     language = value;
+    onSettingsChanged?.call();
     notifyListeners();
   }
 
   void togglePrivacy() {
     privacyMode = !privacyMode;
+    onSettingsChanged?.call();
     notifyListeners();
   }
 
@@ -685,15 +695,17 @@ class AkarSakuUiState extends ChangeNotifier {
 
   TransactionModel removeTransactionAt(int index) {
     final removed = transactions.removeAt(index);
+    allTransactions.removeWhere((t) => t.id == removed.id);
     onDeleteTransaction?.call(removed.id);
     notifyListeners();
     return removed;
   }
 
   void removeTransactionById(String id) {
-    final idx = transactions.indexWhere((t) => t.id == id);
-    if (idx < 0) return;
-    removeTransactionAt(idx);
+    transactions.removeWhere((t) => t.id == id);
+    allTransactions.removeWhere((t) => t.id == id);
+    onDeleteTransaction?.call(id);
+    notifyListeners();
   }
 
   void updateTransaction({
@@ -733,7 +745,9 @@ class AkarSakuUiState extends ChangeNotifier {
   }
 
   void insertTransactionAt(int index, TransactionModel tx) {
-    transactions.insert(index, tx);
+    final safeIdx = index.clamp(0, transactions.length);
+    transactions.insert(safeIdx, tx);
+    onRestoreTransaction?.call(tx);
     notifyListeners();
   }
 

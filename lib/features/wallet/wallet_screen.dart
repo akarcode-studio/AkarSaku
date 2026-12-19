@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
+import '../../core/utils/currency_input_formatter.dart';
 import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/formatters.dart';
 import '../../shared/i18n/app_text.dart';
@@ -628,10 +629,92 @@ class _ExpandedWalletDetail extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               FilledButton.tonal(
-                onPressed: () {
+                onPressed: () async {
+                  final targetWallet = wallet.pocketCards?.first ?? wallet;
+                  final ctrl = TextEditingController(
+                    text: formatRupiahInput(targetWallet.balance),
+                  );
+                  final actual = await showDialog<int>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: palette.card,
+                      title: Text(
+                        'Cocokkan Saldo ${targetWallet.name}',
+                        style: TextStyle(
+                          color: palette.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Masukkan saldo aktual di m-banking / aplikasi bank kamu. Selisih akan dicatat otomatis.',
+                            style: TextStyle(
+                              color: palette.textSecondary,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: ctrl,
+                            autofocus: true,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              signed: true,
+                            ),
+                            inputFormatters: const [
+                              RupiahInputFormatter(allowNegative: true),
+                            ],
+                            style: AkarFormat.tabularStyle.copyWith(
+                              color: palette.textPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: ctx.str('Saldo Aktual (Rp)'),
+                              prefixText: 'Rp ',
+                              filled: true,
+                              fillColor: palette.cardElevated,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: const Text('Batal'),
+                        ),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: palette.accent,
+                            foregroundColor: palette.onAccent,
+                          ),
+                          onPressed: () => Navigator.pop(
+                            ctx,
+                            parseRupiahInput(ctrl.text, allowNegative: true),
+                          ),
+                          child: const Text('Cocokkan'),
+                        ),
+                      ],
+                    ),
+                  );
+                  ctrl.dispose();
+                  if (actual == null) return;
+                  state.onReconcileWallet?.call(
+                    walletId: targetWallet.id,
+                    actualBalance: actual,
+                  );
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Saldo ${wallet.name} sudah cocok 100%'),
+                      content: Text(
+                        'Saldo ${targetWallet.name} berhasil dicocokkan 100%',
+                      ),
                       behavior: SnackBarBehavior.floating,
                     ),
                   );

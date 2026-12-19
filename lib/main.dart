@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/config/firebase_env.dart';
 import 'core/state/akarsaku_ui_state.dart';
 import 'core/theme/akarsaku_theme.dart';
+import 'core/theme/ambient_backdrop.dart';
 import 'core/theme/app_tokens.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/capture/import/category_guesser.dart';
@@ -81,9 +82,23 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
   @override
   void initState() {
     super.initState();
-    _uiState.avatarPath = ref
-        .read(sharedPreferencesProvider)
-        .getString('profile_avatar_path');
+    final prefs = ref.read(sharedPreferencesProvider);
+    _uiState.avatarPath = prefs.getString('profile_avatar_path');
+    _uiState.isDark = prefs.getBool('ui_is_dark') ?? true;
+    _uiState.language = prefs.getString('ui_language') ?? 'ID';
+    _uiState.privacyMode = prefs.getBool('ui_privacy_mode') ?? false;
+    final accIdx = prefs.getInt('ui_accent_idx');
+    if (accIdx != null && accIdx >= 0 && accIdx < AkarAccent.values.length) {
+      _uiState.accent = AkarAccent.values[accIdx];
+    }
+    final ambIdx = prefs.getInt('ui_ambient_idx');
+    if (ambIdx != null && ambIdx >= 0 && ambIdx < AkarAmbient.values.length) {
+      _uiState.ambient = AkarAmbient.values[ambIdx];
+    }
+    final denIdx = prefs.getInt('ui_density_idx');
+    if (denIdx != null && denIdx >= 0 && denIdx < AkarDensity.values.length) {
+      _uiState.density = AkarDensity.values[denIdx];
+    }
     _wireCallbacks();
   }
 
@@ -299,6 +314,63 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
 
     _uiState.onDeleteWallet = (walletId) {
       ref.read(financeProvider.notifier).deleteAccount(walletId);
+    };
+
+    _uiState.onReconcileWallet =
+        ({required String walletId, required int actualBalance}) {
+          ref
+              .read(financeProvider.notifier)
+              .reconcileAccount(
+                accountId: walletId,
+                actualBalance: actualBalance,
+              );
+        };
+
+    _uiState.onRestoreTransaction = (tx) {
+      final fs = ref.read(financeProvider);
+      if (fs.accounts.isEmpty) return;
+      final matched = fs.accounts.where(
+        (a) => a.name.toLowerCase() == tx.accountName.toLowerCase(),
+      );
+      final accountId = matched.isNotEmpty
+          ? matched.first.id
+          : fs.sortedAccounts.first.id;
+      ref
+          .read(financeProvider.notifier)
+          .addTransaction(
+            TransactionRecord(
+              id: tx.id,
+              accountId: accountId,
+              type: tx.amount < 0 ? TxType.expense : TxType.income,
+              amount: tx.amount.abs(),
+              categoryId: tx.categoryId,
+              title: tx.title,
+              date: tx.date,
+              isVerifiedByPdf: tx.verified,
+            ),
+          );
+    };
+
+    _uiState.onSettingsChanged = () {
+      final prefs = ref.read(sharedPreferencesProvider);
+      prefs
+        ..setBool('ui_is_dark', _uiState.isDark)
+        ..setString('ui_language', _uiState.language)
+        ..setBool('ui_privacy_mode', _uiState.privacyMode)
+        ..setInt('ui_accent_idx', _uiState.accent.index)
+        ..setInt('ui_ambient_idx', _uiState.ambient.index)
+        ..setInt('ui_density_idx', _uiState.density.index);
+      // Dorong juga ke provider sinkronisasi cloud (`users/{uid}/settings/app`).
+      ref
+          .read(themeModeProvider.notifier)
+          .set(_uiState.isDark ? ThemeMode.dark : ThemeMode.light);
+      final preset = switch (_uiState.ambient) {
+        AkarAmbient.minimal => AmbientPreset.minimal,
+        AkarAmbient.aurora => AmbientPreset.aurora,
+        AkarAmbient.midnight => AmbientPreset.midnight,
+        AkarAmbient.sunset => AmbientPreset.forest,
+      };
+      ref.read(ambientPresetProvider.notifier).set(preset);
     };
 
     _uiState.onDeleteTransaction = (txId) {
