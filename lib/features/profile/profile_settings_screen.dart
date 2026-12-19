@@ -36,16 +36,6 @@ class ProfileSettingsScreen extends StatelessWidget {
               ),
             ),
             iconTheme: IconThemeData(color: p.textPrimary),
-            actions: [
-              IconButton(
-                tooltip: context.str('Keluar Akun'),
-                onPressed: () => _confirmSignOut(context, state, p),
-                icon: const Icon(
-                  Icons.logout_rounded,
-                  color: AkarSemanticColors.danger,
-                ),
-              ),
-            ],
           ),
           body: ListView(
             physics: const BouncingScrollPhysics(),
@@ -161,45 +151,20 @@ class ProfileSettingsScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton.tonalIcon(
-                            onPressed: () =>
-                                _showEditProfileSheet(context, state, p),
-                            icon: const Icon(Icons.edit_rounded, size: 16),
-                            label: const Text(
-                              'Edit Profil',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () =>
+                            _showEditProfileSheet(context, state, p),
+                        icon: const Icon(Icons.edit_rounded, size: 16),
+                        label: const Text(
+                          'Edit Profil',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AkarSemanticColors.danger,
-                              side: BorderSide(
-                                color: AkarSemanticColors.danger.withValues(
-                                  alpha: 0.45,
-                                ),
-                              ),
-                            ),
-                            onPressed: () => _confirmSignOut(context, state, p),
-                            icon: const Icon(Icons.logout_rounded, size: 16),
-                            label: const Text(
-                              'Keluar Akun',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -291,33 +256,32 @@ class ProfileSettingsScreen extends StatelessWidget {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Kepadatan Kartu',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: p.textPrimary,
+                    const SizedBox(height: 14),
+                    Text(
+                      'Kepadatan Kartu',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<AkarDensity>(
+                        segments: const [
+                          ButtonSegment(
+                            value: AkarDensity.comfortable,
+                            label: Text('Nyaman'),
                           ),
-                        ),
-                        SegmentedButton<AkarDensity>(
-                          segments: const [
-                            ButtonSegment(
-                              value: AkarDensity.comfortable,
-                              label: Text('Nyaman'),
-                            ),
-                            ButtonSegment(
-                              value: AkarDensity.compact,
-                              label: Text('Ringkas'),
-                            ),
-                          ],
-                          selected: {state.density},
-                          onSelectionChanged: (s) => state.setDensity(s.first),
-                        ),
-                      ],
+                          ButtonSegment(
+                            value: AkarDensity.compact,
+                            label: Text('Ringkas'),
+                          ),
+                        ],
+                        selected: {state.density},
+                        onSelectionChanged: (s) => state.setDensity(s.first),
+                      ),
                     ),
                   ],
                 ),
@@ -483,10 +447,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                             : state.userEmail,
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        state.onSignOut?.call();
-                      },
+                      onTap: () => _confirmSignOut(context, state, p),
                     ),
                   ],
                 ),
