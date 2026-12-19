@@ -63,20 +63,31 @@ class CardPatternPainter extends CustomPainter {
 class WalletEditorSheet extends StatefulWidget {
   final AkarSakuUiState state;
   final WalletCardModel? existing;
+  final String? presetName;
 
-  const WalletEditorSheet({super.key, required this.state, this.existing});
+  const WalletEditorSheet({
+    super.key,
+    required this.state,
+    this.existing,
+    this.presetName,
+  });
 
   static Future<void> show(
     BuildContext context, {
     required AkarSakuUiState state,
     WalletCardModel? existing,
+    String? presetName,
   }) async {
     state.setSheetOpen(true);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => WalletEditorSheet(state: state, existing: existing),
+      builder: (_) => WalletEditorSheet(
+        state: state,
+        existing: existing,
+        presetName: presetName,
+      ),
     );
     state.setSheetOpen(false);
   }
@@ -88,6 +99,7 @@ class WalletEditorSheet extends StatefulWidget {
 class _WalletEditorSheetState extends State<WalletEditorSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _balanceCtrl;
+  late final TextEditingController _accountNumberCtrl;
   late final TextEditingController _last4Ctrl;
   late final TextEditingController _expiryCtrl;
 
@@ -124,10 +136,11 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
   void initState() {
     super.initState();
     final e = widget.existing;
-    _nameCtrl = TextEditingController(text: e?.name ?? '');
+    _nameCtrl = TextEditingController(text: e?.name ?? widget.presetName ?? '');
     _balanceCtrl = TextEditingController(
       text: e != null ? e.balance.toString() : '0',
     );
+    _accountNumberCtrl = TextEditingController(text: e?.accountNumber ?? '');
     _last4Ctrl = TextEditingController(text: e?.rawLast4 ?? '');
     _expiryCtrl = TextEditingController(text: e?.rawExpiry ?? '');
     _type = (e?.type == 'pocket_group' || e == null) ? 'bank' : e.type;
@@ -140,6 +153,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
   void dispose() {
     _nameCtrl.dispose();
     _balanceCtrl.dispose();
+    _accountNumberCtrl.dispose();
     _last4Ctrl.dispose();
     _expiryCtrl.dispose();
     super.dispose();
@@ -184,6 +198,10 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
     final balance =
         int.tryParse(_balanceCtrl.text.replaceAll(RegExp(r'[^0-9\-]'), '')) ??
         0;
+    final accountNumber = _accountNumberCtrl.text.replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
     final last4 = _last4Ctrl.text.replaceAll(RegExp(r'[^0-9]'), '');
     final expiry = _expiryCtrl.text.trim();
 
@@ -193,6 +211,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
         name: name,
         type: _type,
         balance: balance,
+        accountNumber: accountNumber,
         last4: last4,
         expiry: expiry,
         cardTheme: _cardTheme,
@@ -205,6 +224,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
         name: name,
         type: _type,
         balance: balance,
+        accountNumber: accountNumber,
         last4: last4,
         expiry: expiry,
         cardTheme: _cardTheme,
@@ -421,6 +441,30 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
               ),
               decoration: InputDecoration(
                 labelText: context.str('Saldo Saat Ini (Rp)'),
+                filled: true,
+                fillColor: p.cardElevated,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // NO. REKENING / POCKET ID (untuk auto-match e-statement PDF)
+            TextField(
+              controller: _accountNumberCtrl,
+              keyboardType: TextInputType.number,
+              style: AkarFormat.tabularStyle.copyWith(
+                color: p.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+              decoration: InputDecoration(
+                labelText: context.str('No. Rekening / Pocket ID (opsional)'),
+                hintText: context.str('Contoh: 1234567890'),
+                helperText: context.str(
+                  'Dipakai untuk cocokkan otomatis saat impor e-statement PDF',
+                ),
                 filled: true,
                 fillColor: p.cardElevated,
                 border: OutlineInputBorder(

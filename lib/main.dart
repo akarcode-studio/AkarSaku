@@ -220,6 +220,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
           required String name,
           required String type,
           required int balance,
+          required String accountNumber,
           required String last4,
           required String expiry,
           required String cardTheme,
@@ -230,16 +231,19 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
           final wp = (cardImagePath != null && cardImagePath.isNotEmpty)
               ? 'file:$cardImagePath'
               : (cardBackground == 'plain' ? null : cardBackground);
+          final cleanAccNo = accountNumber.replaceAll(RegExp(r'\D'), '');
           n.addAccount(
             Account(
               id: n.newId(),
               name: name,
               type: parseAccType(type),
               balance: balance,
+              accountNumber: cleanAccNo.isEmpty ? null : cleanAccNo,
               maskedNumber: last4.isEmpty ? null : last4,
               expiry: expiry.isEmpty ? null : expiry,
               cardTheme: cardTheme,
               cardWallpaper: wp,
+              bankCode: Account.inferBankCode(name),
             ),
           );
         };
@@ -250,6 +254,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
           required String name,
           required String type,
           required int balance,
+          required String accountNumber,
           required String last4,
           required String expiry,
           required String cardTheme,
@@ -266,6 +271,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
               : ((cardImagePath != null && cardImagePath.isNotEmpty)
                     ? 'file:$cardImagePath'
                     : (cardBackground == 'plain' ? null : cardBackground));
+          final cleanAccNo = accountNumber.replaceAll(RegExp(r'\D'), '');
           ref
               .read(financeProvider.notifier)
               .updateAccount(
@@ -276,6 +282,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
                   currency: old.currency,
                   balance: balance,
                   order: old.order,
+                  accountNumber: cleanAccNo.isEmpty ? null : cleanAccNo,
                   maskedNumber: last4.isEmpty ? null : last4,
                   expiry: expiry.isEmpty ? null : expiry,
                   cardTheme: cardTheme,
@@ -284,7 +291,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
                   lastReconciledAt: old.lastReconciledAt,
                   lastStatementEndDate: old.lastStatementEndDate,
                   ccMeta: old.ccMeta,
-                  bankCode: old.bankCode,
+                  bankCode: Account.inferBankCode(name) ?? old.bankCode,
                 ),
               );
         };

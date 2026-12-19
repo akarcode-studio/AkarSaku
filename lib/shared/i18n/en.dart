@@ -730,6 +730,13 @@ const enStrings = <String, String>{
   'Simpan Profil': 'Save Profile',
   'Keluar Akun?': 'Sign Out?',
   'Kamu akan keluar dari sesi cloud saat ini. Data tetap aman tersimpan di akun cloud kamu.': 'You will sign out of the current cloud session. Your data stays safely stored in your cloud account.',
+  'No. Rekening / Pocket ID (opsional)': 'Account No. / Pocket ID (optional)',
+  'Contoh: 1234567890': 'e.g. 1234567890',
+  'Dipakai untuk cocokkan otomatis saat impor e-statement PDF':
+      'Used to auto-match when importing PDF e-statements',
+  'Kantong Bank Jago': 'Bank Jago Pockets',
+  'Tambah Kantong': 'Add Pocket',
+  'Tambahkan kantong atau 4 kartu Jago kamu di sini agar tergabung rapi dalam satu tumpukan Bank Jago.': 'Add your Jago pockets or cards here to group them neatly in one Bank Jago stack.',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.
@@ -922,4 +929,6 @@ final enPatterns = <(RegExp, String)>[
   ),
   (RegExp(r'^Setor ke (.+)$'), r'Deposit to $1'),
   (RegExp(r'^([\d.,]+) Bulan$'), r'$1 Months'),
+  (RegExp(r'^Kantong Bank Jago \((\d+)\)$'), r'Bank Jago Pockets ($1)'),
+  (RegExp(r'^(.+) · (\d+) Kantong$'), r'$1 · $2 Pockets'),
 ];

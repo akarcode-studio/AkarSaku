@@ -133,6 +133,7 @@ class Account {
     this.currency = 'IDR',
     required this.balance,
     this.order = 0,
+    this.accountNumber,
     this.maskedNumber,
     this.expiry,
     this.cardTheme = 'emerald',
@@ -152,6 +153,9 @@ class Account {
   /// Saldo berjalan (satuan terkecil). Negatif untuk tagihan CC/utang.
   final int balance;
   final int order;
+
+  /// Nomor rekening bank / Pocket ID (dipakai mencocokkan e-statement PDF).
+  final String? accountNumber;
   final String? maskedNumber;
   final String? expiry;
   final String cardTheme;
@@ -168,10 +172,25 @@ class Account {
   /// Kode bank untuk impor e-statement (mis. `BCA`, `JAGO`).
   final String? bankCode;
 
+  /// Deteksi kode bank dari nama rekening (mis. "BCA Utama" → `BCA`).
+  static String? inferBankCode(String name) {
+    final u = name.toUpperCase();
+    if (u.contains('SEABANK') || u.contains('SEA BANK')) return 'SEABANK';
+    if (u.contains('SUPERBANK') || u.contains('SUPER BANK')) return 'SUPERBANK';
+    if (u.contains('JAGO')) return 'JAGO';
+    if (u.contains('JENIUS')) return 'JENIUS';
+    if (u.contains('MANDIRI')) return 'MANDIRI';
+    if (RegExp(r'\bBCA\b').hasMatch(u)) return 'BCA';
+    if (RegExp(r'\bBRI\b').hasMatch(u)) return 'BRI';
+    if (RegExp(r'\bBNI\b').hasMatch(u)) return 'BNI';
+    return null;
+  }
+
   Account copyWith({
     String? name,
     int? balance,
     int? order,
+    String? accountNumber,
     String? maskedNumber,
     String? expiry,
     String? cardTheme,
@@ -181,6 +200,7 @@ class Account {
     DateTime? lastReconciledAt,
     DateTime? lastStatementEndDate,
     CreditCardMeta? ccMeta,
+    String? bankCode,
   }) => Account(
     id: id,
     name: name ?? this.name,
@@ -188,6 +208,7 @@ class Account {
     currency: currency,
     balance: balance ?? this.balance,
     order: order ?? this.order,
+    accountNumber: accountNumber ?? this.accountNumber,
     maskedNumber: maskedNumber ?? this.maskedNumber,
     expiry: expiry ?? this.expiry,
     cardTheme: cardTheme ?? this.cardTheme,
@@ -198,7 +219,7 @@ class Account {
     lastReconciledAt: lastReconciledAt ?? this.lastReconciledAt,
     lastStatementEndDate: lastStatementEndDate ?? this.lastStatementEndDate,
     ccMeta: ccMeta ?? this.ccMeta,
-    bankCode: bankCode,
+    bankCode: bankCode ?? this.bankCode,
   );
 
   Map<String, Object?> toMap() => {
@@ -207,6 +228,7 @@ class Account {
     'currency': currency,
     'balance': balance,
     'order': order,
+    if (accountNumber != null) 'accountNumber': accountNumber,
     'maskedNumber': maskedNumber,
     'expiry': expiry,
     'cardTheme': cardTheme,
@@ -226,6 +248,7 @@ class Account {
     currency: (m['currency'] as String?) ?? 'IDR',
     balance: m['balance'] as int,
     order: (m['order'] as int?) ?? 0,
+    accountNumber: m['accountNumber'] as String?,
     maskedNumber: m['maskedNumber'] as String?,
     expiry: m['expiry'] as String?,
     cardTheme: (m['cardTheme'] as String?) ?? 'emerald',

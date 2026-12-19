@@ -23,13 +23,15 @@ class WalletCardModel {
   final String cardTheme;
   final String cardBackground; // 'plain', 'waves', 'grid', 'topo'
   final String? cardImagePath;
+  final String accountNumber;
+  final String? bankCode;
   final String rawLast4;
   final String rawExpiry;
   final bool isCreditCard;
   final int? rewardCapUsed;
   final int? rewardCapMax;
   final int? dueDaysLeft;
-  final List<Map<String, dynamic>>? pockets;
+  final List<WalletCardModel>? pocketCards;
 
   const WalletCardModel({
     required this.id,
@@ -44,13 +46,15 @@ class WalletCardModel {
     this.cardTheme = 'emerald',
     this.cardBackground = 'plain',
     this.cardImagePath,
+    this.accountNumber = '',
+    this.bankCode,
     this.rawLast4 = '',
     this.rawExpiry = '',
     this.isCreditCard = false,
     this.rewardCapUsed,
     this.rewardCapMax,
     this.dueDaysLeft,
-    this.pockets,
+    this.pocketCards,
   });
 }
 
@@ -215,6 +219,7 @@ class AkarSakuUiState extends ChangeNotifier {
     required String name,
     required String type,
     required int balance,
+    required String accountNumber,
     required String last4,
     required String expiry,
     required String cardTheme,
@@ -227,6 +232,7 @@ class AkarSakuUiState extends ChangeNotifier {
     required String name,
     required String type,
     required int balance,
+    required String accountNumber,
     required String last4,
     required String expiry,
     required String cardTheme,
@@ -366,11 +372,11 @@ class AkarSakuUiState extends ChangeNotifier {
   }
 
   static List<WalletCardModel> _mapWallets(List<Account> accounts) {
-    const multiPocketBanks = {'JAGO', 'SEABANK', 'SUPERBANK', 'JENIUS'};
+    const multiPocketBanks = {'JAGO'};
     final grouped = <String, List<Account>>{};
     final order = <String>[];
     for (final a in accounts) {
-      final code = a.bankCode?.toUpperCase();
+      final code = a.bankCode?.toUpperCase() ?? Account.inferBankCode(a.name);
       final key =
           (a.type == AccountType.bank &&
               code != null &&
@@ -387,52 +393,73 @@ class AkarSakuUiState extends ChangeNotifier {
     return [for (final k in order) _toCardModel(grouped[k]!)];
   }
 
-  static WalletCardModel _toCardModel(List<Account> list) {
-    final a = list.first;
-    final isGroup = list.length > 1;
-    final total = list.fold<int>(0, (s, x) => s + x.balance);
+  static WalletCardModel _toSingleModel(Account a) {
     final isCc = a.type == AccountType.creditCard;
     final wp = a.cardWallpaper;
     final imgPath = (wp != null && wp.startsWith('file:'))
         ? wp.substring(5)
         : null;
     final bgPattern = (wp == null || wp.startsWith('file:')) ? 'plain' : wp;
+    final inferredCode =
+        a.bankCode?.toUpperCase() ?? Account.inferBankCode(a.name);
     return WalletCardModel(
       id: a.id,
-      name: isGroup
-          ? '${a.bankCode ?? a.name} · ${list.length} Pocket'
-          : a.name,
-      subtitle: isGroup ? 'Grup Multi-Pocket Aktif' : a.type.label,
-      type: isGroup
-          ? 'pocket_group'
-          : (isCc
-                ? 'cc'
-                : (a.type == AccountType.ewallet
-                      ? 'ewallet'
-                      : (a.type == AccountType.cash ? 'cash' : 'bank'))),
+      name: a.name,
+      subtitle: a.type.label,
+      type: isCc
+          ? 'cc'
+          : (a.type == AccountType.ewallet
+                ? 'ewallet'
+                : (a.type == AccountType.cash ? 'cash' : 'bank')),
       maskedNumber: maskCardNumber(a.maskedNumber).isEmpty
-          ? '•••• ••••'
+          ? (a.accountNumber != null && a.accountNumber!.length >= 4
+                ? '•••• ${a.accountNumber!.substring(a.accountNumber!.length - 4)}'
+                : '•••• ••••')
           : maskCardNumber(a.maskedNumber),
       expiry: formatExpiry(a.expiry).isEmpty
           ? 'ACTIVE'
           : formatExpiry(a.expiry),
-      balance: isGroup ? total : a.balance,
+      balance: a.balance,
       completeness: a.completenessPct,
       gradient: _gradientForTheme(a.cardTheme),
       cardTheme: a.cardTheme,
       cardBackground: bgPattern,
       cardImagePath: imgPath,
+      accountNumber: a.accountNumber ?? '',
+      bankCode: inferredCode,
       rawLast4: a.maskedNumber ?? '',
       rawExpiry: a.expiry ?? '',
       isCreditCard: isCc,
       rewardCapUsed: a.ccMeta?.rewardEarnedThisMonth,
       rewardCapMax: a.ccMeta?.rewardCapMonthly,
       dueDaysLeft: a.ccMeta?.dueDate,
-      pockets: isGroup
-          ? [
-              for (final p in list) {'name': p.name, 'balance': p.balance},
-            ]
-          : null,
+    );
+  }
+
+  static WalletCardModel _toCardModel(List<Account> list) {
+    if (list.length == 1) return _toSingleModel(list.first);
+    final a = list.first;
+    final total = list.fold<int>(0, (s, x) => s + x.balance);
+    final single = _toSingleModel(a);
+    final code = single.bankCode ?? a.name;
+    return WalletCardModel(
+      id: a.id,
+      name: '$code · ${list.length} Kantong',
+      subtitle: 'Grup Multi-Pocket Aktif',
+      type: 'pocket_group',
+      maskedNumber: single.maskedNumber,
+      expiry: single.expiry,
+      balance: total,
+      completeness: a.completenessPct,
+      gradient: single.gradient,
+      cardTheme: single.cardTheme,
+      cardBackground: single.cardBackground,
+      cardImagePath: single.cardImagePath,
+      accountNumber: single.accountNumber,
+      bankCode: single.bankCode,
+      rawLast4: single.rawLast4,
+      rawExpiry: single.rawExpiry,
+      pocketCards: [for (final item in list) _toSingleModel(item)],
     );
   }
 

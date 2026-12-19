@@ -29,22 +29,37 @@ abstract final class ImportTargetResolver {
     return d.length >= 4 ? d.substring(d.length - 4) : null;
   }
 
-  /// Cari rekening yang cocok dengan bank (dan 4 digit terakhir bila ada).
+  /// Cari rekening yang cocok dengan bank dan nomor rekening (4 digit terakhir).
+  /// - Cocokkan `bankCode` ATAU nama bank (agar rekening manual tanpa `bankCode` tetap cocok).
+  /// - Cek `accountNumber` dulu, lalu `maskedNumber`.
+  /// - Bila rekening bank tsb belum punya nomor rekening sama sekali dan hanya 1, pakai itu.
+  /// - Bila semua rekening bank tsb punya nomor rekening BERBEDA → return null (buat baru otomatis).
   static Account? match(List<Account> accounts, ParsedStatement s) {
     final code = bankCodeOf(s.bank);
     final sameBank = [
       for (final a in accounts)
-        if (a.bankCode?.toUpperCase() == code) a,
+        if (a.type == AccountType.bank &&
+            ((a.bankCode?.toUpperCase() ?? Account.inferBankCode(a.name)) ==
+                code))
+          a,
     ];
     if (sameBank.isEmpty) return null;
     final last4 = _last4(s.accountNumberMasked);
     if (last4 != null) {
+      // 1. Cek kecocokan nomor rekening (`accountNumber`) terlebih dulu.
+      for (final a in sameBank) {
+        if (_last4(a.accountNumber) == last4) return a;
+      }
+      // 2. Fallback: cek 4 digit terakhir kartu (`maskedNumber`).
       for (final a in sameBank) {
         if (_last4(a.maskedNumber) == last4) return a;
       }
-      // Ada nomor rekening tapi tidak ada yang cocok → kemungkinan rekening
-      // lain di bank yang sama; pakai rekening tanpa nomor bila hanya satu.
-      final unnumbered = sameBank.where((a) => a.maskedNumber == null);
+      // 3. Jika ada rekening bank yang sama tapi belum diisi nomor rekeningnya
+      //    dan cuma satu → pakai rekening tersebut daripada membuat duplikat.
+      final unnumbered = sameBank.where(
+        (a) =>
+            _last4(a.accountNumber) == null && _last4(a.maskedNumber) == null,
+      );
       return unnumbered.length == 1 ? unnumbered.single : null;
     }
     return sameBank.length == 1 ? sameBank.single : null;
@@ -62,6 +77,7 @@ abstract final class ImportTargetResolver {
       type: AccountType.bank,
       balance: rupiah,
       bankCode: bankCodeOf(s.bank),
+      accountNumber: last4,
       maskedNumber: last4 == null ? null : '•••• $last4',
     );
   }

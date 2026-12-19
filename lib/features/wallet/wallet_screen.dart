@@ -531,7 +531,7 @@ class _ExpandedWalletDetail extends StatelessWidget {
                 onPressed: () => WalletEditorSheet.show(
                   context,
                   state: state,
-                  existing: wallet,
+                  existing: wallet.pocketCards?.first ?? wallet,
                 ),
                 icon: const Icon(Icons.edit_rounded, size: 16),
                 label: const Text(
@@ -692,54 +692,139 @@ class _ExpandedWalletDetail extends StatelessWidget {
             ),
           ),
 
-        // Grouped Multi-Pocket Panel khusus Bank Jago
-        if (wallet.pockets != null)
+        // Grouped Multi-Pocket Panel khusus Bank Jago (termasuk tombol + Tambah Kantong)
+        if (wallet.bankCode == 'JAGO' || wallet.pocketCards != null) ...[
+          const SizedBox(height: 10),
           BentoCard(
             palette: palette,
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Rincian 4 Pocket Bank Jago',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: palette.textPrimary,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      wallet.pocketCards != null
+                          ? 'Kantong Bank Jago (${wallet.pocketCards!.length})'
+                          : 'Kantong Bank Jago',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => WalletEditorSheet.show(
+                        context,
+                        state: state,
+                        presetName: 'Jago - ',
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.add_rounded,
+                              size: 14,
+                              color: palette.accent,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'Tambah Kantong',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: palette.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
-                ...wallet.pockets!.map(
-                  (pk) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          pk['name'] as String,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: palette.textSecondary,
-                          ),
+                if (wallet.pocketCards == null)
+                  Text(
+                    'Tambahkan kantong atau 4 kartu Jago kamu di sini agar tergabung rapi dalam satu tumpukan Bank Jago.',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: palette.textSecondary,
+                    ),
+                  )
+                else
+                  ...wallet.pocketCards!.map(
+                    (pk) => InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => WalletEditorSheet.show(
+                        context,
+                        state: state,
+                        existing: pk,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    pk.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: palette.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    pk.maskedNumber,
+                                    style: AkarFormat.tabularStyle.copyWith(
+                                      fontSize: 11,
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              AkarFormat.rupiah(
+                                pk.balance,
+                                masked: state.privacyMode,
+                              ),
+                              style: AkarFormat.tabularStyle.copyWith(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 16,
+                              color: palette.textMuted,
+                            ),
+                          ],
                         ),
-                        Text(
-                          AkarFormat.rupiah(
-                            pk['balance'] as int,
-                            masked: state.privacyMode,
-                          ),
-                          style: AkarFormat.tabularStyle.copyWith(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
+        ],
       ],
     );
   }
