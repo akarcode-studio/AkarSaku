@@ -329,10 +329,110 @@ class ProfileSettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 18),
+
+              // Akun & Data (Reset Data + Keluar)
+              _SectionTitle('AKUN & DATA', p),
+              BentoCard(
+                palette: p,
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.restart_alt_rounded,
+                        color: AkarSemanticColors.danger,
+                      ),
+                      title: const Text(
+                        'Reset Semua Data',
+                        style: TextStyle(
+                          color: AkarSemanticColors.danger,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Hapus seluruh rekening, mutasi, budget & tabungan (mulai dari 0)',
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
+                      ),
+                      onTap: () => _confirmReset(context, state, p),
+                    ),
+                    Divider(color: p.border, height: 1),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.logout_rounded,
+                        color: p.textSecondary,
+                      ),
+                      title: Text(
+                        'Keluar Akun',
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        state.userEmail.isEmpty
+                            ? 'Keluar dari sesi cloud saat ini'
+                            : state.userEmail,
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
+                      ),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        state.onSignOut?.call();
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Future<void> _confirmReset(
+    BuildContext context,
+    AkarSakuUiState state,
+    AkarPalette p,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: p.card,
+        title: Text(
+          'Reset Semua Data?',
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Seluruh rekening, transaksi, tagihan, budget, dan target tabungan di cloud akan dihapus permanen dan mulai dari 0.',
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AkarSemanticColors.danger,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ya, Reset ke 0'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await state.onResetAllData?.call();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Semua data berhasil direset ke 0'),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 }

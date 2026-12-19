@@ -14,12 +14,17 @@ class WalletCardModel {
   final String id;
   final String name;
   final String subtitle;
-  final String type; // 'cc', 'bank', 'pocket_group', 'ewallet'
+  final String type; // 'cc', 'bank', 'pocket_group', 'ewallet', 'cash'
   final String maskedNumber;
   final String expiry;
   final int balance;
   final int completeness; // 0-100%
   final List<Color> gradient;
+  final String cardTheme;
+  final String cardBackground; // 'plain', 'waves', 'grid', 'topo'
+  final String? cardImagePath;
+  final String rawLast4;
+  final String rawExpiry;
   final bool isCreditCard;
   final int? rewardCapUsed;
   final int? rewardCapMax;
@@ -36,11 +41,50 @@ class WalletCardModel {
     required this.balance,
     required this.completeness,
     required this.gradient,
+    this.cardTheme = 'emerald',
+    this.cardBackground = 'plain',
+    this.cardImagePath,
+    this.rawLast4 = '',
+    this.rawExpiry = '',
     this.isCreditCard = false,
     this.rewardCapUsed,
     this.rewardCapMax,
     this.dueDaysLeft,
     this.pockets,
+  });
+}
+
+class BudgetModel {
+  final String id;
+  final String categoryId;
+  final String title;
+  final int used;
+  final int limit;
+
+  const BudgetModel({
+    required this.id,
+    required this.categoryId,
+    required this.title,
+    required this.used,
+    required this.limit,
+  });
+}
+
+class GoalModel {
+  final String id;
+  final String title;
+  final int targetAmount;
+  final int currentAmount;
+  final int monthlyContribution;
+  final bool isEmergencyFund;
+
+  const GoalModel({
+    required this.id,
+    required this.title,
+    required this.targetAmount,
+    required this.currentAmount,
+    required this.monthlyContribution,
+    this.isEmergencyFund = false,
   });
 }
 
@@ -118,6 +162,7 @@ class AkarSakuUiState extends ChangeNotifier {
   int goalReserved = 0;
   int ccDebt = 0;
   int upcomingBills = 0;
+  int monthlyExpenseTotal = 0;
 
   // Simulator & Insights
   int cuttingPercent = 30;
@@ -128,6 +173,8 @@ class AkarSakuUiState extends ChangeNotifier {
   final List<WalletCardModel> wallets = [];
   final List<TransactionModel> transactions = [];
   final List<BillModel> bills = [];
+  final List<BudgetModel> budgets = [];
+  final List<GoalModel> goals = [];
 
   // Callbacks ke Riverpod / Firestore
   void Function({
@@ -139,6 +186,55 @@ class AkarSakuUiState extends ChangeNotifier {
   })?
   onAddQuickTransaction;
   void Function(String billId)? onMarkBillPaid;
+  void Function({
+    required String title,
+    required int amount,
+    required DateTime dueDate,
+  })?
+  onAddBill;
+  void Function(String billId)? onDeleteBill;
+  void Function({String? id, required String categoryId, required int limit})?
+  onUpsertBudget;
+  void Function(String budgetId)? onDeleteBudget;
+  void Function({
+    required String title,
+    required int targetAmount,
+    required int monthlyContribution,
+    bool isEmergencyFund,
+  })?
+  onAddGoal;
+  void Function({
+    required String goalId,
+    required int amount,
+    String? fromAccountId,
+  })?
+  onContributeGoal;
+  void Function(String goalId)? onDeleteGoal;
+  void Function({
+    required String name,
+    required String type,
+    required int balance,
+    required String last4,
+    required String expiry,
+    required String cardTheme,
+    required String cardBackground,
+    String? cardImagePath,
+  })?
+  onAddWallet;
+  void Function({
+    required String id,
+    required String name,
+    required String type,
+    required int balance,
+    required String last4,
+    required String expiry,
+    required String cardTheme,
+    required String cardBackground,
+    String? cardImagePath,
+    bool clearImage,
+  })?
+  onUpdateWallet;
+  void Function(String walletId)? onDeleteWallet;
   void Function({String? name, int? payday, String? income})? onUpdateProfile;
   void Function(String txId)? onDeleteTransaction;
   void Function({
@@ -183,6 +279,15 @@ class AkarSakuUiState extends ChangeNotifier {
         )
         .fold<int>(0, (s, t) => s + t.amount);
 
+    final now = DateTime.now();
+    final monthExpenses = fs.transactions.where(
+      (t) =>
+          t.type == TxType.expense &&
+          t.date.year == now.year &&
+          t.date.month == now.month,
+    );
+    monthlyExpenseTotal = monthExpenses.fold<int>(0, (s, t) => s + t.amount);
+
     // Map rekening → WalletCardModel (dengan Grouped Multi-Pocket)
     wallets
       ..clear()
@@ -221,6 +326,40 @@ class AkarSakuUiState extends ChangeNotifier {
           ),
       ]);
 
+    // Map budget nyata dari Firestore + pengeluaran aktual bulan ini per kategori
+    final spentByCategory = <String, int>{};
+    for (final t in monthExpenses) {
+      spentByCategory[t.categoryId] =
+          (spentByCategory[t.categoryId] ?? 0) + t.amount;
+    }
+    budgets
+      ..clear()
+      ..addAll([
+        for (final b in fs.budgets)
+          BudgetModel(
+            id: b.id,
+            categoryId: b.categoryId,
+            title: categoryById(b.categoryId).name,
+            used: spentByCategory[b.categoryId] ?? 0,
+            limit: b.limitAmount,
+          ),
+      ]);
+
+    // Map target tabungan (goals) nyata dari Firestore
+    goals
+      ..clear()
+      ..addAll([
+        for (final g in fs.goals)
+          GoalModel(
+            id: g.id,
+            title: g.title,
+            targetAmount: g.targetAmount,
+            currentAmount: g.currentAmount,
+            monthlyContribution: g.monthlyContribution,
+            isEmergencyFund: g.isEmergencyFund,
+          ),
+      ]);
+
     notifyListeners();
   }
 
@@ -251,6 +390,11 @@ class AkarSakuUiState extends ChangeNotifier {
     final isGroup = list.length > 1;
     final total = list.fold<int>(0, (s, x) => s + x.balance);
     final isCc = a.type == AccountType.creditCard;
+    final wp = a.cardWallpaper;
+    final imgPath = (wp != null && wp.startsWith('file:'))
+        ? wp.substring(5)
+        : null;
+    final bgPattern = (wp == null || wp.startsWith('file:')) ? 'plain' : wp;
     return WalletCardModel(
       id: a.id,
       name: isGroup
@@ -261,7 +405,9 @@ class AkarSakuUiState extends ChangeNotifier {
           ? 'pocket_group'
           : (isCc
                 ? 'cc'
-                : (a.type == AccountType.ewallet ? 'ewallet' : 'bank')),
+                : (a.type == AccountType.ewallet
+                      ? 'ewallet'
+                      : (a.type == AccountType.cash ? 'cash' : 'bank'))),
       maskedNumber: maskCardNumber(a.maskedNumber).isEmpty
           ? '•••• ••••'
           : maskCardNumber(a.maskedNumber),
@@ -271,6 +417,11 @@ class AkarSakuUiState extends ChangeNotifier {
       balance: isGroup ? total : a.balance,
       completeness: a.completenessPct,
       gradient: _gradientForTheme(a.cardTheme),
+      cardTheme: a.cardTheme,
+      cardBackground: bgPattern,
+      cardImagePath: imgPath,
+      rawLast4: a.maskedNumber ?? '',
+      rawExpiry: a.expiry ?? '',
       isCreditCard: isCc,
       rewardCapUsed: a.ccMeta?.rewardEarnedThisMonth,
       rewardCapMax: a.ccMeta?.rewardCapMonthly,

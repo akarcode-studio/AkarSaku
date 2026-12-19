@@ -626,10 +626,36 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return _persist(FinanceChange(upsertBudgets: [budget]));
   }
 
+  /// Hapus budget kategori.
+  Future<void> deleteBudget(String budgetId) {
+    state = state.copyWith(
+      budgets: state.budgets.where((b) => b.id != budgetId).toList(),
+    );
+    return _persist(FinanceChange(deleteBudgetIds: [budgetId]));
+  }
+
+  /// Hapus komitmen / tagihan rutin.
+  Future<void> deleteCommitment(String commitmentId) {
+    state = state.copyWith(
+      commitments: state.commitments
+          .where((c) => c.id != commitmentId)
+          .toList(),
+    );
+    return _persist(FinanceChange(deleteCommitmentIds: [commitmentId]));
+  }
+
   /// Tambah target tabungan / dana darurat baru.
   Future<void> addGoal(Goal goal) {
     state = state.copyWith(goals: [...state.goals, goal]);
     return _persist(FinanceChange(upsertGoals: [goal]));
+  }
+
+  /// Hapus target tabungan.
+  Future<void> deleteGoal(String goalId) {
+    state = state.copyWith(
+      goals: state.goals.where((g) => g.id != goalId).toList(),
+    );
+    return _persist(FinanceChange(deleteGoalIds: [goalId]));
   }
 
   /// Setor dana ke Goal (Pay Yourself First / nabung manual).

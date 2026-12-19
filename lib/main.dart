@@ -13,6 +13,9 @@ import 'features/capture/import/category_guesser.dart';
 import 'features/shell/akarsaku_shell.dart';
 import 'shared/i18n/app_text.dart' show AppLocaleScope;
 import 'shared/models/account.dart';
+import 'shared/models/budget.dart';
+import 'shared/models/commitment.dart';
+import 'shared/models/goal.dart';
 import 'shared/models/transaction.dart';
 import 'shared/models/user_profile.dart';
 import 'shared/providers/auth_providers.dart';
@@ -126,6 +129,165 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
 
     _uiState.onMarkBillPaid = (billId) {
       ref.read(financeProvider.notifier).markCommitmentPaid(billId);
+    };
+
+    _uiState.onAddBill =
+        ({
+          required String title,
+          required int amount,
+          required DateTime dueDate,
+        }) {
+          final n = ref.read(financeProvider.notifier);
+          n.addCommitment(
+            Commitment(
+              id: n.newId(),
+              title: title,
+              type: CommitmentType.bill,
+              amount: amount,
+              frequency: Frequency.monthly,
+              nextDueDate: dueDate,
+            ),
+          );
+        };
+
+    _uiState.onDeleteBill = (billId) {
+      ref.read(financeProvider.notifier).deleteCommitment(billId);
+    };
+
+    _uiState.onUpsertBudget =
+        ({String? id, required String categoryId, required int limit}) {
+          final n = ref.read(financeProvider.notifier);
+          n.upsertBudget(
+            Budget(
+              id: id ?? n.newId(),
+              categoryId: categoryId,
+              limitAmount: limit,
+            ),
+          );
+        };
+
+    _uiState.onDeleteBudget = (budgetId) {
+      ref.read(financeProvider.notifier).deleteBudget(budgetId);
+    };
+
+    _uiState.onAddGoal =
+        ({
+          required String title,
+          required int targetAmount,
+          required int monthlyContribution,
+          bool isEmergencyFund = false,
+        }) {
+          final n = ref.read(financeProvider.notifier);
+          n.addGoal(
+            Goal(
+              id: n.newId(),
+              title: title,
+              targetAmount: targetAmount,
+              currentAmount: 0,
+              monthlyContribution: monthlyContribution,
+              isEmergencyFund: isEmergencyFund,
+            ),
+          );
+        };
+
+    _uiState.onContributeGoal =
+        ({required String goalId, required int amount, String? fromAccountId}) {
+          ref
+              .read(financeProvider.notifier)
+              .contributeGoal(
+                goalId: goalId,
+                amount: amount,
+                fromAccountId: fromAccountId,
+              );
+        };
+
+    _uiState.onDeleteGoal = (goalId) {
+      ref.read(financeProvider.notifier).deleteGoal(goalId);
+    };
+
+    AccountType parseAccType(String t) => switch (t) {
+      'cc' => AccountType.creditCard,
+      'ewallet' => AccountType.ewallet,
+      'cash' => AccountType.cash,
+      _ => AccountType.bank,
+    };
+
+    _uiState.onAddWallet =
+        ({
+          required String name,
+          required String type,
+          required int balance,
+          required String last4,
+          required String expiry,
+          required String cardTheme,
+          required String cardBackground,
+          String? cardImagePath,
+        }) {
+          final n = ref.read(financeProvider.notifier);
+          final wp = (cardImagePath != null && cardImagePath.isNotEmpty)
+              ? 'file:$cardImagePath'
+              : (cardBackground == 'plain' ? null : cardBackground);
+          n.addAccount(
+            Account(
+              id: n.newId(),
+              name: name,
+              type: parseAccType(type),
+              balance: balance,
+              maskedNumber: last4.isEmpty ? null : last4,
+              expiry: expiry.isEmpty ? null : expiry,
+              cardTheme: cardTheme,
+              cardWallpaper: wp,
+            ),
+          );
+        };
+
+    _uiState.onUpdateWallet =
+        ({
+          required String id,
+          required String name,
+          required String type,
+          required int balance,
+          required String last4,
+          required String expiry,
+          required String cardTheme,
+          required String cardBackground,
+          String? cardImagePath,
+          bool clearImage = false,
+        }) {
+          final fs = ref.read(financeProvider);
+          final found = fs.accounts.where((a) => a.id == id);
+          if (found.isEmpty) return;
+          final old = found.first;
+          final wp = clearImage
+              ? (cardBackground == 'plain' ? null : cardBackground)
+              : ((cardImagePath != null && cardImagePath.isNotEmpty)
+                    ? 'file:$cardImagePath'
+                    : (cardBackground == 'plain' ? null : cardBackground));
+          ref
+              .read(financeProvider.notifier)
+              .updateAccount(
+                Account(
+                  id: old.id,
+                  name: name,
+                  type: parseAccType(type),
+                  currency: old.currency,
+                  balance: balance,
+                  order: old.order,
+                  maskedNumber: last4.isEmpty ? null : last4,
+                  expiry: expiry.isEmpty ? null : expiry,
+                  cardTheme: cardTheme,
+                  cardWallpaper: wp,
+                  completenessPct: old.completenessPct,
+                  lastReconciledAt: old.lastReconciledAt,
+                  lastStatementEndDate: old.lastStatementEndDate,
+                  ccMeta: old.ccMeta,
+                  bankCode: old.bankCode,
+                ),
+              );
+        };
+
+    _uiState.onDeleteWallet = (walletId) {
+      ref.read(financeProvider.notifier).deleteAccount(walletId);
     };
 
     _uiState.onDeleteTransaction = (txId) {

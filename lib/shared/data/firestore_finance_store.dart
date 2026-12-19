@@ -161,6 +161,9 @@ class FirestoreFinanceStore {
         ),
       );
     }
+    for (final id in c.deleteCommitmentIds) {
+      ops.add((b) => b.delete(_col('commitments').doc(id)));
+    }
     for (final bItem in c.upsertBudgets) {
       ops.add(
         (b) => b.set(
@@ -169,10 +172,16 @@ class FirestoreFinanceStore {
         ),
       );
     }
+    for (final id in c.deleteBudgetIds) {
+      ops.add((b) => b.delete(_col('budgets').doc(id)));
+    }
     for (final g in c.upsertGoals) {
       ops.add(
         (b) => b.set(_col('goals').doc(g.id), FirestoreCodec.encode(g.toMap())),
       );
+    }
+    for (final id in c.deleteGoalIds) {
+      ops.add((b) => b.delete(_col('goals').doc(id)));
     }
     final written = c.upsertAccounts.map((a) => a.id).toSet();
     for (final e in c.balanceDeltas.entries) {

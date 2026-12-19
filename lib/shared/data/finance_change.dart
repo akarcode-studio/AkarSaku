@@ -16,8 +16,11 @@ class FinanceChange {
     this.upsertTransactions = const [],
     this.deleteTransactionIds = const [],
     this.upsertCommitments = const [],
+    this.deleteCommitmentIds = const [],
     this.upsertBudgets = const [],
+    this.deleteBudgetIds = const [],
     this.upsertGoals = const [],
+    this.deleteGoalIds = const [],
     this.balanceDeltas = const {},
     this.profile,
   });
@@ -28,8 +31,11 @@ class FinanceChange {
   final List<TransactionRecord> upsertTransactions;
   final List<String> deleteTransactionIds;
   final List<Commitment> upsertCommitments;
+  final List<String> deleteCommitmentIds;
   final List<Budget> upsertBudgets;
+  final List<String> deleteBudgetIds;
   final List<Goal> upsertGoals;
+  final List<String> deleteGoalIds;
 
   /// Perubahan saldo per akun — ditulis sebagai `FieldValue.increment`
   /// agar aman dari race antar perangkat.
@@ -42,8 +48,11 @@ class FinanceChange {
       upsertTransactions.isEmpty &&
       deleteTransactionIds.isEmpty &&
       upsertCommitments.isEmpty &&
+      deleteCommitmentIds.isEmpty &&
       upsertBudgets.isEmpty &&
+      deleteBudgetIds.isEmpty &&
       upsertGoals.isEmpty &&
+      deleteGoalIds.isEmpty &&
       balanceDeltas.isEmpty &&
       profile == null;
 }
