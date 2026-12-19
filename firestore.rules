@@ -42,14 +42,17 @@ service cloud.firestore {
     }
 
     function validAccount(d) {
-      return d.keys().hasOnly(['name', 'type', 'currency', 'balance', 'order', 'maskedNumber',
-                               'expiry', 'cardTheme', 'cardWallpaper', 'completenessPct',
-                               'lastReconciledAt', 'lastStatementEndDate', 'ccMeta', 'bankCode'])
+      return d.keys().hasOnly(['name', 'type', 'currency', 'balance', 'order', 'accountNumber',
+                               'maskedNumber', 'expiry', 'cardTheme', 'cardWallpaper',
+                               'completenessPct', 'lastReconciledAt', 'lastStatementEndDate',
+                               'ccMeta', 'bankCode'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 60
         && d.type in ['bank', 'ewallet', 'cash', 'credit_card', 'debt']
         && isCurrency(d.currency)
         && d.balance is int
         && d.order is int
+        && (!('accountNumber' in d) || d.accountNumber == null
+            || (d.accountNumber is string && d.accountNumber.size() <= 30))
         && (!('maskedNumber' in d) || d.maskedNumber == null
             || (d.maskedNumber is string && d.maskedNumber.size() <= 20))
         && (!('expiry' in d) || d.expiry == null
