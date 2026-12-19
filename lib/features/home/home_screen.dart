@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../shared/i18n/app_text.dart';
@@ -138,17 +140,27 @@ class HomeScreen extends StatelessWidget {
                         ),
                         border: Border.all(color: p.accent, width: 2),
                       ),
+                      clipBehavior: Clip.antiAlias,
                       alignment: Alignment.center,
-                      child: Text(
-                        state.userName.isNotEmpty
-                            ? state.userName[0].toUpperCase()
-                            : 'A',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
-                      ),
+                      child:
+                          state.avatarPath != null &&
+                              File(state.avatarPath!).existsSync()
+                          ? Image.file(
+                              File(state.avatarPath!),
+                              width: 40,
+                              height: 40,
+                              fit: BoxFit.cover,
+                            )
+                          : Text(
+                              state.userName.isNotEmpty
+                                  ? state.userName[0].toUpperCase()
+                                  : 'A',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
                     ),
                     Positioned(
                       right: -2,

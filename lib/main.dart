@@ -80,6 +80,9 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
   @override
   void initState() {
     super.initState();
+    _uiState.avatarPath = ref
+        .read(sharedPreferencesProvider)
+        .getString('profile_avatar_path');
     _wireCallbacks();
   }
 
@@ -343,6 +346,15 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
               incomeType: nextIncome,
             ),
           );
+    };
+
+    _uiState.onUpdateAvatarPath = (path) {
+      final prefs = ref.read(sharedPreferencesProvider);
+      if (path == null || path.isEmpty) {
+        prefs.remove('profile_avatar_path');
+      } else {
+        prefs.setString('profile_avatar_path', path);
+      }
     };
 
     _uiState.onSignOut = () => signOutAll(ref.read(firebaseAuthProvider));

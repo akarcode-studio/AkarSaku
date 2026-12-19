@@ -1,13 +1,15 @@
-import 'package:cupertino_ui/cupertino_ui.dart' hide Text;
-import 'package:material_ui/material_ui.dart' hide Text;
+import 'dart:io';
 
-import '../../shared/i18n/app_text.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' hide Text;
+import 'package:file_picker/file_picker.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
 import '../../core/widgets/bento_card.dart';
-import 'changelog_screen.dart';
+import '../../shared/i18n/app_text.dart';
 import 'about_screen.dart';
+import 'changelog_screen.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
   final AkarSakuUiState state;
@@ -34,67 +36,170 @@ class ProfileSettingsScreen extends StatelessWidget {
               ),
             ),
             iconTheme: IconThemeData(color: p.textPrimary),
+            actions: [
+              IconButton(
+                tooltip: context.str('Keluar Akun'),
+                onPressed: () => _confirmSignOut(context, state, p),
+                icon: const Icon(
+                  Icons.logout_rounded,
+                  color: AkarSemanticColors.danger,
+                ),
+              ),
+            ],
           ),
           body: ListView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
             children: [
-              // Profile Card
+              // Profile Card (tappable untuk Edit Profil & ganti Foto)
               BentoCard(
                 palette: p,
-                child: Row(
+                child: Column(
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF10B981), Color(0xFF0B3C2D)],
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => _pickProfilePhoto(context, state),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 60,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFF10B981),
+                                      Color(0xFF0B3C2D),
+                                    ],
+                                  ),
+                                  border: Border.all(color: p.accent, width: 2),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                alignment: Alignment.center,
+                                child:
+                                    state.avatarPath != null &&
+                                        File(state.avatarPath!).existsSync()
+                                    ? Image.file(
+                                        File(state.avatarPath!),
+                                        width: 60,
+                                        height: 60,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Text(
+                                        (state.userName.isNotEmpty
+                                                ? state.userName[0]
+                                                : 'A')
+                                            .toUpperCase(),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                              ),
+                              Positioned(
+                                right: -2,
+                                bottom: -2,
+                                child: Container(
+                                  width: 22,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    color: p.accent,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: p.card, width: 2),
+                                  ),
+                                  child: Icon(
+                                    Icons.camera_alt_rounded,
+                                    size: 11,
+                                    color: p.onAccent,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        border: Border.all(color: p.accent, width: 2),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        state.userName[0].toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                state.userName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                state.userEmail.isEmpty
+                                    ? 'Akun Cloud Aktif'
+                                    : state.userEmail,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: p.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Penghasilan: ${state.incomeType} · Gajian tgl ${state.paydayDate}',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: p.accent,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            state.userName,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: p.textPrimary,
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            onPressed: () =>
+                                _showEditProfileSheet(context, state, p),
+                            icon: const Icon(Icons.edit_rounded, size: 16),
+                            label: const Text(
+                              'Edit Profil',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                          Text(
-                            state.userEmail,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: p.textSecondary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AkarSemanticColors.danger,
+                              side: BorderSide(
+                                color: AkarSemanticColors.danger.withValues(
+                                  alpha: 0.45,
+                                ),
+                              ),
+                            ),
+                            onPressed: () => _confirmSignOut(context, state, p),
+                            icon: const Icon(Icons.logout_rounded, size: 16),
+                            label: const Text(
+                              'Keluar Akun',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Penghasilan: ${state.incomeType} · Gajian tgl ${state.paydayDate}',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: p.accent,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -391,6 +496,316 @@ class ProfileSettingsScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _pickProfilePhoto(
+    BuildContext context,
+    AkarSakuUiState state,
+  ) async {
+    try {
+      final files = await FilePicker.pickFiles(type: FileType.image);
+      final path = files.isEmpty ? null : files.first.path;
+      if (path != null && path.isNotEmpty) {
+        state.updateProfile(photoPath: path);
+      }
+    } on Object {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal membuka galeri foto'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _showEditProfileSheet(
+    BuildContext context,
+    AkarSakuUiState state,
+    AkarPalette p,
+  ) async {
+    final nameCtrl = TextEditingController(text: state.userName);
+    final paydayCtrl = TextEditingController(text: '${state.paydayDate}');
+    String selectedIncome = state.incomeType;
+    String? draftPhoto = state.avatarPath;
+    bool clearPhoto = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final hasPhoto =
+              draftPhoto != null &&
+              draftPhoto!.isNotEmpty &&
+              File(draftPhoto!).existsSync();
+          return Container(
+            decoration: BoxDecoration(
+              color: p.card,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              border: Border.all(color: p.border),
+            ),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: p.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Edit Profil',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Foto Profil
+                  Row(
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF10B981), Color(0xFF0B3C2D)],
+                          ),
+                          border: Border.all(color: p.accent, width: 2),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        alignment: Alignment.center,
+                        child: hasPhoto
+                            ? Image.file(
+                                File(draftPhoto!),
+                                width: 64,
+                                height: 64,
+                                fit: BoxFit.cover,
+                              )
+                            : Text(
+                                (nameCtrl.text.trim().isNotEmpty
+                                        ? nameCtrl.text.trim()[0]
+                                        : 'A')
+                                    .toUpperCase(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                      ),
+                      const SizedBox(width: 14),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final files = await FilePicker.pickFiles(
+                                type: FileType.image,
+                              );
+                              final path = files.isEmpty
+                                  ? null
+                                  : files.first.path;
+                              if (path != null && path.isNotEmpty) {
+                                setModalState(() {
+                                  draftPhoto = path;
+                                  clearPhoto = false;
+                                });
+                              }
+                            },
+                            icon: const Icon(
+                              Icons.photo_library_rounded,
+                              size: 16,
+                            ),
+                            label: Text(hasPhoto ? 'Ganti Foto' : 'Pilih Foto'),
+                          ),
+                          if (hasPhoto)
+                            TextButton(
+                              onPressed: () => setModalState(() {
+                                draftPhoto = null;
+                                clearPhoto = true;
+                              }),
+                              child: const Text(
+                                'Hapus Foto',
+                                style: TextStyle(
+                                  color: AkarSemanticColors.danger,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Nama
+                  TextField(
+                    controller: nameCtrl,
+                    onChanged: (_) => setModalState(() {}),
+                    style: TextStyle(color: p.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: ctx.str('Nama Lengkap'),
+                      filled: true,
+                      fillColor: p.cardElevated,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Email (info akun cloud login)
+                  TextField(
+                    enabled: false,
+                    controller: TextEditingController(
+                      text: state.userEmail.isEmpty ? '-' : state.userEmail,
+                    ),
+                    style: TextStyle(color: p.textSecondary),
+                    decoration: InputDecoration(
+                      labelText: ctx.str('Email Akun (Google / Cloud)'),
+                      filled: true,
+                      fillColor: p.cardElevated.withValues(alpha: 0.6),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Tanggal Gajian
+                  TextField(
+                    controller: paydayCtrl,
+                    keyboardType: TextInputType.number,
+                    style: TextStyle(color: p.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: ctx.str('Tanggal Gajian (1-31)'),
+                      filled: true,
+                      fillColor: p.cardElevated,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Tipe Penghasilan
+                  Text(
+                    'Tipe Penghasilan',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: p.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    children: ['Tetap', 'Campuran', 'Tidak Tentu'].map((inc) {
+                      return ChoiceChip(
+                        label: Text(inc),
+                        selected: selectedIncome == inc,
+                        onSelected: (_) =>
+                            setModalState(() => selectedIncome = inc),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.onAccent,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () {
+                        final name = nameCtrl.text.trim();
+                        final payday = int.tryParse(paydayCtrl.text.trim());
+                        state.updateProfile(
+                          name: name.isEmpty ? null : name,
+                          payday: payday,
+                          income: selectedIncome,
+                          photoPath: clearPhoto ? null : draftPhoto,
+                          clearPhoto: clearPhoto,
+                        );
+                        Navigator.pop(ctx);
+                      },
+                      child: const Text(
+                        'Simpan Profil',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _confirmSignOut(
+    BuildContext context,
+    AkarSakuUiState state,
+    AkarPalette p,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: p.card,
+        title: Text(
+          'Keluar Akun?',
+          style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Kamu akan keluar dari sesi cloud saat ini. Data tetap aman tersimpan di akun cloud kamu.',
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AkarSemanticColors.danger,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (context.mounted) Navigator.of(context).pop();
+    state.onSignOut?.call();
   }
 
   Future<void> _confirmReset(

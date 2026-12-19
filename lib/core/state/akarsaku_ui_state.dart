@@ -151,6 +151,7 @@ class AkarSakuUiState extends ChangeNotifier {
   // Profile & Income settings (disinkronkan dari Firestore UserProfile)
   String userName = 'Kamu';
   String userEmail = '';
+  String? avatarPath;
   int avatarIndex = 0;
   int paydayDate = 25;
   String incomeType = 'Tetap';
@@ -236,6 +237,7 @@ class AkarSakuUiState extends ChangeNotifier {
   onUpdateWallet;
   void Function(String walletId)? onDeleteWallet;
   void Function({String? name, int? payday, String? income})? onUpdateProfile;
+  void Function(String? path)? onUpdateAvatarPath;
   void Function(String txId)? onDeleteTransaction;
   void Function({
     required String id,
@@ -539,11 +541,25 @@ class AkarSakuUiState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateProfile({String? name, int? avatar, int? payday, String? income}) {
+  void updateProfile({
+    String? name,
+    int? avatar,
+    int? payday,
+    String? income,
+    String? photoPath,
+    bool clearPhoto = false,
+  }) {
     if (name != null && name.trim().isNotEmpty) userName = name.trim();
     if (avatar != null) avatarIndex = avatar;
     if (payday != null) paydayDate = payday.clamp(1, 31);
     if (income != null) incomeType = income;
+    if (clearPhoto) {
+      avatarPath = null;
+      onUpdateAvatarPath?.call(null);
+    } else if (photoPath != null) {
+      avatarPath = photoPath;
+      onUpdateAvatarPath?.call(photoPath);
+    }
     onUpdateProfile?.call(name: name, payday: payday, income: income);
     notifyListeners();
   }

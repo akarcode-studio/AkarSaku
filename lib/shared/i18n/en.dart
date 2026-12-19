@@ -722,6 +722,14 @@ const enStrings = <String, String>{
   '0 Bulan': '0 Months',
   'Dihitung otomatis dari saldo likuid dibagi pengeluaran bulan ini.': 'Calculated automatically from liquid balance divided by this month’s spending.',
   'Catat saldo rekening & pengeluaran bulan ini untuk menghitung ketahanan dana daruratmu.': 'Add account balances & this month’s expenses to calculate your emergency fund runway.',
+  'Akun Cloud Aktif': 'Active Cloud Account',
+  'Edit Profil': 'Edit Profile',
+  'Nama Lengkap': 'Full Name',
+  'Email Akun (Google / Cloud)': 'Account Email (Google / Cloud)',
+  'Tanggal Gajian (1-31)': 'Payday Date (1-31)',
+  'Simpan Profil': 'Save Profile',
+  'Keluar Akun?': 'Sign Out?',
+  'Kamu akan keluar dari sesi cloud saat ini. Data tetap aman tersimpan di akun cloud kamu.': 'You will sign out of the current cloud session. Your data stays safely stored in your cloud account.',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.

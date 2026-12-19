@@ -1,13 +1,12 @@
-import 'package:material_ui/material_ui.dart' hide Text;
-
-import '../../shared/i18n/app_text.dart';
-
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
-import '../../core/widgets/frosted_surface.dart';
 import '../../core/widgets/formatters.dart';
+import '../../core/widgets/frosted_surface.dart';
+import '../../shared/i18n/app_text.dart';
+import 'capture_bottom_sheet.dart';
 
 class CaptureSheet extends StatefulWidget {
   final AkarSakuUiState state;
@@ -21,14 +20,10 @@ class CaptureSheet extends StatefulWidget {
 
 class _CaptureSheetState extends State<CaptureSheet> {
   late int _tab;
-  String _amountText = '35000';
+  String _amountText = '0';
   bool _isExpense = true;
   String _selectedCategory = 'Makan';
-
-  // PDF Import flow: 0 = pick, 1 = password prompt, 2 = parsing, 3 = staging review
-  int _pdfStep = 0;
-  final TextEditingController _pdfPassCtrl = TextEditingController();
-  bool _showReadyAccordion = false;
+  String? _selectedWalletName;
 
   final List<Map<String, dynamic>> _quickCats = const [
     {'label': 'Makan', 'icon': Icons.restaurant_rounded},
@@ -42,12 +37,9 @@ class _CaptureSheetState extends State<CaptureSheet> {
   void initState() {
     super.initState();
     _tab = widget.initialTab;
-  }
-
-  @override
-  void dispose() {
-    _pdfPassCtrl.dispose();
-    super.dispose();
+    if (widget.state.wallets.isNotEmpty) {
+      _selectedWalletName = widget.state.wallets.first.name;
+    }
   }
 
   void _pressKey(String key) {
@@ -67,12 +59,6 @@ class _CaptureSheetState extends State<CaptureSheet> {
     });
   }
 
-  Future<void> _startParsing() async {
-    setState(() => _pdfStep = 2);
-    await Future.delayed(const Duration(milliseconds: 1100));
-    if (mounted) setState(() => _pdfStep = 3);
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = widget.state.palette;
@@ -89,13 +75,14 @@ class _CaptureSheetState extends State<CaptureSheet> {
         18,
         12,
         18,
-        MediaQuery.of(context).viewInsets.bottom + 24,
+        MediaQuery.of(context).viewInsets.bottom +
+            MediaQuery.of(context).padding.bottom +
+            18,
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Drag Handle
             Container(
               width: 40,
               height: 4,
@@ -159,7 +146,31 @@ class _CaptureSheetState extends State<CaptureSheet> {
                   color: p.textPrimary,
                 ),
               ),
-              const SizedBox(height: 14),
+              if (widget.state.wallets.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 34,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: widget.state.wallets.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) {
+                      final w = widget.state.wallets[i];
+                      final sel =
+                          (_selectedWalletName ??
+                              widget.state.wallets.first.name) ==
+                          w.name;
+                      return ChoiceChip(
+                        label: Text(w.name),
+                        selected: sel,
+                        onSelected: (_) =>
+                            setState(() => _selectedWalletName = w.name),
+                      );
+                    },
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
 
               // 5 Kategori Tersering (1-Tap)
               SizedBox(
@@ -278,7 +289,11 @@ class _CaptureSheetState extends State<CaptureSheet> {
                           widget.state.addQuickTransaction(
                             title: _selectedCategory,
                             category: _selectedCategory,
-                            accountName: 'BCA Tahapan',
+                            accountName:
+                                _selectedWalletName ??
+                                (widget.state.wallets.isNotEmpty
+                                    ? widget.state.wallets.first.name
+                                    : 'Dompet Utama'),
                             amount: amountInt,
                             isExpense: _isExpense,
                           );
@@ -291,217 +306,9 @@ class _CaptureSheetState extends State<CaptureSheet> {
                 ),
               ),
             ] else ...[
-              // TAB B: IMPOR E-STATEMENT PDF (On-Device + Password Prompt + Review by Exception)
-              if (_pdfStep == 0) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: p.cardElevated,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: p.accent.withValues(alpha: 0.35)),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.upload_file_rounded,
-                        size: 38,
-                        color: p.accent,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Unggah e-Statement PDF / CSV',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: p.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'BCA · BRI · Mandiri · BNI · SeaBank · Superbank · Jenius · Bank Jago',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: p.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: p.accent,
-                          foregroundColor: p.onAccent,
-                        ),
-                        onPressed: () => setState(() => _pdfStep = 1),
-                        icon: const Icon(Icons.lock_open_rounded, size: 18),
-                        label: const Text('Simulasi PDF BCA Terkunci'),
-                      ),
-                    ],
-                  ),
-                ),
-              ] else if (_pdfStep == 1) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'PDF Terkunci Password (On-Device)',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: p.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Password hanya dipakai di perangkat untuk membuka file dan tidak pernah disimpan.',
-                  style: TextStyle(fontSize: 12, color: p.textSecondary),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _pdfPassCtrl,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    hintText: context.str('Tanggal lahir (DDMMYYYY)'),
-                    filled: true,
-                    fillColor: p.cardElevated,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () => _pdfPassCtrl.text = '15081998',
-                      child: const Text('Isi Demo: 15081998'),
-                    ),
-                    const Spacer(),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: p.onAccent,
-                      ),
-                      onPressed: _startParsing,
-                      child: const Text('Buka & Parse'),
-                    ),
-                  ],
-                ),
-              ] else if (_pdfStep == 2) ...[
-                const SizedBox(height: 16),
-                CircularProgressIndicator(color: p.accent),
-                const SizedBox(height: 14),
-                Text(
-                  '✓ Format BCA terdeteksi\n✓ Validasi Saldo Awal & Akhir cocok\n✓ Cek 3 lapis anti-duplikat...',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    height: 1.6,
-                    color: p.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ] else ...[
-                // Staging Review by Exception
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AkarSemanticColors.safe.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Text(
-                    '✓ Saldo Awal & Akhir Valid · 14 Transaksi terbaca',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: AkarSemanticColors.safe,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'PERLU TINJAUAN (2)',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: AkarSemanticColors.warning,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _ReviewRow(
-                  title: 'QRIS WARUNG KOPI',
-                  badge: 'Tebakan: Kopi',
-                  amount: '-Rp 32.000',
-                  palette: p,
-                ),
-                const SizedBox(height: 6),
-                _ReviewRow(
-                  title: 'Kopi Kenangan',
-                  badge: 'Gabung Duplikat ✓',
-                  amount: '-Rp 28.000',
-                  palette: p,
-                ),
-                const SizedBox(height: 10),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    'Siap Simpan / Terverifikasi (12)',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: p.textPrimary,
-                    ),
-                  ),
-                  trailing: Icon(
-                    _showReadyAccordion ? Icons.expand_less : Icons.expand_more,
-                    color: p.textSecondary,
-                  ),
-                  onTap: () => setState(
-                    () => _showReadyAccordion = !_showReadyAccordion,
-                  ),
-                ),
-                if (_showReadyAccordion)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      '12 transaksi sudah otomatis cocok dengan kamus kategorimu dan transfer antar rekening telah dipasangkan.',
-                      style: TextStyle(fontSize: 12, color: p.textSecondary),
-                    ),
-                  ),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: p.accent,
-                      foregroundColor: p.onAccent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            '14 mutasi BCA berhasil diimpor & diverifikasi!',
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'Konfirmasi Semua (14)',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-              ],
+              // TAB B: IMPOR E-STATEMENT PDF NYATA (8 Bank, Syncfusion PDF on-device,
+              // Password prompt, Anti-Duplikat Fingerprint, & StagingReviewScreen)
+              const SizedBox(height: 360, child: ImportTab()),
             ],
           ],
         ),
@@ -545,66 +352,6 @@ class _TabPill extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReviewRow extends StatelessWidget {
-  final String title;
-  final String badge;
-  final String amount;
-  final AkarPalette palette;
-
-  const _ReviewRow({
-    required this.title,
-    required this.badge,
-    required this.amount,
-    required this.palette,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: palette.cardElevated,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: palette.textPrimary,
-                  ),
-                ),
-                Text(
-                  badge,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: palette.accent,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            amount,
-            style: AkarFormat.tabularStyle.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: palette.textPrimary,
-            ),
-          ),
-        ],
       ),
     );
   }

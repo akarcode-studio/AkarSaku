@@ -2,6 +2,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'app_tokens.dart';
 
 enum AkarAccent {
   emerald('Emerald', Color(0xFF10B981), Color(0xFF0B3C2D)),
@@ -96,6 +97,7 @@ class AkarSakuTheme {
         surface: isDark ? const Color(0xFF121A17) : Colors.white,
       ),
       splashFactory: InkSparkle.splashFactory,
+      extensions: [isDark ? AkarColors.dark : AkarColors.light],
     );
     return base.copyWith(
       textTheme: AppTheme.useGoogleFonts
