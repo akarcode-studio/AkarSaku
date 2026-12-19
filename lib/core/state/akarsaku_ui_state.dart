@@ -1,0 +1,460 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/today/domain/daily_allowance_service.dart';
+import '../../shared/data/default_categories.dart';
+import '../../shared/data/finance_state.dart';
+import '../../shared/models/account.dart';
+import '../../shared/models/transaction.dart';
+import '../../shared/models/user_profile.dart';
+import '../theme/akarsaku_theme.dart';
+import '../utils/card_number.dart';
+import '../utils/date_helpers.dart';
+
+class WalletCardModel {
+  final String id;
+  final String name;
+  final String subtitle;
+  final String type; // 'cc', 'bank', 'pocket_group', 'ewallet'
+  final String maskedNumber;
+  final String expiry;
+  final int balance;
+  final int completeness; // 0-100%
+  final List<Color> gradient;
+  final bool isCreditCard;
+  final int? rewardCapUsed;
+  final int? rewardCapMax;
+  final int? dueDaysLeft;
+  final List<Map<String, dynamic>>? pockets;
+
+  const WalletCardModel({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.type,
+    required this.maskedNumber,
+    required this.expiry,
+    required this.balance,
+    required this.completeness,
+    required this.gradient,
+    this.isCreditCard = false,
+    this.rewardCapUsed,
+    this.rewardCapMax,
+    this.dueDaysLeft,
+    this.pockets,
+  });
+}
+
+class TransactionModel {
+  final String id;
+  final String title;
+  final String category;
+  final String accountName;
+  final int amount; // negative for expense, positive for income
+  final String dateLabel;
+  final bool verified;
+  final bool isTransferPair;
+  final IconData icon;
+
+  const TransactionModel({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.accountName,
+    required this.amount,
+    required this.dateLabel,
+    required this.verified,
+    this.isTransferPair = false,
+    required this.icon,
+  });
+}
+
+class BillModel {
+  final String id;
+  final String title;
+  final String dueLabel;
+  final int amount;
+  bool isPaid;
+
+  BillModel({
+    required this.id,
+    required this.title,
+    required this.dueLabel,
+    required this.amount,
+    this.isPaid = false,
+  });
+}
+
+/// Bridge state UI AkarSaku v1.6.0 yang terhubung 100% ke data nyata
+/// Cloud Firestore (`akarsaku`) melalui Riverpod `FinanceNotifier`.
+class AkarSakuUiState extends ChangeNotifier {
+  // Visual & Personalization
+  bool isDark = true;
+  AkarAccent accent = AkarAccent.emerald;
+  AkarAmbient ambient = AkarAmbient.aurora;
+  AkarDensity density = AkarDensity.comfortable;
+  String language = 'ID';
+  bool privacyMode = false;
+  bool biometricLock = false;
+  bool autoFxRate = true;
+  bool showUsd = false;
+  bool isSynced = true;
+
+  // Edge-case / modal states
+  bool deficitMode = false;
+  bool showNudge = true;
+  bool isSheetOpen = false;
+
+  // Profile & Income settings (disinkronkan dari Firestore UserProfile)
+  String userName = 'Kamu';
+  String userEmail = '';
+  int avatarIndex = 0;
+  int paydayDate = 25;
+  String incomeType = 'Tetap';
+  int daysToPayday = 1;
+
+  // Core Financials (disinkronkan dari Firestore; mulai bersih dari 0)
+  int spentToday = 0;
+  int totalBalance = 0;
+  int goalReserved = 0;
+  int ccDebt = 0;
+  int upcomingBills = 0;
+
+  // Simulator & Insights
+  int cuttingPercent = 30;
+  int installmentPrice = 6000000;
+  int installmentTenor = 6;
+
+  // Data nyata dari Firestore (mulai kosong / 0)
+  final List<WalletCardModel> wallets = [];
+  final List<TransactionModel> transactions = [];
+  final List<BillModel> bills = [];
+
+  // Callbacks ke Riverpod / Firestore
+  void Function({
+    required String title,
+    required String category,
+    required String accountName,
+    required int amount,
+    required bool isExpense,
+  })?
+  onAddQuickTransaction;
+  void Function(String billId)? onMarkBillPaid;
+  void Function({String? name, int? payday, String? income})? onUpdateProfile;
+  void Function(String txId)? onDeleteTransaction;
+  VoidCallback? onSignOut;
+  Future<void> Function()? onResetAllData;
+
+  /// Sinkronkan seluruh snapshot nyata dari Firestore `FinanceState` ke UI.
+  void syncFromFinance(
+    FinanceState fs,
+    DailyAllowance allowance, {
+    String? email,
+    bool synced = true,
+  }) {
+    isSynced = synced;
+    userName = fs.profile.displayName;
+    if (email != null) userEmail = email;
+    paydayDate = fs.profile.paydayDate;
+    incomeType = switch (fs.profile.incomeType) {
+      IncomeType.fixed => 'Tetap',
+      IncomeType.mixed => 'Campuran',
+      IncomeType.irregular => 'Tidak Tentu',
+    };
+    daysToPayday = allowance.daysUntilPayday;
+    totalBalance = allowance.liquidBalance;
+    goalReserved = allowance.goalAllocation;
+    ccDebt = allowance.creditCardDue;
+    upcomingBills = allowance.commitmentsDue;
+    deficitMode = fs.accounts.isNotEmpty && allowance.isDeficit;
+
+    final today = DateHelpers.dateOnly(DateTime.now());
+    spentToday = fs.transactions
+        .where(
+          (t) =>
+              t.type == TxType.expense && DateHelpers.dateOnly(t.date) == today,
+        )
+        .fold<int>(0, (s, t) => s + t.amount);
+
+    // Map rekening → WalletCardModel (dengan Grouped Multi-Pocket)
+    wallets
+      ..clear()
+      ..addAll(_mapWallets(fs.sortedAccounts));
+
+    // Map mutasi → TransactionModel
+    transactions
+      ..clear()
+      ..addAll([
+        for (final tx in fs.recentTransactions.take(60))
+          TransactionModel(
+            id: tx.id,
+            title: tx.title,
+            category: categoryById(tx.categoryId).name,
+            accountName: fs.accountById(tx.accountId)?.name ?? 'Rekening',
+            amount: tx.signedAmount(),
+            dateLabel: _formatTxDate(tx.date, today),
+            verified: tx.isVerifiedByPdf,
+            isTransferPair: tx.pairedTransferId != null,
+            icon: categoryIcon(tx.categoryId),
+          ),
+      ]);
+
+    // Map tagihan → BillModel
+    bills
+      ..clear()
+      ..addAll([
+        for (final c in fs.commitments)
+          BillModel(
+            id: c.id,
+            title: c.title,
+            dueLabel:
+                '${c.nextDueDate.day}/${c.nextDueDate.month}/${c.nextDueDate.year}',
+            amount: c.amount,
+            isPaid: c.isPaidThisCycle,
+          ),
+      ]);
+
+    notifyListeners();
+  }
+
+  static List<WalletCardModel> _mapWallets(List<Account> accounts) {
+    const multiPocketBanks = {'JAGO', 'SEABANK', 'SUPERBANK', 'JENIUS'};
+    final grouped = <String, List<Account>>{};
+    final order = <String>[];
+    for (final a in accounts) {
+      final code = a.bankCode?.toUpperCase();
+      final key =
+          (a.type == AccountType.bank &&
+              code != null &&
+              multiPocketBanks.contains(code))
+          ? 'group:$code'
+          : 'single:${a.id}';
+      if (!grouped.containsKey(key)) {
+        order.add(key);
+        grouped[key] = [];
+      }
+      grouped[key]!.add(a);
+    }
+
+    return [for (final k in order) _toCardModel(grouped[k]!)];
+  }
+
+  static WalletCardModel _toCardModel(List<Account> list) {
+    final a = list.first;
+    final isGroup = list.length > 1;
+    final total = list.fold<int>(0, (s, x) => s + x.balance);
+    final isCc = a.type == AccountType.creditCard;
+    return WalletCardModel(
+      id: a.id,
+      name: isGroup
+          ? '${a.bankCode ?? a.name} · ${list.length} Pocket'
+          : a.name,
+      subtitle: isGroup ? 'Grup Multi-Pocket Aktif' : a.type.label,
+      type: isGroup
+          ? 'pocket_group'
+          : (isCc
+                ? 'cc'
+                : (a.type == AccountType.ewallet ? 'ewallet' : 'bank')),
+      maskedNumber: maskCardNumber(a.maskedNumber).isEmpty
+          ? '•••• ••••'
+          : maskCardNumber(a.maskedNumber),
+      expiry: formatExpiry(a.expiry).isEmpty
+          ? 'ACTIVE'
+          : formatExpiry(a.expiry),
+      balance: isGroup ? total : a.balance,
+      completeness: a.completenessPct,
+      gradient: _gradientForTheme(a.cardTheme),
+      isCreditCard: isCc,
+      rewardCapUsed: a.ccMeta?.rewardEarnedThisMonth,
+      rewardCapMax: a.ccMeta?.rewardCapMonthly,
+      dueDaysLeft: a.ccMeta?.dueDate,
+      pockets: isGroup
+          ? [
+              for (final p in list) {'name': p.name, 'balance': p.balance},
+            ]
+          : null,
+    );
+  }
+
+  static List<Color> _gradientForTheme(String theme) => switch (theme) {
+    'ocean' => const [Color(0xFF0F2942), Color(0xFF1D4ED8)],
+    'sunset' => const [Color(0xFF431407), Color(0xFFEA580C)],
+    'midnight' => const [Color(0xFF1E1B4B), Color(0xFF4F46E5)],
+    'gold' => const [Color(0xFF3B1F0B), Color(0xFFD97706)],
+    'slate' => const [Color(0xFF1E293B), Color(0xFF475569)],
+    _ => const [Color(0xFF0B3C2D), Color(0xFF0F766E)],
+  };
+
+  static String _formatTxDate(DateTime dt, DateTime today) {
+    final d = DateHelpers.dateOnly(dt);
+    final hhmm =
+        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    if (d == today) return 'Hari ini · $hhmm';
+    if (d == today.subtract(const Duration(days: 1))) return 'Kemarin · $hhmm';
+    return '${dt.day}/${dt.month} · $hhmm';
+  }
+
+  double get reserveRate {
+    if (incomeType == 'Tetap') return 0.10;
+    if (incomeType == 'Tidak Tentu') return 0.20;
+    return 0.15;
+  }
+
+  /// Rumus Jatah Harian dengan proteksi Mode Defisit (tidak pernah tampil angka minus).
+  int get dailyAllowance {
+    if (deficitMode) return 0;
+    final unpaidBills = bills
+        .where((b) => !b.isPaid)
+        .fold<int>(0, (s, b) => s + b.amount);
+    final rawPool = totalBalance - goalReserved - ccDebt - unpaidBills;
+    if (rawPool <= 0) return 0;
+    final afterReserve = (rawPool * (1 - reserveRate)).round();
+    final perDay = (afterReserve / (daysToPayday < 1 ? 1 : daysToPayday))
+        .round();
+    return (perDay - spentToday).clamp(0, 999999999);
+  }
+
+  int get dailyAllowanceCap {
+    if (deficitMode) return 0;
+    final unpaidBills = bills
+        .where((b) => !b.isPaid)
+        .fold<int>(0, (s, b) => s + b.amount);
+    final rawPool = totalBalance - goalReserved - ccDebt - unpaidBills;
+    if (rawPool <= 0) return 0;
+    return ((rawPool * (1 - reserveRate)) /
+            (daysToPayday < 1 ? 1 : daysToPayday))
+        .round();
+  }
+
+  AkarPalette get palette =>
+      AkarPalette(isDark: isDark, accentOption: accent, density: density);
+
+  void toggleTheme() {
+    isDark = !isDark;
+    notifyListeners();
+  }
+
+  void setAccent(AkarAccent value) {
+    accent = value;
+    notifyListeners();
+  }
+
+  void setAmbient(AkarAmbient value) {
+    ambient = value;
+    notifyListeners();
+  }
+
+  void setDensity(AkarDensity value) {
+    density = value;
+    notifyListeners();
+  }
+
+  void setLanguage(String value) {
+    language = value;
+    notifyListeners();
+  }
+
+  void togglePrivacy() {
+    privacyMode = !privacyMode;
+    notifyListeners();
+  }
+
+  void toggleDeficitMode() {
+    deficitMode = !deficitMode;
+    notifyListeners();
+  }
+
+  void dismissNudge() {
+    showNudge = false;
+    notifyListeners();
+  }
+
+  void setSheetOpen(bool open) {
+    if (isSheetOpen != open) {
+      isSheetOpen = open;
+      notifyListeners();
+    }
+  }
+
+  void toggleShowUsd() {
+    showUsd = !showUsd;
+    notifyListeners();
+  }
+
+  void updateProfile({String? name, int? avatar, int? payday, String? income}) {
+    if (name != null && name.trim().isNotEmpty) userName = name.trim();
+    if (avatar != null) avatarIndex = avatar;
+    if (payday != null) paydayDate = payday.clamp(1, 31);
+    if (income != null) incomeType = income;
+    onUpdateProfile?.call(name: name, payday: payday, income: income);
+    notifyListeners();
+  }
+
+  void markBillPaid(String id) {
+    final idx = bills.indexWhere((b) => b.id == id);
+    if (idx < 0) return;
+    bills[idx].isPaid = !bills[idx].isPaid;
+    onMarkBillPaid?.call(id);
+    notifyListeners();
+  }
+
+  void addQuickTransaction({
+    required String title,
+    required String category,
+    required String accountName,
+    required int amount,
+    required bool isExpense,
+    IconData icon = Icons.receipt_long_rounded,
+  }) {
+    final signedAmount = isExpense ? -amount.abs() : amount.abs();
+    transactions.insert(
+      0,
+      TransactionModel(
+        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+        title: title,
+        category: category,
+        accountName: accountName,
+        amount: signedAmount,
+        dateLabel: 'Baru saja',
+        verified: false,
+        icon: icon,
+      ),
+    );
+    if (isExpense) {
+      spentToday += amount.abs();
+      totalBalance -= amount.abs();
+    } else {
+      totalBalance += amount.abs();
+    }
+    onAddQuickTransaction?.call(
+      title: title,
+      category: category,
+      accountName: accountName,
+      amount: amount.abs(),
+      isExpense: isExpense,
+    );
+    notifyListeners();
+  }
+
+  TransactionModel removeTransactionAt(int index) {
+    final removed = transactions.removeAt(index);
+    onDeleteTransaction?.call(removed.id);
+    notifyListeners();
+    return removed;
+  }
+
+  void insertTransactionAt(int index, TransactionModel tx) {
+    transactions.insert(index, tx);
+    notifyListeners();
+  }
+
+  void updateCuttingPercent(int pct) {
+    cuttingPercent = pct;
+    notifyListeners();
+  }
+
+  void updateInstallmentSim({int? price, int? tenor}) {
+    if (price != null) installmentPrice = price;
+    if (tenor != null) installmentTenor = tenor;
+    notifyListeners();
+  }
+}

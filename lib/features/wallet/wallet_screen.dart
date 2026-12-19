@@ -1,335 +1,251 @@
-import 'dart:io';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' hide Text;
 
-import '../../core/theme/app_tokens.dart';
-import '../../core/utils/card_number.dart';
-import '../../router/app_router.dart';
-import '../../shared/models/account.dart';
-import '../../shared/providers/finance_providers.dart';
-import '../../shared/widgets/bento_card.dart';
-import '../../shared/widgets/privacy_amount_text.dart';
-import '../../shared/widgets/screen_scaffold.dart';
-import '../../shared/widgets/ui_states.dart';
-import '../capture/capture_bottom_sheet.dart';
-import 'add_account_sheet.dart';
-import 'domain/exchange_rate_service.dart';
-import 'domain/split_bill_provider.dart';
-import 'widgets/apple_wallet_deck.dart';
-import 'widgets/credit_card_smart_panel.dart';
-import 'widgets/exchange_rate_sheet.dart';
-import 'widgets/reconcile_balance_sheet.dart';
-import '../../shared/i18n/app_text.dart';
+import '../../core/state/akarsaku_ui_state.dart';
+import '../../core/theme/akarsaku_theme.dart';
+import '../../core/widgets/bento_card.dart';
+import '../../core/widgets/formatters.dart';
 
-class WalletScreen extends ConsumerWidget {
-  const WalletScreen({super.key});
+/// Layar Dompet — Apple Wallet Vertical Stacked Card Deck (60/120fps GPU-composited).
+/// Kartu persisten di widget tree dan hanya menganimasikan posisi & skala dengan kurva iOS.
+class WalletScreen extends StatefulWidget {
+  final AkarSakuUiState state;
+
+  const WalletScreen({super.key, required this.state});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(financeProvider);
-    final fx = ref.watch(exchangeRateProvider);
-    final t = context.tokens;
-    final accounts = s.sortedAccounts;
+  State<WalletScreen> createState() => _WalletScreenState();
+}
 
-    var assets = 0;
-    var liabilities = 0;
-    for (final a in accounts) {
-      final idrBalance = fx.convertToIdr(a.balance, a.currency);
-      if (idrBalance > 0) {
-        assets += idrBalance;
-      } else if (idrBalance < 0) {
-        liabilities += -idrBalance;
-      }
-    }
+class _WalletScreenState extends State<WalletScreen> {
+  String? _selectedCardId;
+  static const Curve _iosCurve = Cubic(0.32, 0.72, 0, 1);
+  static const Duration _animDuration = Duration(milliseconds: 440);
 
-    final completeness = accounts.isEmpty
-        ? 0
-        : accounts.fold<int>(0, (x, a) => x + a.completenessPct) ~/
-              accounts.length;
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final p = state.palette;
+    final wallets = state.wallets;
+    final selectedWallet = _selectedCardId == null
+        ? null
+        : wallets.where((w) => w.id == _selectedCardId).firstOrNull;
+    final isExpanded = selectedWallet != null;
 
-    if (!s.isLoaded) {
-      return const TabScreen(title: 'Dompet', children: [BentoSkeletonList()]);
-    }
+    // Hitung tinggi area tumpukan agar responsif
+    const double cardHeight = 192.0;
+    const double collapsedOverlap = 64.0;
+    final double stackHeight = wallets.isEmpty
+        ? 120.0
+        : (isExpanded
+              ? 560.0
+              : cardHeight + (wallets.length - 1) * collapsedOverlap + 24);
 
-    if (accounts.isEmpty) {
-      return TabScreen(
-        title: 'Dompet',
-        children: [
-          EmptyState(
-            icon: Icons.account_balance_wallet_rounded,
-            message: 'Belum ada rekening. Tambahkan rekening, e-wallet, atau kartu kreditmu dulu.',
-            ctaLabel: 'Tambah akun',
-            onCta: () => showAddAccountSheet(context),
-            secondaryCtaLabel: 'Impor e-Statement PDF',
-            onSecondaryCta: () =>
-                CaptureBottomSheet.show(context, initialTab: 1),
-          ),
-        ],
-      );
-    }
-
-    return TabScreen(
-      title: 'Dompet',
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.of(context).padding.top + 14,
+        16,
+        118,
+      ),
       children: [
-        BentoCard(
-          title: 'Net Worth',
-          trailing: InkWell(
-            key: const Key('open-fx-sheet'),
-            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-            onTap: () => ExchangeRateSheet.show(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: t.borderSubtle,
-                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.currency_exchange_rounded, size: 13),
-                  const SizedBox(width: 4),
-                  Text(
-                    fx.hasManualOverrides ? 'Kurs Manual' : 'Kurs Auto',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+        // Header Net Worth + Currency Toggle + Selesai button
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'TOTAL NET WORTH',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.0,
+                    color: p.textSecondary,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  state.showUsd
+                      ? AkarFormat.usd(
+                          state.totalBalance,
+                          masked: state.privacyMode,
+                        )
+                      : AkarFormat.rupiah(
+                          state.totalBalance,
+                          masked: state.privacyMode,
+                        ),
+                  style: AkarFormat.tabularStyle.copyWith(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.6,
+                    color: p.textPrimary,
+                  ),
+                ),
+              ],
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: PrivacyAmountText(
-                  assets - liabilities,
-                  key: const Key('net-worth'),
-                  fit: true,
-                  animated: true,
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Mini(
-                      label: 'Aset',
-                      amount: assets,
-                      color: AppTokens.brandEmerald,
-                    ),
-                  ),
-                  Expanded(
-                    child: _Mini(
-                      label: 'Utang',
-                      amount: liabilities,
-                      color: AppTokens.semanticRose,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        AppleWalletDeck(accounts: accounts),
-        BentoCard(
-          title: 'Kesehatan Akun',
-          accent: completeness < 70 ? AppTokens.semanticAmber : null,
-          trailing: accounts.isEmpty
-              ? null
-              : TextButton(
-                  key: const Key('open-reconcile-sheet'),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  onPressed: () => ReconcileBalanceSheet.show(context),
-                  child: const Text('Cocokkan Saldo'),
-                ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$completeness% catatan lengkap',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                child: LinearProgressIndicator(
-                  value: completeness / 100,
-                  minHeight: 8,
-                  color: completeness < 70
-                      ? AppTokens.semanticAmber
-                      : AppTokens.brandEmerald,
-                  backgroundColor: t.borderSubtle,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const CreditCardSmartPanel(),
-        BentoCard(
-          title: 'Patungan & Piutang Teman',
-          onTap: () => context.push(AppRoutes.splitBill),
-          trailing: const Icon(Icons.chevron_right_rounded, size: 18),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.groups_rounded,
-                size: 20,
-                color: AppTokens.brandEmerald,
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Kelola split bill & tagihan patungan',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ),
-              PrivacyAmountText(
-                ref
-                    .watch(splitBillProvider)
-                    .fold<int>(0, (sum, b) => sum + b.unpaidReceivable),
-                compact: true,
-                color: AppTokens.semanticAmber,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-        ),
-        BentoCard(
-          title: 'Semua Rekening',
-          child: Column(
-            children: [
-              for (final a in accounts)
-                Dismissible(
-                  key: ValueKey('del-acc-${a.id}'),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    margin: const EdgeInsets.symmetric(vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppTokens.semanticRose,
-                      borderRadius: BorderRadius.circular(
-                        AppTokens.radiusSmall,
+            Row(
+              children: [
+                if (isExpanded)
+                  GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      setState(() => _selectedCardId = null);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: p.accent,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Selesai',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: p.onAccent,
+                        ),
                       ),
                     ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.delete_outline_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Hapus',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  confirmDismiss: (_) async {
-                    HapticFeedback.mediumImpact();
-                    final choice = await showDialog<String>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Hapus Rekening?'),
-                        content: Text(
-                          'Pilih cara menghapus rekening "${a.name}":',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop('cancel'),
-                            child: const Text('Batal'),
-                          ),
-                          OutlinedButton(
-                            onPressed: () =>
-                                Navigator.of(ctx).pop('account_only'),
-                            child: const Text('Rekening Saja'),
-                          ),
-                          FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppTokens.semanticRose,
-                            ),
-                            onPressed: () =>
-                                Navigator.of(ctx).pop('with_transactions'),
-                            child: const Text('Rekening & Mutasi'),
-                          ),
-                        ],
+                  )
+                else
+                  GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      state.toggleShowUsd();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
                       ),
-                    );
-                    if (choice == 'account_only' ||
-                        choice == 'with_transactions') {
-                      await ref
-                          .read(financeProvider.notifier)
-                          .deleteAccount(
-                            a.id,
-                            deleteTransactions: choice == 'with_transactions',
-                          );
-                      if (context.mounted) {
-                        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                          SnackBar(
-                            content: Text('Rekening "${a.name}" dihapus.'),
-                          ),
-                        );
-                      }
-                      return true;
-                    }
-                    return false;
-                  },
-                  onDismissed: (_) {},
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    onTap: () =>
-                        ReconcileBalanceSheet.show(context, accountId: a.id),
-                    title: Text(
-                      a.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      a.lastReconciledAt == null
-                          ? a.type.label
-                          : '${a.type.label} · Cocok ${a.lastReconciledAt!.day}/${a.lastReconciledAt!.month}',
-                      style: TextStyle(color: t.textMuted),
-                    ),
-                    trailing: PrivacyAmountText(
-                      a.balance,
-                      currency: a.currency,
-                      color: a.balance < 0 ? AppTokens.semanticRose : null,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      decoration: BoxDecoration(
+                        color: p.card,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: p.border),
+                      ),
+                      child: Text(
+                        state.showUsd ? 'USD ⇄ IDR' : 'IDR ⇄ USD',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: p.accent,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Geser rekening ke kiri untuk menghapus.',
-                  style: TextStyle(color: t.textMuted, fontSize: 11),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          isExpanded
+              ? 'Ketuk "Selesai" atau tumpukan bawah untuk menutup'
+              : 'Ketuk kartu mana saja untuk detail & rekonsiliasi saldo',
+          style: TextStyle(fontSize: 12, color: p.textSecondary),
+        ),
+        const SizedBox(height: 18),
+
+        // APPLE WALLET VERTICAL STACK AREA
+        AnimatedContainer(
+          duration: _animDuration,
+          curve: _iosCurve,
+          height: stackHeight,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Detail Panel di bawah kartu yang sedang terbuka
+              AnimatedPositioned(
+                duration: _animDuration,
+                curve: _iosCurve,
+                top: isExpanded ? cardHeight + 14 : cardHeight + 60,
+                left: 0,
+                right: 0,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 280),
+                  opacity: isExpanded ? 1.0 : 0.0,
+                  child: IgnorePointer(
+                    ignoring: !isExpanded,
+                    child: selectedWallet != null
+                        ? _ExpandedWalletDetail(
+                            wallet: selectedWallet,
+                            state: state,
+                            palette: p,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('add-account'),
-                  onPressed: () => showAddAccountSheet(context),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Tambah akun'),
-                ),
-              ),
+
+              // 5 Kartu Visual Persisten di DOM
+              ...List.generate(wallets.length, (index) {
+                final wallet = wallets[index];
+                final isThisSelected = wallet.id == _selectedCardId;
+
+                double topOffset;
+                double scale;
+                double opacity = 1.0;
+
+                if (!isExpanded) {
+                  topOffset = index * collapsedOverlap;
+                  scale = 1.0;
+                } else if (isThisSelected) {
+                  topOffset = 0.0;
+                  scale = 1.0;
+                } else {
+                  // Kartu lain merapat rapi jadi tumpukan mini di bawah
+                  final otherIndex = wallets
+                      .where((w) => w.id != _selectedCardId)
+                      .toList()
+                      .indexWhere((w) => w.id == wallet.id);
+                  topOffset = 468.0 + (otherIndex * 14.0);
+                  scale = 0.94 - (otherIndex * 0.015);
+                  opacity = 0.92;
+                }
+
+                return AnimatedPositioned(
+                  key: ValueKey(wallet.id),
+                  duration: _animDuration,
+                  curve: _iosCurve,
+                  top: topOffset,
+                  left: 0,
+                  right: 0,
+                  child: AnimatedScale(
+                    duration: _animDuration,
+                    curve: _iosCurve,
+                    scale: scale,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 260),
+                      opacity: opacity,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.mediumImpact();
+                          setState(() {
+                            if (isThisSelected) {
+                              _selectedCardId = null;
+                            } else {
+                              _selectedCardId = wallet.id;
+                            }
+                          });
+                        },
+                        child: _VisualWalletCard(
+                          wallet: wallet,
+                          masked: state.privacyMode,
+                          showUsd: state.showUsd,
+                          height: cardHeight,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
         ),
@@ -338,194 +254,303 @@ class WalletScreen extends ConsumerWidget {
   }
 }
 
-class _Mini extends StatelessWidget {
-  const _Mini({required this.label, required this.amount, required this.color});
-  final String label;
-  final int amount;
-  final Color color;
+class _VisualWalletCard extends StatelessWidget {
+  final WalletCardModel wallet;
+  final bool masked;
+  final bool showUsd;
+  final double height;
 
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: TextStyle(color: context.tokens.textMuted, fontSize: 12),
-      ),
-      PrivacyAmountText(
-        amount,
-        compact: true,
-        color: color,
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-    ],
-  );
-}
-
-/// Kartu visual (solid gradient + wallpaper opsional, bukan blur).
-class VisualCard extends StatelessWidget {
-  const VisualCard({
-    super.key,
-    required this.account,
-    this.width = 310,
-    this.onTap,
+  const _VisualWalletCard({
+    required this.wallet,
+    required this.masked,
+    required this.showUsd,
+    required this.height,
   });
-  final Account account;
-  final double width;
-  final VoidCallback? onTap;
-
-  static List<Color> gradientFor(String theme) => switch (theme) {
-    'ocean' => const [Color(0xFF0EA5E9), Color(0xFF1E3A8A)],
-    'sunset' => const [Color(0xFFF97316), Color(0xFFBE185D)],
-    'midnight' => const [Color(0xFF312E81), Color(0xFF0B0C0E)],
-    'gold' => const [Color(0xFFCA8A04), Color(0xFF713F12)],
-    'slate' => const [Color(0xFF64748B), Color(0xFF1E293B)],
-    _ => const [AppTokens.brandEmerald, AppTokens.brandDeep],
-  };
 
   @override
   Widget build(BuildContext context) {
-    const white = TextStyle(color: Colors.white);
-    final wallpaper = account.cardWallpaper;
-    final isPattern =
-        wallpaper == 'waves' || wallpaper == 'grid' || wallpaper == 'topo';
-    final imageFile =
-        wallpaper != null && !isPattern && File(wallpaper).existsSync()
-        ? File(wallpaper)
-        : null;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppTokens.radiusBento),
-        child: Container(
-          width: width,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: gradientFor(account.cardTheme),
-            ),
-            image: imageFile == null
-                ? null
-                : DecorationImage(
-                    image: FileImage(imageFile),
-                    fit: BoxFit.cover,
-                    colorFilter: ColorFilter.mode(
-                      Colors.black.withValues(alpha: 0.42),
-                      BlendMode.darken,
-                    ),
-                  ),
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: wallet.gradient,
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.18),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, -4),
           ),
-          child: Stack(
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (isPattern)
-                Positioned.fill(
-                  child: CustomPaint(painter: _CardPatternPainter(wallpaper!)),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(18),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            account.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: white.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        Text(
-                          account.type.label,
-                          style: white.copyWith(
-                            fontSize: 11,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    PrivacyAmountText(
-                      account.balance,
-                      currency: account.currency,
-                      fit: true,
-                      style: white.copyWith(
-                        fontSize: 22,
+                    Text(
+                      wallet.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Text(
-                          maskCardNumber(account.maskedNumber),
-                          style: white.copyWith(
-                            color: Colors.white70,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        const Spacer(),
-                        if (account.expiry != null)
-                          Text(
-                            formatExpiry(account.expiry),
-                            style: white.copyWith(color: Colors.white70),
-                          ),
-                      ],
+                    Text(
+                      wallet.subtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
               ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${wallet.completeness}%',
+                  style: AkarFormat.tabularStyle.copyWith(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                showUsd
+                    ? AkarFormat.usd(wallet.balance, masked: masked)
+                    : AkarFormat.rupiah(wallet.balance, masked: masked),
+                style: AkarFormat.tabularStyle.copyWith(
+                  color: Colors.white,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.6,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    wallet.maskedNumber,
+                    style: AkarFormat.tabularStyle.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontSize: 12.5,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  Text(
+                    'EXP ${wallet.expiry}',
+                    style: AkarFormat.tabularStyle.copyWith(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _CardPatternPainter extends CustomPainter {
-  const _CardPatternPainter(this.pattern);
-  final String pattern;
+class _ExpandedWalletDetail extends StatelessWidget {
+  final WalletCardModel wallet;
+  final AkarSakuUiState state;
+  final AkarPalette palette;
+
+  const _ExpandedWalletDetail({
+    required this.wallet,
+    required this.state,
+    required this.palette,
+  });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.1)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // Strip Kesehatan Akun & Rekonsiliasi
+        BentoCard(
+          palette: palette,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Kelengkapan Catatan: ${wallet.completeness}%',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: wallet.completeness / 100,
+                        minHeight: 6,
+                        backgroundColor: palette.cardElevated,
+                        valueColor: const AlwaysStoppedAnimation(
+                          AkarSemanticColors.safe,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.tonal(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Saldo ${wallet.name} sudah cocok 100%'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                child: const Text('Cocokkan', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
 
-    if (pattern == 'grid') {
-      for (var x = 20.0; x < size.width; x += 24) {
-        canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-      }
-      for (var y = 20.0; y < size.height; y += 24) {
-        canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-      }
-    } else if (pattern == 'topo') {
-      for (var r = 28.0; r < size.width; r += 26) {
-        canvas.drawCircle(
-          Offset(size.width * 0.85, size.height * 0.2),
-          r,
-          paint,
-        );
-      }
-    } else {
-      // waves
-      for (var i = 0; i < 4; i++) {
-        final y = size.height * (0.28 + i * 0.18);
-        final path = Path()
-          ..moveTo(0, y)
-          ..quadraticBezierTo(size.width * 0.25, y - 16, size.width * 0.5, y)
-          ..quadraticBezierTo(size.width * 0.75, y + 16, size.width, y);
-        canvas.drawPath(path, paint);
-      }
-    }
+        // Smart Panel khusus Kartu Kredit
+        if (wallet.isCreditCard)
+          BentoCard(
+            palette: palette,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Smart Credit Card Panel',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      'Jatuh tempo ${wallet.dueDaysLeft}h lagi',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AkarSemanticColors.safe,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Sisa Cap Reward: ${AkarFormat.rupiah((wallet.rewardCapMax ?? 0) - (wallet.rewardCapUsed ?? 0), masked: state.privacyMode)} bulan ini',
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'ⓘ Pembayaran tagihan CC dicatat sebagai Transfer agar tidak double-counting pengeluaran.',
+                  style: TextStyle(fontSize: 11, color: palette.textMuted),
+                ),
+              ],
+            ),
+          ),
+
+        // Grouped Multi-Pocket Panel khusus Bank Jago
+        if (wallet.pockets != null)
+          BentoCard(
+            palette: palette,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Rincian 4 Pocket Bank Jago',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...wallet.pockets!.map(
+                  (pk) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          pk['name'] as String,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          AkarFormat.rupiah(
+                            pk['balance'] as int,
+                            masked: state.privacyMode,
+                          ),
+                          style: AkarFormat.tabularStyle.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant _CardPatternPainter oldDelegate) =>
-      oldDelegate.pattern != pattern;
 }

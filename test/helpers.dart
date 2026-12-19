@@ -1,4 +1,4 @@
-import 'package:akarsaku/app.dart';
+import 'package:akarsaku/main.dart';
 import 'package:akarsaku/core/theme/app_theme.dart';
 import 'package:akarsaku/shared/providers/finance_providers.dart';
 import 'package:akarsaku/shared/providers/preferences_provider.dart';

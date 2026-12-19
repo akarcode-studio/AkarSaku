@@ -1,23 +1,40 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'app.dart';
 import 'core/config/firebase_env.dart';
+import 'core/state/akarsaku_ui_state.dart';
+import 'core/theme/akarsaku_theme.dart';
 import 'core/theme/app_tokens.dart';
+import 'features/auth/sign_in_screen.dart';
 import 'features/capture/import/category_guesser.dart';
+import 'features/shell/akarsaku_shell.dart';
+import 'shared/models/account.dart';
+import 'shared/models/transaction.dart';
+import 'shared/models/user_profile.dart';
 import 'shared/providers/auth_providers.dart';
+import 'shared/providers/finance_providers.dart';
 import 'shared/providers/preferences_provider.dart';
+import 'shared/services/app_data_sync_service.dart';
+import 'shared/services/home_widget_sync_service.dart';
+import 'shared/services/settings_sync_service.dart';
+import 'shared/widgets/app_splash_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    ),
+  );
   final prefs = await SharedPreferences.getInstance();
   CategoryGuesser.loadLearnedRules(prefs);
 
-  // AkarSaku 100% berbasis cloud database & login (tidak ada mode lokal
-  // tanpa akun). Konfigurasi dibaca dari --dart-define-from-file atau file
-  // native google-services.json / GoogleService-Info.plist.
+  // AkarSaku 100% berbasis cloud database & login (tidak ada mode lokal).
   var firebaseEnabled = false;
   try {
     final options = FirebaseEnv.currentPlatform;
@@ -45,8 +62,156 @@ Future<void> main() async {
   );
 }
 
-/// Layar pengaman bila build kehilangan konfigurasi Firebase — memastikan
-/// aplikasi tidak pernah berjalan dalam mode lokal tanpa login/sinkronisasi.
+class AkarSakuApp extends ConsumerStatefulWidget {
+  const AkarSakuApp({super.key});
+
+  @override
+  ConsumerState<AkarSakuApp> createState() => _AkarSakuAppState();
+}
+
+class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
+  final AkarSakuUiState _uiState = AkarSakuUiState();
+
+  @override
+  void initState() {
+    super.initState();
+    _wireCallbacks();
+  }
+
+  void _wireCallbacks() {
+    _uiState.onAddQuickTransaction =
+        ({
+          required String title,
+          required String category,
+          required String accountName,
+          required int amount,
+          required bool isExpense,
+        }) async {
+          final n = ref.read(financeProvider.notifier);
+          final fs = ref.read(financeProvider);
+          String accountId;
+          if (fs.accounts.isEmpty) {
+            final newAccId = n.newId();
+            await n.addAccount(
+              Account(
+                id: newAccId,
+                name: accountName.isEmpty ? 'Dompet Utama' : accountName,
+                type: AccountType.bank,
+                balance: 0,
+              ),
+            );
+            accountId = newAccId;
+          } else {
+            final matched = fs.accounts.where(
+              (a) => a.name.toLowerCase() == accountName.toLowerCase(),
+            );
+            accountId = matched.isNotEmpty
+                ? matched.first.id
+                : fs.sortedAccounts.first.id;
+          }
+          await n.addTransaction(
+            TransactionRecord(
+              id: n.newId(),
+              accountId: accountId,
+              type: isExpense ? TxType.expense : TxType.income,
+              amount: amount,
+              categoryId: CategoryGuesser.guess(title, isCredit: !isExpense),
+              title: title,
+              date: DateTime.now(),
+            ),
+          );
+        };
+
+    _uiState.onMarkBillPaid = (billId) {
+      ref.read(financeProvider.notifier).markCommitmentPaid(billId);
+    };
+
+    _uiState.onDeleteTransaction = (txId) {
+      ref.read(financeProvider.notifier).deleteTransaction(txId);
+    };
+
+    _uiState.onUpdateProfile = ({String? name, int? payday, String? income}) {
+      final cur = ref.read(financeProvider).profile;
+      final nextIncome = switch (income) {
+        'Tetap' => IncomeType.fixed,
+        'Campuran' => IncomeType.mixed,
+        'Tidak Tentu' => IncomeType.irregular,
+        _ => cur.incomeType,
+      };
+      ref
+          .read(financeProvider.notifier)
+          .updateProfile(
+            cur.copyWith(
+              displayName: name ?? cur.displayName,
+              paydayDate: payday ?? cur.paydayDate,
+              incomeType: nextIncome,
+            ),
+          );
+    };
+
+    _uiState.onSignOut = () => signOutAll(ref.read(firebaseAuthProvider));
+    _uiState.onResetAllData = () =>
+        ref.read(financeProvider.notifier).resetAllData();
+  }
+
+  @override
+  void dispose() {
+    _uiState.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(homeWidgetAutoSyncProvider);
+    ref.watch(settingsSyncProvider);
+    ref.watch(appDataSyncProvider);
+
+    final authAsync = ref.watch(authUserProvider);
+    final finance = ref.watch(financeProvider);
+    final allowance = ref.watch(dailyAllowanceProvider);
+    final syncErr = ref.read(financeProvider.notifier).lastSyncError;
+
+    // Sinkronkan data nyata Firestore ke AkarSakuUiState.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _uiState.syncFromFinance(
+        finance,
+        allowance,
+        email: authAsync.value?.email,
+        synced: finance.isLoaded && syncErr == null,
+      );
+    });
+
+    return ListenableBuilder(
+      listenable: _uiState,
+      builder: (context, _) {
+        final Widget home = authAsync.when(
+          loading: () => const Scaffold(
+            backgroundColor: AppTokens.darkCanvas,
+            body: Center(child: CircularProgressIndicator()),
+          ),
+          error: (_, _) => const SignInScreen(),
+          data: (user) => user == null
+              ? const SignInScreen()
+              : AkarSakuShell(state: _uiState),
+        );
+
+        return MaterialApp(
+          title: 'AkarSaku',
+          debugShowCheckedModeBanner: false,
+          theme: AkarSakuTheme.build(
+            isDark: _uiState.isDark,
+            accent: _uiState.accent,
+          ),
+          builder: (_, child) =>
+              AppSplashOverlay(child: child ?? const SizedBox()),
+          home: home,
+        );
+      },
+    );
+  }
+}
+
 class _CloudRequiredApp extends StatelessWidget {
   const _CloudRequiredApp();
 
@@ -80,7 +245,7 @@ class _CloudRequiredApp extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'AkarSaku memerlukan akun & koneksi cloud database agar data selalu tersinkron antar perangkat. Pastikan konfigurasi Firebase terpasang lalu buka ulang aplikasi.',
+                  'AkarSaku memerlukan akun & koneksi cloud database agar data selalu tersinkron antar perangkat.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppTokens.darkTextMuted, height: 1.5),
                 ),
