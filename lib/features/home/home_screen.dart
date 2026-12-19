@@ -465,128 +465,162 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          // Transaction List (Swipe-to-Act + Undo Snackbar)
-          ...List.generate(state.transactions.length, (index) {
-            final tx = state.transactions[index];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Dismissible(
-                key: ValueKey(tx.id),
-                direction: DismissDirection.endToStart,
-                background: Container(
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 20),
-                  decoration: BoxDecoration(
-                    color: AkarSemanticColors.danger.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: AkarSemanticColors.danger,
-                  ),
-                ),
-                onDismissed: (_) {
-                  final removed = state.removeTransactionAt(index);
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Transaksi "${removed.title}" dihapus'),
-                      behavior: SnackBarBehavior.floating,
-                      duration: const Duration(seconds: 4),
-                      action: SnackBarAction(
-                        label: context.str('BATAL'),
-                        onPressed: () =>
-                            state.insertTransactionAt(index, removed),
-                      ),
+          // Transaction List — tampilkan Top 10 terbaru saja (Swipe-to-Act + Undo Snackbar)
+          ...List.generate(
+            state.transactions.length > 10 ? 10 : state.transactions.length,
+            (index) {
+              final tx = state.transactions[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Dismissible(
+                  key: ValueKey(tx.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(
+                      color: AkarSemanticColors.danger.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                  );
-                },
-                child: BentoCard(
-                  palette: p,
-                  radius: 18,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AkarSemanticColors.danger,
+                    ),
                   ),
-                  onTap: () => TransactionDetailSheet.show(
-                    context,
-                    state: state,
-                    tx: tx,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: p.cardElevated,
-                          borderRadius: BorderRadius.circular(13),
+                  onDismissed: (_) {
+                    final removed = state.removeTransactionAt(index);
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Transaksi "${removed.title}" dihapus'),
+                        behavior: SnackBarBehavior.floating,
+                        duration: const Duration(seconds: 4),
+                        action: SnackBarAction(
+                          label: context.str('BATAL'),
+                          onPressed: () =>
+                              state.insertTransactionAt(index, removed),
                         ),
-                        child: Icon(tx.icon, size: 19, color: p.accent),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    tx.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: p.textPrimary,
+                    );
+                  },
+                  child: BentoCard(
+                    palette: p,
+                    radius: 18,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    onTap: () => TransactionDetailSheet.show(
+                      context,
+                      state: state,
+                      tx: tx,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: p.cardElevated,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(tx.icon, size: 19, color: p.accent),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      tx.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: p.textPrimary,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                if (tx.verified) ...[
-                                  const SizedBox(width: 5),
-                                  const Icon(
-                                    Icons.verified_rounded,
-                                    size: 13,
-                                    color: AkarSemanticColors.safe,
-                                  ),
+                                  if (tx.verified) ...[
+                                    const SizedBox(width: 5),
+                                    const Icon(
+                                      Icons.verified_rounded,
+                                      size: 13,
+                                      color: AkarSemanticColors.safe,
+                                    ),
+                                  ],
                                 ],
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${tx.accountName} · ${tx.dateLabel}',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: p.textSecondary,
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 2),
+                              Text(
+                                '${tx.category} · ${tx.accountName} · ${tx.dateLabel}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: p.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        AkarFormat.rupiah(
-                          tx.amount,
-                          masked: state.privacyMode,
-                          showSign: !tx.isTransferPair,
+                        const SizedBox(width: 8),
+                        Text(
+                          AkarFormat.rupiah(
+                            tx.amount,
+                            masked: state.privacyMode,
+                            showSign: !tx.isTransferPair,
+                          ),
+                          style: AkarFormat.tabularStyle.copyWith(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: tx.isTransferPair
+                                ? p.textSecondary
+                                : (tx.amount < 0
+                                      ? p.textPrimary
+                                      : AkarSemanticColors.safe),
+                          ),
                         ),
-                        style: AkarFormat.tabularStyle.copyWith(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: tx.isTransferPair
-                              ? p.textSecondary
-                              : (tx.amount < 0
-                                    ? p.textPrimary
-                                    : AkarSemanticColors.safe),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+              );
+            },
+          ),
+
+          if (state.allTransactions.length > 10)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: BentoCard(
+                palette: p,
+                onTap: onOpenSearch,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Lihat Semua Mutasi (${state.allTransactions.length})',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: p.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: p.accent,
+                    ),
+                  ],
+                ),
               ),
-            );
-          }),
+            ),
         ],
       ),
     );

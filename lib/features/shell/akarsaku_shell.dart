@@ -9,7 +9,7 @@ import '../wallet/wallet_screen.dart';
 import '../commitments/commitments_screen.dart';
 import '../insights/insights_screen.dart';
 import '../capture/capture_sheet.dart';
-import '../search/search_sheet.dart';
+import '../home/transactions_screen.dart';
 import '../onboarding/onboarding_sheet.dart';
 import '../profile/profile_settings_screen.dart';
 
@@ -55,7 +55,10 @@ class _AkarSakuShellState extends State<AkarSakuShell> {
       HomeScreen(
         state: state,
         onOpenProfile: _openProfile,
-        onOpenSearch: () => _openModalSheet(SearchSheet(state: state)),
+        onOpenSearch: () => Navigator.push(
+          context,
+          CupertinoPageRoute(builder: (_) => TransactionsScreen(state: state)),
+        ),
         onGoToWallet: () => setState(() {
           _prevIndex = _tabIndex;
           _tabIndex = 1;

@@ -753,6 +753,13 @@ const enStrings = <String, String>{
   'SUMBER PEMASUKAN PER KATEGORI': 'INCOME BY CATEGORY',
   'Bulan Ini': 'This Month',
   'Bulan Lalu': 'Last Month',
+  'Reset Filter': 'Reset Filters',
+  'Cari transaksi, kategori, atau bank...':
+      'Search transactions, category, or bank...',
+  'Semua Bank': 'All Banks',
+  'Semua Kategori': 'All Categories',
+  'Tidak ada mutasi yang cocok dengan filter.':
+      'No transactions match the current filter.',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.
@@ -969,5 +976,10 @@ final enPatterns = <(RegExp, String)>[
     r'$1 transactions · Tap to change category',
   ),
   (RegExp(r'^(\d+) transaksi · ([\d.]+)%$'), r'$1 transactions · $2%'),
-  (RegExp(r'^Total (.+) · proyeksi (.+)/tahun\.$'), r'Total $1 · projected $2/year.'),
+  (
+    RegExp(r'^Total (.+) · proyeksi (.+)/tahun\.$'),
+    r'Total $1 · projected $2/year.',
+  ),
+  (RegExp(r'^Lihat Semua Mutasi \((\d+)\)$'), r'View All Transactions ($1)'),
+  (RegExp(r'^(\d+) mutasi$'), r'$1 transactions'),
 ];
