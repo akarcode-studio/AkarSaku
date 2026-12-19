@@ -1,4 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../../shared/i18n/app_text.dart';
+
 import 'package:flutter/services.dart';
 
 import '../theme/akarsaku_theme.dart';
@@ -83,7 +86,7 @@ class FloatingCapsuleNav extends StatelessWidget {
                     onFabLongPress();
                   },
                   child: Tooltip(
-                    message: 'Tap: Catat Cepat · Tahan: Impor PDF',
+                    message: context.str('Tap: Catat Cepat · Tahan: Impor PDF'),
                     child: Container(
                       width: 52,
                       height: 52,

@@ -416,7 +416,7 @@ class HomeScreen extends StatelessWidget {
                         size: 18,
                         color: p.textSecondary,
                       ),
-                      tooltip: 'Atur Gajian',
+                      tooltip: context.str('Atur Gajian'),
                     ),
                   ],
                 ),
@@ -482,7 +482,7 @@ class HomeScreen extends StatelessWidget {
                       behavior: SnackBarBehavior.floating,
                       duration: const Duration(seconds: 4),
                       action: SnackBarAction(
-                        label: 'BATAL',
+                        label: context.str('BATAL'),
                         onPressed: () =>
                             state.insertTransactionAt(index, removed),
                       ),

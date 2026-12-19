@@ -361,7 +361,7 @@ class _CaptureSheetState extends State<CaptureSheet> {
                   controller: _pdfPassCtrl,
                   obscureText: true,
                   decoration: InputDecoration(
-                    hintText: 'Tanggal lahir (DDMMYYYY)',
+                    hintText: context.str('Tanggal lahir (DDMMYYYY)'),
                     filled: true,
                     fillColor: p.cardElevated,
                     border: OutlineInputBorder(

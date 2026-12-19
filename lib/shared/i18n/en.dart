@@ -613,6 +613,50 @@ const enStrings = <String, String>{
   'Belum ada mutasi. Ketuk + untuk mulai mencatat.':
       'No transactions yet. Tap + to start logging.',
   'ⓘ Pembayaran tagihan CC dicatat sebagai Transfer agar tidak double-counting pengeluaran.': 'ⓘ CC bill payments are logged as Transfers to avoid double-counting expenses.',
+  'LUNAS': 'PAID',
+  '2 akun belum dicocokkan > 7 hari': '2 accounts unreconciled > 7 days',
+  'Mode Defisit': 'Deficit Mode',
+  'Defisit Rp 540.000 menuju gajian — tinjau tagihan':
+      'Deficit Rp 540.000 until payday — review bills',
+  'Rincian 4 Pocket Bank Jago': 'Bank Jago 4 Pockets Breakdown',
+  'Makan & Kopi': 'Food & Coffee',
+  '4,2 Bulan Aman': '4.2 Months Safe',
+  'Bayar Diri Sendiri Dulu aktif: 15% otomatis ditandai saat gajian.':
+      'Pay Yourself First active: 15% automatically reserved on payday.',
+  'LATTE FACTOR TERDETEKSI': 'LATTE FACTOR DETECTED',
+  'Kopi & Jajan Sore (14x bulan ini)': 'Coffee & Snacks (14x this month)',
+  'Menyiapkan Laporan PDF Bulanan (Desember 2026)...':
+      'Preparing Monthly PDF Report (December 2026)...',
+  'Simulasi PDF BCA Terkunci': 'Simulate Locked BCA PDF',
+  '✓ Format BCA terdeteksi\n✓ Validasi Saldo Awal & Akhir cocok\n✓ Cek 3 lapis anti-duplikat...': '✓ BCA format detected\n✓ Opening & Closing balance matched\n✓ Checking 3-layer anti-duplicate...',
+  '✓ Saldo Awal & Akhir Valid · 14 Transaksi terbaca':
+      '✓ Opening & Closing Balance Valid · 14 Transactions parsed',
+  'Tebakan: Kopi': 'Guess: Coffee',
+  '12 transaksi sudah otomatis cocok dengan kamus kategorimu dan transfer antar rekening telah dipasangkan.': '12 transactions auto-matched your category dictionary and self-transfers were paired.',
+  '14 mutasi BCA berhasil diimpor & diverifikasi!':
+      '14 BCA transactions imported & verified!',
+  'Mode Gelap (Obsidian)': 'Dark Mode (Obsidian)',
+  'Matikan untuk Alabaster Light': 'Turn off for Alabaster Light',
+  'Lihat apa yang baru di v1.6.0': 'See what is new in v1.6.0',
+  'Desember 2026': 'December 2026',
+  'November 2026': 'November 2026',
+  'Oktober 2026': 'October 2026',
+  'Dialog Password PDF on-device untuk e-statement terkunci.':
+      'On-device PDF Password dialog for locked e-statements.',
+  'Mode Defisit aman (tanpa angka minus) & Global Search Transaksi.':
+      'Safe Deficit Mode (no negative numbers) & Global Transaction Search.',
+  'Apple Wallet Vertical Stack 60/120fps & iOS Sheet Scale-Back.':
+      'Apple Wallet Vertical Stack 60/120fps & iOS Sheet Scale-Back.',
+  'Halaman Profil Pengguna, Edit Foto, 5 Aksen, & 4 Latar Ambien.':
+      'User Profile page, Photo Upload, 5 Accents, & 4 Ambient Backdrops.',
+  'Penguncian warna semantik agar tidak bentrok dengan warna aksen.':
+      'Locked semantic colors so they never clash with accent themes.',
+  'Review by Exception pada Staging Review Impor PDF.':
+      'Review by Exception in PDF Import Staging Review.',
+  'Seluruh e-statement PDF bank diproses 100% di perangkatmu. File PDF dan password tidak pernah diunggah ke server mana pun.': 'All bank PDF e-statements are processed 100% on-device. PDF files and passwords are never uploaded to any server.',
+  'Tap: Catat Cepat · Tahan: Impor PDF': 'Tap: Quick Log · Hold: Import PDF',
+  'Grup Multi-Pocket Aktif': 'Active Multi-Pocket Group',
+  'Cashback 5% · 38h lagi': '5% Cashback · 38d left',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.
@@ -775,4 +819,28 @@ final enPatterns = <(RegExp, String)>[
   (RegExp(r'^Hari ini · (.+)$'), r'Today · $1'),
   (RegExp(r'^Kemarin · (.+)$'), r'Yesterday · $1'),
   (RegExp(r'^Baru saja$'), r'Just now'),
+  (RegExp(r'^Aman · (\d+)h lagi$'), r'Safe · $1d left'),
+  (RegExp(r'^Kelengkapan Catatan: (\d+)%$'), r'Record Completeness: $1%'),
+  (RegExp(r'^Saldo (.+) sudah cocok 100%$'), r'$1 balance is 100% reconciled'),
+  (RegExp(r'^Jatuh tempo (\d+)h lagi$'), r'Due in $1d'),
+  (
+    RegExp(r'^Sisa Cap Reward: (.+) bulan ini$'),
+    r'Remaining Reward Cap: $1 this month',
+  ),
+  (
+    RegExp(r'^Setara (.+)/tahun · (\d+) jam kerja\.$'),
+    r'Equals $1/year · $2 work hours.',
+  ),
+  (
+    RegExp(r'^Penghasilan: Tetap · Gajian tgl (\d+)$'),
+    r'Income: Fixed · Payday day $1',
+  ),
+  (
+    RegExp(r'^Penghasilan: Campuran · Gajian tgl (\d+)$'),
+    r'Income: Mixed · Payday day $1',
+  ),
+  (
+    RegExp(r'^Penghasilan: Tidak Tentu · Gajian tgl (\d+)$'),
+    r'Income: Irregular · Payday day $1',
+  ),
 ];
