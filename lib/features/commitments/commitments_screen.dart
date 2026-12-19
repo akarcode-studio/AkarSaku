@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
+import '../../core/utils/currency_input_formatter.dart';
 import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/formatters.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/i18n/app_text.dart';
 import '../../shared/models/category.dart';
+import '../../shared/widgets/add_category_dialog.dart';
 
 class CommitmentsScreen extends StatefulWidget {
   final AkarSakuUiState state;
@@ -418,9 +420,11 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
             TextField(
               controller: amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [RupiahInputFormatter()],
               style: AkarFormat.tabularStyle.copyWith(color: p.textPrimary),
               decoration: InputDecoration(
                 labelText: ctx.str('Nominal (Rp)'),
+                prefixText: 'Rp ',
                 filled: true,
                 fillColor: p.cardElevated,
                 border: OutlineInputBorder(
@@ -491,7 +495,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
     AkarPalette p, {
     BudgetModel? existing,
   }) async {
-    final expenseCats = defaultCategories
+    final expenseCats = allCategories
         .where(
           (c) =>
               c.group != SpendingGroup.income &&
@@ -500,7 +504,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
         .toList();
     String selectedCatId = existing?.categoryId ?? expenseCats.first.id;
     final limitCtrl = TextEditingController(
-      text: existing != null ? existing.limit.toString() : '',
+      text: existing != null ? formatRupiahInput(existing.limit) : '',
     );
 
     await showModalBottomSheet<void>(
@@ -508,115 +512,163 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => _ModalContainer(
-          palette: p,
-          title: existing == null ? 'Buat Budget Kategori' : 'Edit Budget',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Pilih Kategori',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: p.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: expenseCats.map((cat) {
-                  final sel = selectedCatId == cat.id;
-                  return ChoiceChip(
-                    label: Text(cat.name),
-                    selected: sel,
-                    onSelected: existing != null
-                        ? null
-                        : (_) => setModalState(() => selectedCatId = cat.id),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: limitCtrl,
-                keyboardType: TextInputType.number,
-                style: AkarFormat.tabularStyle.copyWith(color: p.textPrimary),
-                decoration: InputDecoration(
-                  labelText: ctx.str('Batas Bulanan (Rp)'),
-                  hintText: '1500000',
-                  filled: true,
-                  fillColor: p.cardElevated,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+        builder: (ctx, setModalState) {
+          final currentCats = allCategories
+              .where(
+                (c) =>
+                    c.group != SpendingGroup.income &&
+                    c.group != SpendingGroup.transfer,
+              )
+              .toList();
+          return _ModalContainer(
+            palette: p,
+            title: existing == null ? 'Buat Budget Kategori' : 'Edit Budget',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pilih Kategori',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: p.textSecondary,
                   ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  if (existing != null) ...[
-                    Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AkarSemanticColors.danger,
-                          side: const BorderSide(
-                            color: AkarSemanticColors.danger,
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    ...currentCats.map((cat) {
+                      final sel = selectedCatId == cat.id;
+                      return ChoiceChip(
+                        label: Text(cat.name),
+                        selected: sel,
+                        onSelected: existing != null
+                            ? null
+                            : (_) =>
+                                  setModalState(() => selectedCatId = cat.id),
+                      );
+                    }),
+                    if (existing == null)
+                      ActionChip(
+                        avatar: Icon(
+                          Icons.add_rounded,
+                          size: 16,
+                          color: p.accent,
+                        ),
+                        label: Text(
+                          'Tambah Kategori',
+                          style: TextStyle(
+                            color: p.accent,
+                            fontWeight: FontWeight.w700,
                           ),
+                        ),
+                        onPressed: () async {
+                          final created = await showAddCustomCategoryDialog(
+                            ctx,
+                            state: state,
+                          );
+                          if (created != null) {
+                            final match = allCategories.where(
+                              (c) => c.name == created,
+                            );
+                            if (match.isNotEmpty) {
+                              setModalState(
+                                () => selectedCatId = match.first.id,
+                              );
+                            }
+                          }
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: limitCtrl,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: const [RupiahInputFormatter()],
+                  style: AkarFormat.tabularStyle.copyWith(color: p.textPrimary),
+                  decoration: InputDecoration(
+                    labelText: ctx.str('Batas Bulanan (Rp)'),
+                    prefixText: 'Rp ',
+                    hintText: '1.500.000',
+                    filled: true,
+                    fillColor: p.cardElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    if (existing != null) ...[
+                      Expanded(
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AkarSemanticColors.danger,
+                            side: const BorderSide(
+                              color: AkarSemanticColors.danger,
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: () {
+                            state.onDeleteBudget?.call(existing.id);
+                            Navigator.pop(ctx);
+                          },
+                          child: const Text(
+                            'Hapus',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: p.accent,
+                          foregroundColor: p.onAccent,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         onPressed: () {
-                          state.onDeleteBudget?.call(existing.id);
+                          final limit =
+                              int.tryParse(
+                                limitCtrl.text.replaceAll(
+                                  RegExp(r'[^0-9]'),
+                                  '',
+                                ),
+                              ) ??
+                              0;
+                          if (limit <= 0) return;
+                          state.onUpsertBudget?.call(
+                            id: existing?.id,
+                            categoryId: selectedCatId,
+                            limit: limit,
+                          );
                           Navigator.pop(ctx);
                         },
                         child: const Text(
-                          'Hapus',
+                          'Simpan Budget',
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
                   ],
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: p.onAccent,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      onPressed: () {
-                        final limit =
-                            int.tryParse(
-                              limitCtrl.text.replaceAll(RegExp(r'[^0-9]'), ''),
-                            ) ??
-                            0;
-                        if (limit <= 0) return;
-                        state.onUpsertBudget?.call(
-                          id: existing?.id,
-                          categoryId: selectedCatId,
-                          limit: limit,
-                        );
-                        Navigator.pop(ctx);
-                      },
-                      child: const Text(
-                        'Simpan Budget',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -659,9 +711,11 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
               TextField(
                 controller: targetCtrl,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [RupiahInputFormatter()],
                 style: AkarFormat.tabularStyle.copyWith(color: p.textPrimary),
                 decoration: InputDecoration(
                   labelText: ctx.str('Target Nominal (Rp)'),
+                  prefixText: 'Rp ',
                   filled: true,
                   fillColor: p.cardElevated,
                   border: OutlineInputBorder(
@@ -674,9 +728,11 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
               TextField(
                 controller: monthlyCtrl,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [RupiahInputFormatter()],
                 style: AkarFormat.tabularStyle.copyWith(color: p.textPrimary),
                 decoration: InputDecoration(
                   labelText: ctx.str('Alokasi Bulanan (Rp)'),
+                  prefixText: 'Rp ',
                   filled: true,
                   fillColor: p.cardElevated,
                   border: OutlineInputBorder(
@@ -771,9 +827,11 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
               TextField(
                 controller: amountCtrl,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [RupiahInputFormatter()],
                 style: AkarFormat.tabularStyle.copyWith(color: p.textPrimary),
                 decoration: InputDecoration(
                   labelText: ctx.str('Nominal Setoran (Rp)'),
+                  prefixText: 'Rp ',
                   filled: true,
                   fillColor: p.cardElevated,
                   border: OutlineInputBorder(

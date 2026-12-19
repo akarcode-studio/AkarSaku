@@ -14,6 +14,7 @@ import 'features/shell/akarsaku_shell.dart';
 import 'shared/i18n/app_text.dart' show AppLocaleScope;
 import 'shared/models/account.dart';
 import 'shared/models/budget.dart';
+import 'shared/models/category.dart';
 import 'shared/models/commitment.dart';
 import 'shared/models/goal.dart';
 import 'shared/models/transaction.dart';
@@ -406,6 +407,14 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
     _uiState.onSignOut = () => signOutAll(ref.read(firebaseAuthProvider));
     _uiState.onResetAllData = () =>
         ref.read(financeProvider.notifier).resetAllData();
+    _uiState.onAddCustomCategory =
+        ({
+          required String name,
+          required String iconKey,
+          required SpendingGroup group,
+        }) => ref
+            .read(customizationProvider.notifier)
+            .addCustomCategory(name: name, iconKey: iconKey, group: group);
   }
 
   @override
@@ -419,6 +428,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
     ref.watch(homeWidgetAutoSyncProvider);
     ref.watch(settingsSyncProvider);
     ref.watch(appDataSyncProvider);
+    ref.watch(customizationProvider);
 
     final authAsync = ref.watch(authUserProvider);
     final finance = ref.watch(financeProvider);

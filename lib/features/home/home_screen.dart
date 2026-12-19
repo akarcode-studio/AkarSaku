@@ -224,7 +224,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'BCA Everyday',
+                        state.wallets.any((w) => w.isCreditCard)
+                            ? state.wallets
+                                  .firstWhere((w) => w.isCreditCard)
+                                  .name
+                            : 'Belum ada CC',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -235,10 +239,14 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Cashback 5% · 38h lagi',
+                        state.wallets.any((w) => w.isCreditCard)
+                            ? 'Ketuk untuk detail di Dompet'
+                            : 'Tambah di Dompet',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: AkarSemanticColors.safe,
+                          color: state.wallets.any((w) => w.isCreditCard)
+                              ? AkarSemanticColors.safe
+                              : p.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -302,7 +310,7 @@ class HomeScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          decoration: nextBill.isPaid
+                          decoration: nextBill.isPaid && nextBill.id.isNotEmpty
                               ? TextDecoration.lineThrough
                               : null,
                           color: p.textPrimary,
@@ -347,14 +355,20 @@ class HomeScreen extends StatelessWidget {
                 _MiniMetric(
                   label: isEn ? 'Cashflow' : 'Arus Kas',
                   value: AkarFormat.compactRupiah(
-                    3200000,
+                    state.monthlyCashflow,
                     masked: state.privacyMode,
-                    showSign: true,
+                    showSign: state.monthlyCashflow != 0,
                   ),
-                  valueColor: AkarSemanticColors.safe,
+                  valueColor: state.monthlyCashflow >= 0
+                      ? AkarSemanticColors.safe
+                      : AkarSemanticColors.danger,
                   palette: p,
                 ),
-                _MiniMetric(label: 'Budget', value: '64%', palette: p),
+                _MiniMetric(
+                  label: 'Budget',
+                  value: '${state.budgetUsedPct}%',
+                  palette: p,
+                ),
                 _MiniMetric(
                   label: isEn ? 'CC Debt' : 'Utang CC',
                   value: AkarFormat.compactRupiah(
@@ -368,8 +382,8 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
-          // Conditional Dismissible Nudge
-          if (state.showNudge) ...[
+          // Conditional Dismissible Nudge (hanya tampil jika benar-benar ada akun belum dicocokkan)
+          if (state.showNudge && state.unreconciledCount > 0) ...[
             SizedBox(height: gap),
             Dismissible(
               key: const ValueKey('home_nudge'),
@@ -404,7 +418,7 @@ class HomeScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '2 akun belum dicocokkan > 7 hari',
+                            '${state.unreconciledCount} akun belum dicocokkan',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -752,7 +766,7 @@ class _HeroSafeToSpendCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   isDeficit
-                      ? 'Defisit Rp 540.000 menuju gajian — tinjau tagihan'
+                      ? 'Defisit ${AkarFormat.rupiah((state.ccDebt + state.upcomingBills + state.goalReserved - state.totalBalance).clamp(0, 999999999), masked: state.privacyMode)} menuju gajian — tinjau tagihan'
                       : 'Terpakai ${AkarFormat.rupiah(state.spentToday, masked: state.privacyMode)} hari ini',
                   style: TextStyle(
                     fontSize: 12,

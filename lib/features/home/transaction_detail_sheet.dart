@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
+import '../../core/utils/currency_input_formatter.dart';
+import '../../core/widgets/formatters.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../shared/models/category.dart';
+import '../../shared/widgets/add_category_dialog.dart';
 
 /// Modal Detail & Edit Transaksi: ketuk transaksi mana saja di layar Hari Ini
 /// atau Pencarian untuk melihat detail, mengedit judul/nominal/tipe/kategori,
@@ -50,7 +54,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     super.initState();
     _titleCtrl = TextEditingController(text: widget.tx.title);
     _amountCtrl = TextEditingController(
-      text: widget.tx.amount.abs().toString(),
+      text: formatRupiahInput(widget.tx.amount.abs()),
     );
     _isExpense = widget.tx.amount <= 0;
     _categoryName = widget.tx.category;
@@ -65,12 +69,11 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
 
   void _save() {
     final title = _titleCtrl.text.trim();
-    final amount =
-        int.tryParse(_amountCtrl.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
+    final amount = parseRupiahInput(_amountCtrl.text);
     if (title.isEmpty || amount <= 0) return;
 
     HapticFeedback.lightImpact();
-    final matchedCat = defaultCategories.where((c) => c.name == _categoryName);
+    final matchedCat = allCategories.where((c) => c.name == _categoryName);
     final catId = matchedCat.isNotEmpty
         ? matchedCat.first.id
         : (_isExpense ? 'other' : 'other_income');
@@ -110,9 +113,13 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
   @override
   Widget build(BuildContext context) {
     final p = widget.state.palette;
-    final cats = defaultCategories
-        .where((c) => c.id != 'transfer')
-        .take(14)
+    final cats = allCategories
+        .where(
+          (c) => _isExpense
+              ? (c.group != SpendingGroup.income &&
+                    c.group != SpendingGroup.transfer)
+              : c.group == SpendingGroup.income,
+        )
         .toList();
 
     return Padding(
@@ -230,7 +237,11 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                 key: const Key('edit-tx-amount'),
                 controller: _amountCtrl,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [RupiahInputFormatter()],
+                style: AkarFormat.tabularStyle.copyWith(
+                  color: p.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
                 decoration: InputDecoration(
                   labelText: context.str('Nominal (Rp)'),
                   prefixText: 'Rp ',
@@ -267,6 +278,26 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                         setState(() => _categoryName = c.name);
                       },
                     ),
+                  ActionChip(
+                    avatar: Icon(Icons.add_rounded, size: 16, color: p.accent),
+                    label: Text(
+                      'Tambah Kategori',
+                      style: TextStyle(
+                        color: p.accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onPressed: () async {
+                      final created = await showAddCustomCategoryDialog(
+                        context,
+                        state: widget.state,
+                        isIncome: !_isExpense,
+                      );
+                      if (created != null && mounted) {
+                        setState(() => _categoryName = created);
+                      }
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 18),

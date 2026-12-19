@@ -175,6 +175,11 @@ class AkarSakuUiState extends ChangeNotifier {
   int ccDebt = 0;
   int upcomingBills = 0;
   int monthlyExpenseTotal = 0;
+  int monthlyIncomeTotal = 0;
+  int budgetUsedPct = 0;
+  int unreconciledCount = 0;
+
+  int get monthlyCashflow => monthlyIncomeTotal - monthlyExpenseTotal;
 
   // Simulator & Insights
   int cuttingPercent = 30;
@@ -264,6 +269,12 @@ class AkarSakuUiState extends ChangeNotifier {
   VoidCallback? onSignOut;
   Future<void> Function()? onResetAllData;
   Future<int> Function()? onAutoCategorizeAll;
+  Future<void> Function({
+    required String name,
+    required String iconKey,
+    required SpendingGroup group,
+  })?
+  onAddCustomCategory;
 
   /// Sinkronkan seluruh snapshot nyata dari Firestore `FinanceState` ke UI.
   void syncFromFinance(
@@ -304,6 +315,17 @@ class AkarSakuUiState extends ChangeNotifier {
           t.date.month == now.month,
     );
     monthlyExpenseTotal = monthExpenses.fold<int>(0, (s, t) => s + t.amount);
+    monthlyIncomeTotal = fs.transactions
+        .where(
+          (t) =>
+              t.type == TxType.income &&
+              t.date.year == now.year &&
+              t.date.month == now.month,
+        )
+        .fold<int>(0, (s, t) => s + t.amount);
+    unreconciledCount = fs.accounts
+        .where((a) => a.completenessPct < 100)
+        .length;
 
     // Map rekening → WalletCardModel (dengan Grouped Multi-Pocket)
     wallets
@@ -371,6 +393,11 @@ class AkarSakuUiState extends ChangeNotifier {
             limit: b.limitAmount,
           ),
       ]);
+    final totalBudgetLimit = budgets.fold<int>(0, (s, b) => s + b.limit);
+    final totalBudgetUsed = budgets.fold<int>(0, (s, b) => s + b.used);
+    budgetUsedPct = totalBudgetLimit > 0
+        ? ((totalBudgetUsed * 100) / totalBudgetLimit).round()
+        : 0;
 
     // Map target tabungan (goals) nyata dari Firestore
     goals

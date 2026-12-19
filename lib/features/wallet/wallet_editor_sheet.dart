@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
 import '../../core/utils/card_number.dart';
+import '../../core/utils/currency_input_formatter.dart';
 import '../../core/widgets/formatters.dart';
 import '../../shared/i18n/app_text.dart';
 
@@ -138,7 +139,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
     final e = widget.existing;
     _nameCtrl = TextEditingController(text: e?.name ?? widget.presetName ?? '');
     _balanceCtrl = TextEditingController(
-      text: e != null ? e.balance.toString() : '0',
+      text: formatRupiahInput(e?.balance ?? 0),
     );
     _accountNumberCtrl = TextEditingController(text: e?.accountNumber ?? '');
     _last4Ctrl = TextEditingController(text: e?.rawLast4 ?? '');
@@ -195,9 +196,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
       );
       return;
     }
-    final balance =
-        int.tryParse(_balanceCtrl.text.replaceAll(RegExp(r'[^0-9\-]'), '')) ??
-        0;
+    final balance = parseRupiahInput(_balanceCtrl.text, allowNegative: true);
     final accountNumber = _accountNumberCtrl.text.replaceAll(
       RegExp(r'[^0-9]'),
       '',
@@ -244,9 +243,10 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
         _imagePath != null &&
         _imagePath!.isNotEmpty &&
         File(_imagePath!).existsSync();
-    final previewBalance =
-        int.tryParse(_balanceCtrl.text.replaceAll(RegExp(r'[^0-9\-]'), '')) ??
-        0;
+    final previewBalance = parseRupiahInput(
+      _balanceCtrl.text,
+      allowNegative: true,
+    );
 
     return Container(
       margin: const EdgeInsets.only(top: 56),
@@ -435,12 +435,16 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
               controller: _balanceCtrl,
               onChanged: (_) => setState(() {}),
               keyboardType: const TextInputType.numberWithOptions(signed: true),
+              inputFormatters: const [
+                RupiahInputFormatter(allowNegative: true),
+              ],
               style: AkarFormat.tabularStyle.copyWith(
                 color: p.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
               decoration: InputDecoration(
                 labelText: context.str('Saldo Saat Ini (Rp)'),
+                prefixText: 'Rp ',
                 filled: true,
                 fillColor: p.cardElevated,
                 border: OutlineInputBorder(
