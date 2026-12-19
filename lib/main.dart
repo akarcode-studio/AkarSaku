@@ -510,10 +510,22 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
     // Sinkronkan data nyata Firestore ke AkarSakuUiState.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final authUser = authAsync.value;
+      final gName = authUser?.displayName?.trim() ?? '';
+      // Jika user login Google & nama di profil masih default "Kamu", simpan nama Google ke profil cloud.
+      if (finance.isLoaded &&
+          gName.isNotEmpty &&
+          (finance.profile.displayName.trim().isEmpty ||
+              finance.profile.displayName.trim() == 'Kamu')) {
+        ref
+            .read(financeProvider.notifier)
+            .updateProfile(finance.profile.copyWith(displayName: gName));
+      }
       _uiState.syncFromFinance(
         finance,
         allowance,
-        email: authAsync.value?.email,
+        email: authUser?.email,
+        googleName: gName,
         synced: finance.isLoaded && syncErr == null,
       );
     });

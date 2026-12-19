@@ -73,20 +73,24 @@ class HomeScreen extends StatelessWidget {
                         Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
-                            color: AkarSemanticColors.safe,
+                          decoration: BoxDecoration(
+                            color: state.isSynced
+                                ? AkarSemanticColors.safe
+                                : AkarSemanticColors.danger,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           state.isSynced
-                              ? (isEn ? 'Synced · Cloud' : 'Tersinkron · Cloud')
+                              ? (isEn ? 'Online · Cloud' : 'Online · Cloud')
                               : 'Offline',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: p.textSecondary,
+                            color: state.isSynced
+                                ? p.textSecondary
+                                : AkarSemanticColors.danger,
                           ),
                         ),
                       ],
@@ -654,12 +658,14 @@ class _HeroSafeToSpendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDeficit = state.deficitMode || state.dailyAllowance <= 0;
+    final isDeficit =
+        state.wallets.isNotEmpty &&
+        (state.deficitMode || state.dailyAllowance <= 0);
     final statusColor = isDeficit
         ? AkarSemanticColors.danger
         : AkarSemanticColors.safe;
     final cap = state.dailyAllowanceCap;
-    final progress = (cap > 0) ? (state.spentToday / cap).clamp(0.0, 1.0) : 1.0;
+    final progress = (cap > 0) ? (state.spentToday / cap).clamp(0.0, 1.0) : 0.0;
 
     return FrostedSurface(
       borderRadius: BorderRadius.circular(26),

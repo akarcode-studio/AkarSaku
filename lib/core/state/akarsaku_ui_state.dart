@@ -285,10 +285,16 @@ class AkarSakuUiState extends ChangeNotifier {
     FinanceState fs,
     DailyAllowance allowance, {
     String? email,
+    String? googleName,
     bool synced = true,
   }) {
     isSynced = synced;
-    userName = fs.profile.displayName;
+    final rawName = fs.profile.displayName.trim();
+    final fallbackGoogle = googleName?.trim() ?? '';
+    userName =
+        (rawName.isEmpty || rawName == 'Kamu') && fallbackGoogle.isNotEmpty
+        ? fallbackGoogle
+        : (rawName.isEmpty ? 'Kamu' : rawName);
     if (email != null) userEmail = email;
     paydayDate = fs.profile.paydayDate;
     incomeType = switch (fs.profile.incomeType) {
