@@ -334,7 +334,46 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
                   mood: old.mood,
                 ),
               );
+          // Pelajari koreksi kategori user agar impor & auto-kategori berikutnya makin akurat.
+          CategoryGuesser.learnRule(
+            prefs: ref.read(sharedPreferencesProvider),
+            description: title,
+            categoryId: categoryId,
+          );
         };
+
+    _uiState.onAutoCategorizeAll = () async {
+      final fs = ref.read(financeProvider);
+      final notifier = ref.read(financeProvider.notifier);
+      var updatedCount = 0;
+      for (final tx in fs.transactions) {
+        if (tx.categoryId != 'other' && tx.categoryId != 'other_in') continue;
+        final guessed = CategoryGuesser.guess(
+          tx.title,
+          isCredit: tx.type == TxType.income,
+        );
+        if (guessed != tx.categoryId) {
+          await notifier.updateTransaction(
+            TransactionRecord(
+              id: tx.id,
+              accountId: tx.accountId,
+              type: tx.type,
+              amount: tx.amount,
+              currency: tx.currency,
+              categoryId: guessed,
+              title: tx.title,
+              note: tx.note,
+              date: tx.date,
+              isVerifiedByPdf: tx.isVerifiedByPdf,
+              pairedTransferId: tx.pairedTransferId,
+              mood: tx.mood,
+            ),
+          );
+          updatedCount++;
+        }
+      }
+      return updatedCount;
+    };
 
     _uiState.onUpdateProfile = ({String? name, int? payday, String? income}) {
       final cur = ref.read(financeProvider).profile;

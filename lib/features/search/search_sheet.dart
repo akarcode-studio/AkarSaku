@@ -107,7 +107,7 @@ class _SearchSheetState extends State<SearchSheet> {
                     ),
                   ),
                   subtitle: Text(
-                    '${tx.accountName} · ${tx.dateLabel}',
+                    '${tx.category} · ${tx.accountName} · ${tx.dateLabel}',
                     style: TextStyle(color: p.textSecondary, fontSize: 11.5),
                   ),
                   trailing: Text(

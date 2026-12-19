@@ -4,6 +4,7 @@ import '../../features/today/domain/daily_allowance_service.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/data/finance_state.dart';
 import '../../shared/models/account.dart';
+import '../../shared/models/category.dart';
 import '../../shared/models/transaction.dart';
 import '../../shared/models/user_profile.dart';
 import '../theme/akarsaku_theme.dart';
@@ -95,25 +96,31 @@ class GoalModel {
 class TransactionModel {
   final String id;
   final String title;
+  final String categoryId;
   final String category;
+  final SpendingGroup spendingGroup;
   final String accountName;
   final int amount; // negative for expense, positive for income
+  final DateTime date;
   final String dateLabel;
   final bool verified;
   final bool isTransferPair;
   final IconData icon;
 
-  const TransactionModel({
+  TransactionModel({
     required this.id,
     required this.title,
+    this.categoryId = 'other',
     required this.category,
+    this.spendingGroup = SpendingGroup.needs,
     required this.accountName,
     required this.amount,
+    DateTime? date,
     required this.dateLabel,
     required this.verified,
     this.isTransferPair = false,
     required this.icon,
-  });
+  }) : date = date ?? DateTime.now();
 }
 
 class BillModel {
@@ -177,6 +184,7 @@ class AkarSakuUiState extends ChangeNotifier {
   // Data nyata dari Firestore (mulai kosong / 0)
   final List<WalletCardModel> wallets = [];
   final List<TransactionModel> transactions = [];
+  final List<TransactionModel> allTransactions = [];
   final List<BillModel> bills = [];
   final List<BudgetModel> budgets = [];
   final List<GoalModel> goals = [];
@@ -255,6 +263,7 @@ class AkarSakuUiState extends ChangeNotifier {
   onUpdateTransaction;
   VoidCallback? onSignOut;
   Future<void> Function()? onResetAllData;
+  Future<int> Function()? onAutoCategorizeAll;
 
   /// Sinkronkan seluruh snapshot nyata dari Firestore `FinanceState` ke UI.
   void syncFromFinance(
@@ -301,23 +310,33 @@ class AkarSakuUiState extends ChangeNotifier {
       ..clear()
       ..addAll(_mapWallets(fs.sortedAccounts));
 
-    // Map mutasi → TransactionModel
-    transactions
-      ..clear()
-      ..addAll([
-        for (final tx in fs.recentTransactions.take(60))
-          TransactionModel(
+    // Map mutasi → TransactionModel (semua mutasi untuk Bedah Pengeluaran & 60 terbaru untuk Beranda)
+    final mappedTxs = [
+      for (final tx in fs.recentTransactions)
+        () {
+          final cat = categoryById(tx.categoryId);
+          return TransactionModel(
             id: tx.id,
             title: tx.title,
-            category: categoryById(tx.categoryId).name,
+            categoryId: tx.categoryId,
+            category: cat.name,
+            spendingGroup: cat.group,
             accountName: fs.accountById(tx.accountId)?.name ?? 'Rekening',
             amount: tx.signedAmount(),
+            date: tx.date,
             dateLabel: _formatTxDate(tx.date, today),
             verified: tx.isVerifiedByPdf,
             isTransferPair: tx.pairedTransferId != null,
             icon: categoryIcon(tx.categoryId),
-          ),
-      ]);
+          );
+        }(),
+    ];
+    allTransactions
+      ..clear()
+      ..addAll(mappedTxs);
+    transactions
+      ..clear()
+      ..addAll(mappedTxs.take(60));
 
     // Map tagihan → BillModel
     bills

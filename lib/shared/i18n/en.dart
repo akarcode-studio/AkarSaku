@@ -737,6 +737,22 @@ const enStrings = <String, String>{
   'Kantong Bank Jago': 'Bank Jago Pockets',
   'Tambah Kantong': 'Add Pocket',
   'Tambahkan kantong atau 4 kartu Jago kamu di sini agar tergabung rapi dalam satu tumpukan Bank Jago.': 'Add your Jago pockets or cards here to group them neatly in one Bank Jago stack.',
+  'Auto-Kategori': 'Auto-Categorize',
+  'Semua transaksi sudah memiliki kategori terbaik.':
+      'All transactions already have the best category.',
+  'RINGKASAN ARUS KAS': 'CASHFLOW SUMMARY',
+  'Selisih Bersih': 'Net Cashflow',
+  'Rata-rata Pengeluaran / Hari Aktif': 'Avg. Spending / Active Day',
+  'RASIO PENGELUARAN (KEBUTUHAN · KEINGINAN · TABUNGAN)':
+      'SPENDING RATIO (NEEDS · WANTS · SAVINGS)',
+  'PENGELUARAN PER KATEGORI': 'SPENDING BY CATEGORY',
+  'Ketuk kategori untuk detail': 'Tap category for details',
+  'Belum ada pengeluaran di periode ini.': 'No expenses in this period.',
+  'TOP 5 PENGELUARAN TERBESAR': 'TOP 5 BIGGEST EXPENSES',
+  'POS PENGELUARAN DOMINAN': 'DOMINANT SPENDING CATEGORY',
+  'SUMBER PEMASUKAN PER KATEGORI': 'INCOME BY CATEGORY',
+  'Bulan Ini': 'This Month',
+  'Bulan Lalu': 'Last Month',
 };
 
 /// Strings with numbers/names inside. `$1`.. are the regex groups.
@@ -931,4 +947,27 @@ final enPatterns = <(RegExp, String)>[
   (RegExp(r'^([\d.,]+) Bulan$'), r'$1 Months'),
   (RegExp(r'^Kantong Bank Jago \((\d+)\)$'), r'Bank Jago Pockets ($1)'),
   (RegExp(r'^(.+) · (\d+) Kantong$'), r'$1 · $2 Pockets'),
+  (
+    RegExp(r'^(\d+) transaksi berhasil dikategorikan otomatis!$'),
+    r'$1 transactions auto-categorized!',
+  ),
+  (
+    RegExp(r'^(\d+) transaksi · Ketuk untuk ubah kategori$'),
+    r'$1 transactions · Tap to change category',
+  ),
+  (RegExp(r'^(\d+) transaksi · ([\d.]+)%$'), r'$1 transactions · $2%'),
+  (
+    RegExp(r'^Total (.+) · proyeksi (.+)/tahun\.$'),
+    r'Total $1 · projected $2/year.',
+  ),
+  (
+    RegExp(r'^(\d+) transaksi berhasil dikategorikan otomatis!$'),
+    r'$1 transactions auto-categorized!',
+  ),
+  (
+    RegExp(r'^(\d+) transaksi · Ketuk untuk ubah kategori$'),
+    r'$1 transactions · Tap to change category',
+  ),
+  (RegExp(r'^(\d+) transaksi · ([\d.]+)%$'), r'$1 transactions · $2%'),
+  (RegExp(r'^Total (.+) · proyeksi (.+)/tahun\.$'), r'Total $1 · projected $2/year.'),
 ];
