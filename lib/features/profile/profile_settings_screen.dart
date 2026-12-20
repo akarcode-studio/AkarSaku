@@ -408,7 +408,8 @@ class ProfileSettingsScreen extends StatelessWidget {
                 palette: p,
                 child: Column(
                   children: [
-                    if (FirebaseAuth.instance.currentUser?.uid == kOwnerUid) ...[
+                    if (FirebaseAuth.instance.currentUser?.uid ==
+                        kOwnerUid) ...[
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(
