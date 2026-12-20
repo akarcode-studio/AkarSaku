@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 enum TxType {
   expense('expense', 'Keluar'),
   income('income', 'Masuk'),
-  transfer('transfer', 'Transfer');
+  transfer('transfer', 'Transfer'),
+  savingTransfer('saving_transfer', 'Sisihkan ke Goal');
 
   const TxType(this.wire, this.label);
   final String wire;
@@ -28,6 +29,7 @@ class TransactionRecord {
     this.isVerifiedByPdf = false,
     this.pairedTransferId,
     this.mood,
+    this.targetGoalId,
   }) : assert(amount > 0, 'amount wajib > 0 (nilai absolut)');
 
   final String id;
@@ -45,12 +47,16 @@ class TransactionRecord {
   final String? pairedTransferId;
   final String? mood;
 
+  /// Goal tujuan untuk tipe `savingTransfer`.
+  final String? targetGoalId;
+
   /// Efek bertanda terhadap saldo akun: expense → -, income → +.
   /// Untuk transfer, tanda ditentukan oleh `transferOut`.
   int signedAmount({bool transferOut = true}) => switch (type) {
     TxType.expense => -amount,
     TxType.income => amount,
     TxType.transfer => transferOut ? -amount : amount,
+    TxType.savingTransfer => -amount,
   };
 
   TransactionRecord copyWith({
@@ -59,6 +65,7 @@ class TransactionRecord {
     String? pairedTransferId,
     TxType? type,
     String? note,
+    String? targetGoalId,
   }) => TransactionRecord(
     id: id,
     accountId: accountId,
@@ -72,6 +79,7 @@ class TransactionRecord {
     isVerifiedByPdf: isVerifiedByPdf ?? this.isVerifiedByPdf,
     pairedTransferId: pairedTransferId ?? this.pairedTransferId,
     mood: mood,
+    targetGoalId: targetGoalId ?? this.targetGoalId,
   );
 
   Map<String, Object?> toMap() => {
@@ -86,6 +94,7 @@ class TransactionRecord {
     'isVerifiedByPdf': isVerifiedByPdf,
     'pairedTransferId': pairedTransferId,
     'mood': mood,
+    if (targetGoalId != null) 'targetGoalId': targetGoalId,
   };
 
   factory TransactionRecord.fromMap(String id, Map<String, Object?> m) =>
@@ -102,5 +111,6 @@ class TransactionRecord {
         isVerifiedByPdf: (m['isVerifiedByPdf'] as bool?) ?? false,
         pairedTransferId: m['pairedTransferId'] as String?,
         mood: m['mood'] as String?,
+        targetGoalId: m['targetGoalId'] as String?,
       );
 }

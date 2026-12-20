@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import '../../core/theme/app_tokens.dart';
 import '../providers/customization_provider.dart';
 import '../i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 class CapsuleNavItem {
   const CapsuleNavItem({
@@ -32,12 +33,12 @@ class FloatingCapsuleNavBar extends StatelessWidget {
 
   static List<CapsuleNavItem> itemsFor(AppLocale loc) => [
     CapsuleNavItem(
-      icon: Icons.wb_sunny_outlined,
-      activeIcon: Icons.wb_sunny,
+      icon: AkarIcons.lightMode,
+      activeIcon: AkarIcons.lightMode,
       label: tr(loc, 'Hari Ini', 'Today'),
     ),
     CapsuleNavItem(
-      icon: Icons.account_balance_wallet_outlined,
+      icon: AkarIcons.wallet,
       activeIcon: Icons.account_balance_wallet,
       label: tr(loc, 'Dompet', 'Wallet'),
     ),
@@ -55,12 +56,12 @@ class FloatingCapsuleNavBar extends StatelessWidget {
 
   static const defaultItems = [
     CapsuleNavItem(
-      icon: Icons.wb_sunny_outlined,
-      activeIcon: Icons.wb_sunny,
+      icon: AkarIcons.lightMode,
+      activeIcon: AkarIcons.lightMode,
       label: 'Hari Ini',
     ),
     CapsuleNavItem(
-      icon: Icons.account_balance_wallet_outlined,
+      icon: AkarIcons.wallet,
       activeIcon: Icons.account_balance_wallet,
       label: 'Dompet',
     ),
@@ -206,7 +207,7 @@ class FloatingCapsuleNavBar extends StatelessWidget {
                           width: 52,
                           height: 52,
                           child: Icon(
-                            Icons.add_rounded,
+                            AkarIcons.add,
                             color: Colors.white,
                             size: 30,
                           ),

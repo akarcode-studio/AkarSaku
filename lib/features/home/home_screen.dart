@@ -12,6 +12,7 @@ import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../core/widgets/formatters.dart';
 import 'transaction_detail_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 class HomeScreen extends StatelessWidget {
   final AkarSakuUiState state;
@@ -19,6 +20,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenSearch;
   final VoidCallback onGoToWallet;
   final VoidCallback onOpenOnboarding;
+  final void Function(int tab)? onOpenCapture;
 
   const HomeScreen({
     super.key,
@@ -27,6 +29,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenSearch,
     required this.onGoToWallet,
     required this.onOpenOnboarding,
+    this.onOpenCapture,
   });
 
   @override
@@ -111,15 +114,13 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               _HeaderIconBtn(
-                icon: Icons.search_rounded,
+                icon: AkarIcons.search,
                 palette: p,
                 onTap: onOpenSearch,
               ),
               const SizedBox(width: 8),
               _HeaderIconBtn(
-                icon: state.privacyMode
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
+                icon: state.privacyMode ? AkarIcons.eyeOff : AkarIcons.eye,
                 palette: p,
                 active: state.privacyMode,
                 onTap: () {
@@ -178,7 +179,7 @@ class HomeScreen extends StatelessWidget {
                           border: Border.all(color: p.border),
                         ),
                         child: Icon(
-                          Icons.settings_rounded,
+                          AkarIcons.settings,
                           size: 10,
                           color: p.textPrimary,
                         ),
@@ -193,9 +194,17 @@ class HomeScreen extends StatelessWidget {
           SizedBox(height: gap),
 
           // HERO FROSTED CARD — Jatah Harian (Safe-to-Spend) + Mode Defisit
-          _HeroSafeToSpendCard(state: state, palette: p, isEn: isEn),
+          _HeroSafeToSpendCard(
+            state: state,
+            palette: p,
+            isEn: isEn,
+            onOpenCapture: onOpenCapture,
+          ),
 
           SizedBox(height: gap),
+
+          // Budget banners (over-budget merah, tagihan H≤7 kuning)
+          ..._buildBudgetBanners(context, state, p, isEn),
 
           // 2-Column Bento: Kartu Terbaik & Tagihan Terdekat
           Row(
@@ -209,11 +218,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.credit_card_rounded,
-                            size: 15,
-                            color: p.accent,
-                          ),
+                          Icon(AkarIcons.bankCard, size: 15, color: p.accent),
                           const SizedBox(width: 6),
                           Text(
                             isEn ? 'BEST CARD' : 'KARTU TERBAIK',
@@ -483,128 +488,96 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          // Transaction List — tampilkan Top 10 terbaru saja (Swipe-to-Act + Undo Snackbar)
+          // Transaction List — tampilkan Top 10 terbaru saja
           ...List.generate(
             state.transactions.length > 10 ? 10 : state.transactions.length,
             (index) {
               final tx = state.transactions[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Dismissible(
-                  key: ValueKey(tx.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
-                    decoration: BoxDecoration(
-                      color: AkarSemanticColors.danger.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      Icons.delete_outline_rounded,
-                      color: AkarSemanticColors.danger,
-                    ),
+                child: BentoCard(
+                  palette: p,
+                  radius: 18,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-                  onDismissed: (_) {
-                    final removed = state.removeTransactionAt(index);
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Transaksi "${removed.title}" dihapus'),
-                        behavior: SnackBarBehavior.floating,
-                        duration: const Duration(seconds: 4),
-                        action: SnackBarAction(
-                          label: context.str('BATAL'),
-                          onPressed: () =>
-                              state.insertTransactionAt(index, removed),
+                  onTap: () => TransactionDetailSheet.show(
+                    context,
+                    state: state,
+                    tx: tx,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: p.cardElevated,
+                          borderRadius: BorderRadius.circular(13),
                         ),
+                        child: Icon(tx.icon, size: 19, color: p.accent),
                       ),
-                    );
-                  },
-                  child: BentoCard(
-                    palette: p,
-                    radius: 18,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    onTap: () => TransactionDetailSheet.show(
-                      context,
-                      state: state,
-                      tx: tx,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: p.cardElevated,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Icon(tx.icon, size: 19, color: p.accent),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      tx.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: p.textPrimary,
-                                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    tx.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: p.textPrimary,
                                     ),
                                   ),
-                                  if (tx.verified) ...[
-                                    const SizedBox(width: 5),
-                                    const Icon(
-                                      Icons.verified_rounded,
-                                      size: 13,
-                                      color: AkarSemanticColors.safe,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${tx.category} · ${tx.accountName} · ${tx.dateLabel}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: p.textSecondary,
                                 ),
+                                if (tx.verified) ...[
+                                  const SizedBox(width: 5),
+                                  const Icon(
+                                    AkarIcons.verified,
+                                    size: 13,
+                                    color: AkarSemanticColors.safe,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${tx.category} · ${tx.accountName} · ${tx.dateLabel}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: p.textSecondary,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          AkarFormat.rupiah(
-                            tx.amount,
-                            masked: state.privacyMode,
-                            showSign: !tx.isTransferPair,
-                          ),
-                          style: AkarFormat.tabularStyle.copyWith(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: tx.isTransferPair
-                                ? p.textSecondary
-                                : (tx.amount < 0
-                                      ? p.textPrimary
-                                      : AkarSemanticColors.safe),
-                          ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        AkarFormat.rupiah(
+                          tx.amount,
+                          masked: state.privacyMode,
+                          showSign: !tx.isTransferPair,
                         ),
-                      ],
-                    ),
+                        style: AkarFormat.tabularStyle.copyWith(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: tx.isTransferPair
+                              ? p.textSecondary
+                              : (tx.amount < 0
+                                    ? p.textPrimary
+                                    : AkarSemanticColors.safe),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -643,17 +616,125 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  List<Widget> _buildBudgetBanners(
+    BuildContext context,
+    AkarSakuUiState state,
+    AkarPalette p,
+    bool isEn,
+  ) {
+    final banners = <Widget>[];
+    // Over-budget banner (merah)
+    final overBudget = state.budgets
+        .where((b) => b.usedPercent >= 100)
+        .toList();
+    if (overBudget.isNotEmpty) {
+      banners.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AkarSemanticColors.danger.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AkarSemanticColors.danger.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  AkarIcons.budget,
+                  size: 16,
+                  color: AkarSemanticColors.danger,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${overBudget.length} budget telah melewati batas bulan ini',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AkarSemanticColors.danger,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    // Tagihan mendesak H≤7 (kuning)
+    final urgentBills = state.bills.where((b) {
+      if (b.isPaid) return false;
+      final due = b.daysUntil;
+      return due != null && due <= 7;
+    }).toList();
+    if (urgentBills.isNotEmpty) {
+      banners.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: GestureDetector(
+            onTap: () {
+              if (urgentBills.isNotEmpty) {
+                state.onEditBill?.call(context, urgentBills.first.id);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.40),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: Color(0xFFF59E0B),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${urgentBills.length} tagihan jatuh tempo dalam 7 hari — tap untuk lihat',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFF59E0B),
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: Color(0xFFF59E0B),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return banners;
+  }
 }
 
 class _HeroSafeToSpendCard extends StatelessWidget {
   final AkarSakuUiState state;
   final AkarPalette palette;
   final bool isEn;
+  final void Function(int tab)? onOpenCapture;
 
   const _HeroSafeToSpendCard({
     required this.state,
     required this.palette,
     required this.isEn,
+    this.onOpenCapture,
   });
 
   @override
@@ -684,6 +765,67 @@ class _HeroSafeToSpendCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Month selector
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  state.goToPreviousMonth();
+                },
+                child: Icon(
+                  Icons.chevron_left_rounded,
+                  size: 20,
+                  color: palette.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                () {
+                  const months = [
+                    '',
+                    'Jan',
+                    'Feb',
+                    'Mar',
+                    'Apr',
+                    'Mei',
+                    'Jun',
+                    'Jul',
+                    'Ags',
+                    'Sep',
+                    'Okt',
+                    'Nov',
+                    'Des',
+                  ];
+                  return '${months[state.selectedMonth.month]} '
+                      '${state.selectedMonth.year}';
+                }(),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: state.canGoNextMonth
+                    ? () {
+                        HapticFeedback.lightImpact();
+                        state.goToNextMonth();
+                      }
+                    : null,
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: state.canGoNextMonth
+                      ? palette.textSecondary
+                      : palette.textMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -793,7 +935,82 @@ class _HeroSafeToSpendCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          // 3 Tombol Cepat
+          Row(
+            children: [
+              _QuickBtn(
+                label: isEn ? 'Expense' : 'Keluar',
+                icon: AkarIcons.arrowExpense,
+                palette: palette,
+                onTap: () => onOpenCapture?.call(0),
+              ),
+              const SizedBox(width: 8),
+              _QuickBtn(
+                label: isEn ? 'Income' : 'Masuk',
+                icon: AkarIcons.income,
+                palette: palette,
+                onTap: () => onOpenCapture?.call(0),
+              ),
+              const SizedBox(width: 8),
+              _QuickBtn(
+                label: 'Impor PDF',
+                icon: AkarIcons.pdf,
+                palette: palette,
+                onTap: () => onOpenCapture?.call(1),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickBtn extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final AkarPalette palette;
+  final VoidCallback? onTap;
+
+  const _QuickBtn({
+    required this.label,
+    required this.icon,
+    required this.palette,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap?.call();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: palette.cardElevated,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: palette.border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: palette.accent),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -12,11 +12,14 @@ String formatRupiahInput(int value) {
   return neg ? '-$buf' : buf.toString();
 }
 
-/// Parse string input ribuan (mis. `1.633.350` atau `-500.000`) ke `int`.
+/// Parse string input ribuan (mis. `1.633.350` atau `1.633.350,00`) ke `int`.
+/// Bagian koma/desimal diabaikan karena IDR tidak memiliki sub-unit.
 int parseRupiahInput(String text, {bool allowNegative = false}) {
   final trimmed = text.trim();
   final neg = allowNegative && trimmed.startsWith('-');
-  final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+  // Ambil hanya bagian sebelum koma desimal, lalu strip non-digit
+  final beforeComma = trimmed.split(',').first;
+  final digits = beforeComma.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return 0;
   final val = int.tryParse(digits) ?? 0;
   return neg ? -val : val;
@@ -24,9 +27,15 @@ int parseRupiahInput(String text, {bool allowNegative = false}) {
 
 /// `TextInputFormatter` yang otomatis memformat nominal Rupiah dengan pemisah
 /// ribuan titik (`.`) secara real-time saat mengetik.
+/// Mendukung input koma desimal (`,xx`) untuk tampilan — nilai disimpan sebagai
+/// Rupiah bulat (desimal diabaikan pada `parseRupiahInput`).
 class RupiahInputFormatter extends TextInputFormatter {
   final bool allowNegative;
-  const RupiahInputFormatter({this.allowNegative = false});
+  final bool showDecimal;
+  const RupiahInputFormatter({
+    this.allowNegative = false,
+    this.showDecimal = false,
+  });
 
   @override
   TextEditingValue formatEditUpdate(
@@ -36,8 +45,18 @@ class RupiahInputFormatter extends TextInputFormatter {
     final raw = newValue.text;
     if (raw.isEmpty) return newValue;
     final neg = allowNegative && raw.trimLeft().startsWith('-');
-    final digits = raw.replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) {
+
+    // Pisah bagian integer & desimal
+    final parts = raw.split(',');
+    final intPart = parts[0];
+    final hasDec = parts.length > 1;
+    final decRaw = hasDec ? parts[1].replaceAll(RegExp(r'\D'), '') : '';
+    final decPart = hasDec
+        ? decRaw.substring(0, decRaw.length.clamp(0, 2))
+        : null;
+
+    final digits = intPart.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty && !hasDec) {
       return neg
           ? const TextEditingValue(
               text: '-',
@@ -49,13 +68,18 @@ class RupiahInputFormatter extends TextInputFormatter {
             );
     }
     // Hilangkan leading zero kecuali tunggal '0'
-    final normalized = digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    final normalized = digits.isEmpty
+        ? '0'
+        : digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
     final parsed = int.tryParse(normalized);
     if (parsed == null) return oldValue;
     final formatted = formatRupiahInput(neg ? -parsed : parsed);
+    // Tambahkan koma + desimal jika user mengetiknya
+    final suffix = hasDec ? ',${decPart ?? ''}' : '';
+    final result = '$formatted$suffix';
     return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
+      text: result,
+      selection: TextSelection.collapsed(offset: result.length),
     );
   }
 }

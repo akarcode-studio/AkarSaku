@@ -27,6 +27,7 @@ class UserProfile {
     this.incomeType = IncomeType.fixed,
     this.paydayDate = 25,
     this.displayCurrency = 'IDR',
+    this.dailyReminderEnabled = false,
   });
 
   final String displayName;
@@ -35,17 +36,20 @@ class UserProfile {
   /// Tanggal gajian (1–31).
   final int paydayDate;
   final String displayCurrency;
+  final bool dailyReminderEnabled;
 
   UserProfile copyWith({
     IncomeType? incomeType,
     int? paydayDate,
     String? displayName,
     String? displayCurrency,
+    bool? dailyReminderEnabled,
   }) => UserProfile(
     displayName: displayName ?? this.displayName,
     incomeType: incomeType ?? this.incomeType,
     paydayDate: paydayDate ?? this.paydayDate,
     displayCurrency: displayCurrency ?? this.displayCurrency,
+    dailyReminderEnabled: dailyReminderEnabled ?? this.dailyReminderEnabled,
   );
 
   Map<String, Object?> toMap() => {
@@ -53,6 +57,7 @@ class UserProfile {
     'incomeType': incomeType.wire,
     'paydayDate': paydayDate,
     'displayCurrency': displayCurrency,
+    'dailyReminderEnabled': dailyReminderEnabled,
   };
 
   factory UserProfile.fromMap(Map<String, Object?> m) => UserProfile(
@@ -60,5 +65,6 @@ class UserProfile {
     incomeType: IncomeType.fromWire((m['incomeType'] as String?) ?? 'fixed'),
     paydayDate: (m['paydayDate'] as int?) ?? 25,
     displayCurrency: (m['displayCurrency'] as String?) ?? 'IDR',
+    dailyReminderEnabled: (m['dailyReminderEnabled'] as bool?) ?? false,
   );
 }

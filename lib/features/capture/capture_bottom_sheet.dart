@@ -24,6 +24,7 @@ import 'import/statement_fingerprint.dart';
 import 'import/statement_models.dart';
 import 'staging_review_screen.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Modal bottom sheet (frosted) 2 tab: Catat Cepat & Impor PDF.
 /// Permintaan membuka Catat Cepat dari luar UI (deep link); dikonsumsi `AppShell`.
@@ -310,7 +311,7 @@ class _QuickEntryTabState extends ConsumerState<QuickEntryTab> {
                     ActionChip(
                       avatar: Icon(
                         _receiptPath != null
-                            ? Icons.check_circle_rounded
+                            ? AkarIcons.check
                             : Icons.camera_alt_outlined,
                         size: 16,
                         color: _receiptPath != null
@@ -706,7 +707,7 @@ class _ImportTabState extends ConsumerState<ImportTab> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.upload_file_rounded),
+              : const Icon(AkarIcons.import),
           label: const Text('Pilih File Mutasi'),
         ),
       ],

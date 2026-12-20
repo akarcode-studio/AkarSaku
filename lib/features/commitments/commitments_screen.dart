@@ -9,7 +9,9 @@ import '../../core/widgets/formatters.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/i18n/app_text.dart';
 import '../../shared/models/category.dart';
+import '../../shared/models/goal.dart';
 import '../../shared/widgets/add_category_dialog.dart';
+import '../../core/theme/akar_icons.dart';
 
 class CommitmentsScreen extends StatefulWidget {
   final AkarSakuUiState state;
@@ -122,7 +124,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                     children: [
                       Icon(
                         bill.isPaid
-                            ? Icons.check_circle_rounded
+                            ? AkarIcons.check
                             : Icons.radio_button_unchecked_rounded,
                         color: bill.isPaid
                             ? AkarSemanticColors.safe
@@ -168,7 +170,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                         onPressed: () =>
                             state.onEditBill?.call(context, bill.id),
                         icon: Icon(
-                          Icons.edit_outlined,
+                          AkarIcons.edit,
                           size: 18,
                           color: p.textMuted,
                         ),
@@ -177,7 +179,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                         visualDensity: VisualDensity.compact,
                         onPressed: () => state.onDeleteBill?.call(bill.id),
                         icon: Icon(
-                          Icons.delete_outline_rounded,
+                          AkarIcons.delete,
                           size: 18,
                           color: p.textMuted,
                         ),
@@ -562,11 +564,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                     }),
                     if (existing == null)
                       ActionChip(
-                        avatar: Icon(
-                          Icons.add_rounded,
-                          size: 16,
-                          color: p.accent,
-                        ),
+                        avatar: Icon(AkarIcons.add, size: 16, color: p.accent),
                         label: Text(
                           'Tambah Kategori',
                           style: TextStyle(
@@ -692,6 +690,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
     final targetCtrl = TextEditingController();
     final monthlyCtrl = TextEditingController();
     bool isEmergency = false;
+    GoalInstrument? instrument;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -752,6 +751,25 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final ins in GoalInstrument.values)
+                    ChoiceChip(
+                      label: Text(
+                        ins.label,
+                        style: TextStyle(color: p.textPrimary, fontSize: 12),
+                      ),
+                      selected: instrument == ins,
+                      onSelected: (_) => setModalState(
+                        () => instrument = instrument == ins ? null : ins,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
@@ -796,6 +814,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                       targetAmount: target,
                       monthlyContribution: monthly,
                       isEmergencyFund: isEmergency,
+                      instrument: instrument,
                     );
                     Navigator.pop(ctx);
                   },
@@ -952,7 +971,7 @@ class _SectionActionHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.add_rounded, size: 14, color: palette.accent),
+                Icon(AkarIcons.add, size: 14, color: palette.accent),
                 const SizedBox(width: 4),
                 Text(
                   actionLabel,
@@ -1172,7 +1191,7 @@ class _GoalCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 onPressed: onDelete,
                 icon: Icon(
-                  Icons.delete_outline_rounded,
+                  AkarIcons.delete,
                   size: 18,
                   color: palette.textMuted,
                 ),

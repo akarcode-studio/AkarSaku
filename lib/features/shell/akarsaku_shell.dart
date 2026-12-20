@@ -37,6 +37,40 @@ class _AkarSakuShellState extends State<AkarSakuShell> {
     widget.state.setSheetOpen(false);
   }
 
+  Future<void> _openCaptureMenu(AkarSakuUiState state) async {
+    final tab = await showModalBottomSheet<int>(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.edit_note_rounded),
+              title: const Text('Input Manual'),
+              onTap: () => Navigator.pop(ctx, 0),
+            ),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_rounded),
+              title: const Text('Impor Mutasi PDF'),
+              onTap: () => Navigator.pop(ctx, 1),
+            ),
+            ListTile(
+              leading: const Icon(Icons.receipt_long_rounded),
+              title: const Text('Foto Struk'),
+              onTap: () => Navigator.pop(ctx, 2),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (tab != null && mounted) {
+      await _openModalSheet(CaptureSheet(state: state, initialTab: tab));
+    }
+  }
+
   void _openProfile() {
     Navigator.push(
       context,
@@ -64,6 +98,8 @@ class _AkarSakuShellState extends State<AkarSakuShell> {
           _tabIndex = 1;
         }),
         onOpenOnboarding: () => _openModalSheet(OnboardingSheet(state: state)),
+        onOpenCapture: (tab) =>
+            _openModalSheet(CaptureSheet(state: state, initialTab: tab)),
       ),
       WalletScreen(state: state),
       CommitmentsScreen(state: state),
@@ -122,12 +158,8 @@ class _AkarSakuShellState extends State<AkarSakuShell> {
                       _tabIndex = idx;
                     });
                   },
-                  onFabTap: () => _openModalSheet(
-                    CaptureSheet(state: state, initialTab: 0),
-                  ),
-                  onFabLongPress: () => _openModalSheet(
-                    CaptureSheet(state: state, initialTab: 1),
-                  ),
+                  onFabTap: () => _openCaptureMenu(state),
+                  onFabLongPress: () => _openCaptureMenu(state),
                 ),
               ),
             ],

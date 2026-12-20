@@ -694,12 +694,13 @@ class FinanceNotifier extends Notifier<FinanceState> {
         : TransactionRecord(
             id: newId(),
             accountId: fromAccountId,
-            type: TxType.expense,
+            type: TxType.savingTransfer,
             amount: amount,
             currency: 'IDR',
             categoryId: 'savings',
-            title: 'Tabungan: ${updatedGoal.title}',
+            title: 'Sisihkan: ${updatedGoal.title}',
             date: ref.read(clockProvider)(),
+            targetGoalId: goalId,
           );
     state = state.copyWith(
       accounts: nextAccounts,

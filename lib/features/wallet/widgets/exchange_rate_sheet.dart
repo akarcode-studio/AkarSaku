@@ -6,6 +6,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../domain/exchange_rate_service.dart';
 import '../../../shared/i18n/app_text.dart';
+import '../../../core/theme/akar_icons.dart';
 
 /// Modal Bottom Sheet untuk melihat, menyegarkan (Frankfurter API),
 /// dan mengatur kurs manual per mata uang.
@@ -72,7 +73,7 @@ class ExchangeRateSheet extends ConsumerWidget {
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.refresh_rounded, size: 18),
+                      : const Icon(AkarIcons.refresh, size: 18),
                   label: const Text('Segarkan'),
                 ),
               ],
@@ -223,7 +224,7 @@ class _RateRow extends StatelessWidget {
             ),
           IconButton(
             tooltip: context.str('Ubah kurs manual'),
-            icon: const Icon(Icons.edit_rounded, size: 18),
+            icon: const Icon(AkarIcons.edit, size: 18),
             onPressed: onEdit,
           ),
         ],

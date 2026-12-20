@@ -75,7 +75,7 @@ abstract final class DailyAllowanceService {
     final idr = accounts.where((a) => a.currency == profile.displayCurrency);
 
     final liquid = idr
-        .where((a) => a.type.isLiquid)
+        .where((a) => a.type.isLiquid && !a.excludeFromDailyAllowance)
         .fold<int>(0, (s, a) => s + a.balance);
 
     final ccDue = idr

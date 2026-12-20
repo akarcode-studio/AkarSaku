@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/akarsaku_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../data/default_categories.dart';
 import '../models/category.dart';
 import 'preferences_provider.dart';
+import '../../core/theme/akar_icons.dart';
 
 enum AppLocale {
   id('Bahasa Indonesia'),
@@ -62,7 +64,7 @@ class CustomCategoryItem {
   Category toCategory() => Category(
     id: id,
     name: name,
-    icon: (customCategoryIconChoices[iconKey] ?? Icons.sell_rounded).codePoint,
+    icon: (customCategoryIconChoices[iconKey] ?? AkarIcons.catSell).codePoint,
     group: group,
   );
 
@@ -168,6 +170,7 @@ class CustomizationState {
     this.homeLayout = const HomeBentoLayout(),
     this.targetRatio = const TargetBudgetRatio(),
     this.customCategories = const [],
+    this.themePreset,
   });
 
   final AppLocale locale;
@@ -177,6 +180,9 @@ class CustomizationState {
   final TargetBudgetRatio targetRatio;
   final List<CustomCategoryItem> customCategories;
 
+  /// null = gunakan warna dinamis (accent + dark/light), non-null = preset siap pakai.
+  final AkarThemePreset? themePreset;
+
   CustomizationState copyWith({
     AppLocale? locale,
     AccentPalette? accent,
@@ -184,6 +190,8 @@ class CustomizationState {
     HomeBentoLayout? homeLayout,
     TargetBudgetRatio? targetRatio,
     List<CustomCategoryItem>? customCategories,
+    AkarThemePreset? themePreset,
+    bool clearPreset = false,
   }) => CustomizationState(
     locale: locale ?? this.locale,
     accent: accent ?? this.accent,
@@ -191,6 +199,7 @@ class CustomizationState {
     homeLayout: homeLayout ?? this.homeLayout,
     targetRatio: targetRatio ?? this.targetRatio,
     customCategories: customCategories ?? this.customCategories,
+    themePreset: clearPreset ? null : (themePreset ?? this.themePreset),
   );
 }
 
@@ -248,6 +257,10 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
             )
           : const TargetBudgetRatio(),
       customCategories: custom,
+      themePreset: AkarThemePreset.values.cast<AkarThemePreset?>().firstWhere(
+        (p) => p?.name == m['themePreset'],
+        orElse: () => null,
+      ),
     );
   }
 
@@ -258,6 +271,7 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
     'homeLayout': s.homeLayout.toJson(),
     'targetRatio': s.targetRatio.toJson(),
     'customCategories': [for (final c in s.customCategories) c.toJson()],
+    if (s.themePreset != null) 'themePreset': s.themePreset!.name,
   });
 
   /// JSON pengaturan saat ini (untuk sinkronisasi lintas perangkat).
@@ -297,6 +311,10 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
 
   Future<void> setDensity(CardDensity density) =>
       _save(state.copyWith(density: density));
+
+  Future<void> setThemePreset(AkarThemePreset? preset) => preset == null
+      ? _save(state.copyWith(clearPreset: true))
+      : _save(state.copyWith(themePreset: preset));
 
   Future<void> updateHomeLayout(HomeBentoLayout layout) =>
       _save(state.copyWith(homeLayout: layout));

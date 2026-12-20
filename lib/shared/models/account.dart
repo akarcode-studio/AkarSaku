@@ -5,7 +5,8 @@ enum AccountType {
   ewallet('ewallet', 'E-Wallet'),
   cash('cash', 'Tunai'),
   creditCard('credit_card', 'Kartu Kredit'),
-  debt('debt', 'Utang');
+  debt('debt', 'Utang'),
+  investment('investment', 'Investasi');
 
   const AccountType(this.wire, this.label);
   final String wire;
@@ -143,6 +144,7 @@ class Account {
     this.lastStatementEndDate,
     this.ccMeta,
     this.bankCode,
+    this.excludeFromDailyAllowance = false,
   });
 
   final String id;
@@ -171,6 +173,10 @@ class Account {
 
   /// Kode bank untuk impor e-statement (mis. `BCA`, `JAGO`).
   final String? bankCode;
+
+  /// Jika true, akun ini dikecualikan dari perhitungan Jatah Harian
+  /// (mis. akun investasi RDPU, Obligasi SBN).
+  final bool excludeFromDailyAllowance;
 
   /// Deteksi kode bank dari nama rekening (mis. "BCA Utama" → `BCA`).
   static String? inferBankCode(String name) {
@@ -201,6 +207,7 @@ class Account {
     DateTime? lastStatementEndDate,
     CreditCardMeta? ccMeta,
     String? bankCode,
+    bool? excludeFromDailyAllowance,
   }) => Account(
     id: id,
     name: name ?? this.name,
@@ -220,6 +227,8 @@ class Account {
     lastStatementEndDate: lastStatementEndDate ?? this.lastStatementEndDate,
     ccMeta: ccMeta ?? this.ccMeta,
     bankCode: bankCode ?? this.bankCode,
+    excludeFromDailyAllowance:
+        excludeFromDailyAllowance ?? this.excludeFromDailyAllowance,
   );
 
   Map<String, Object?> toMap() => {
@@ -239,6 +248,7 @@ class Account {
       'lastStatementEndDate': lastStatementEndDate,
     'ccMeta': ccMeta?.toMap(),
     'bankCode': bankCode,
+    if (excludeFromDailyAllowance) 'excludeFromDailyAllowance': true,
   };
 
   factory Account.fromMap(String id, Map<String, Object?> m) => Account(
@@ -260,5 +270,7 @@ class Account {
         ? null
         : CreditCardMeta.fromMap(Map<String, Object?>.from(m['ccMeta'] as Map)),
     bankCode: m['bankCode'] as String?,
+    excludeFromDailyAllowance:
+        (m['excludeFromDailyAllowance'] as bool?) ?? false,
   );
 }

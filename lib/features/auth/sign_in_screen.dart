@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import '../../core/theme/app_tokens.dart';
 import '../../shared/providers/auth_providers.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Layar Masuk / Daftar (Email + Password, Firebase Auth).
 class SignInScreen extends ConsumerStatefulWidget {
@@ -118,7 +119,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Icon(
-                      Icons.spa_rounded,
+                      AkarIcons.catSpa,
                       size: 48,
                       color: AppTokens.brandEmerald,
                     ),
@@ -181,9 +182,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         suffixIcon: IconButton(
                           tooltip: _obscure ? 'Tampilkan' : 'Sembunyikan',
                           icon: Icon(
-                            _obscure
-                                ? Icons.visibility_rounded
-                                : Icons.visibility_off_rounded,
+                            _obscure ? AkarIcons.eye : AkarIcons.eyeOff,
                           ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),

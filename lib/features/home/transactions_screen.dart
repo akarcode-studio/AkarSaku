@@ -7,6 +7,7 @@ import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/formatters.dart';
 import '../../shared/i18n/app_text.dart';
 import 'transaction_detail_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Halaman penuh khusus untuk melihat seluruh riwayat mutasi, mencari,
 /// dan memfilter berdasarkan tipe, rekening/bank, maupun kategori.
@@ -124,10 +125,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   onChanged: (v) => setState(() => _query = v.trim()),
                   style: TextStyle(color: p.textPrimary, fontSize: 14),
                   decoration: InputDecoration(
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      color: p.textSecondary,
-                    ),
+                    prefixIcon: Icon(AkarIcons.search, color: p.textSecondary),
                     suffixIcon: _query.isNotEmpty
                         ? IconButton(
                             onPressed: () {
@@ -135,7 +133,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               setState(() => _query = '');
                             },
                             icon: Icon(
-                              Icons.close_rounded,
+                              AkarIcons.close,
                               size: 18,
                               color: p.textSecondary,
                             ),
@@ -373,7 +371,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                           if (tx.verified) ...[
                                             const SizedBox(width: 5),
                                             Icon(
-                                              Icons.verified_rounded,
+                                              AkarIcons.verified,
                                               size: 14,
                                               color: p.accent,
                                             ),

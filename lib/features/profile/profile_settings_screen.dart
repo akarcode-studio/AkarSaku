@@ -12,6 +12,7 @@ import '../../core/widgets/bento_card.dart';
 import '../../shared/i18n/app_text.dart';
 import 'about_screen.dart';
 import 'changelog_screen.dart';
+import '../../core/theme/akar_icons.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
   final AkarSakuUiState state;
@@ -103,7 +104,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                                     border: Border.all(color: p.card, width: 2),
                                   ),
                                   child: Icon(
-                                    Icons.camera_alt_rounded,
+                                    AkarIcons.camera,
                                     size: 11,
                                     color: p.onAccent,
                                   ),
@@ -158,7 +159,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                       child: FilledButton.tonalIcon(
                         onPressed: () =>
                             _showEditProfileSheet(context, state, p),
-                        icon: const Icon(Icons.edit_rounded, size: 16),
+                        icon: const Icon(AkarIcons.edit, size: 16),
                         label: const Text(
                           'Edit Profil',
                           style: TextStyle(
@@ -291,6 +292,61 @@ class ProfileSettingsScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               // Keamanan & Aplikasi
+              // Notifikasi
+              _SectionTitle('NOTIFIKASI', p),
+              BentoCard(
+                palette: p,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Pengingat Harian 20:00',
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Ingatkan untuk catat pengeluaran setiap malam',
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
+                      ),
+                      value: state.dailyReminderEnabled,
+                      activeThumbColor: p.accent,
+                      onChanged: (v) => state.onSetDailyReminder?.call(v),
+                    ),
+                    Divider(color: p.border, height: 1),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(AkarIcons.notification, color: p.accent),
+                      title: Text(
+                        'Tes Notifikasi Sekarang',
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      trailing: Icon(
+                        AkarIcons.chevronRight,
+                        color: p.textSecondary,
+                      ),
+                      onTap: () {
+                        state.onTestNotification?.call();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Notifikasi uji dikirim!'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+
               _SectionTitle('KEAMANAN & APLIKASI', p),
               BentoCard(
                 palette: p,
@@ -343,7 +399,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.history_rounded, color: p.accent),
+                      leading: Icon(AkarIcons.history, color: p.accent),
                       title: Text(
                         'Changelog (Riwayat Pembaruan)',
                         style: TextStyle(
@@ -357,7 +413,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       trailing: Icon(
-                        Icons.chevron_right_rounded,
+                        AkarIcons.chevronRight,
                         color: p.textSecondary,
                       ),
                       onTap: () => Navigator.push(
@@ -370,10 +426,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     Divider(color: p.border, height: 1),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        Icons.info_outline_rounded,
-                        color: p.accent,
-                      ),
+                      leading: Icon(AkarIcons.info, color: p.accent),
                       title: Text(
                         'Tentang AkarSaku',
                         style: TextStyle(
@@ -387,7 +440,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       trailing: Icon(
-                        Icons.chevron_right_rounded,
+                        AkarIcons.chevronRight,
                         color: p.textSecondary,
                       ),
                       onTap: () => Navigator.push(
@@ -413,7 +466,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(
-                          Icons.restart_alt_rounded,
+                          AkarIcons.reset,
                           color: AkarSemanticColors.danger,
                         ),
                         title: const Text(
@@ -437,10 +490,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     ],
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        Icons.logout_rounded,
-                        color: p.textSecondary,
-                      ),
+                      leading: Icon(AkarIcons.logout, color: p.textSecondary),
                       title: Text(
                         'Keluar Akun',
                         style: TextStyle(
@@ -601,10 +651,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                                 });
                               }
                             },
-                            icon: const Icon(
-                              Icons.photo_library_rounded,
-                              size: 16,
-                            ),
+                            icon: const Icon(AkarIcons.photo, size: 16),
                             label: Text(hasPhoto ? 'Ganti Foto' : 'Pilih Foto'),
                           ),
                           if (hasPhoto)

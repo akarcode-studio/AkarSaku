@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/state/akarsaku_ui_state.dart';
@@ -7,6 +10,7 @@ import '../../core/widgets/formatters.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../shared/i18n/app_text.dart';
 import 'capture_bottom_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 class CaptureSheet extends StatefulWidget {
   final AkarSakuUiState state;
@@ -26,11 +30,11 @@ class _CaptureSheetState extends State<CaptureSheet> {
   String? _selectedWalletName;
 
   final List<Map<String, dynamic>> _quickCats = const [
-    {'label': 'Makan', 'icon': Icons.restaurant_rounded},
+    {'label': 'Makan', 'icon': AkarIcons.catFood},
     {'label': 'Kopi', 'icon': Icons.coffee_rounded},
-    {'label': 'Transport', 'icon': Icons.directions_car_rounded},
-    {'label': 'Belanja', 'icon': Icons.shopping_bag_rounded},
-    {'label': 'Tagihan', 'icon': Icons.receipt_rounded},
+    {'label': 'Transport', 'icon': AkarIcons.catTransport},
+    {'label': 'Belanja', 'icon': AkarIcons.catShopping},
+    {'label': 'Tagihan', 'icon': AkarIcons.receipt},
   ];
 
   @override
@@ -93,7 +97,7 @@ class _CaptureSheetState extends State<CaptureSheet> {
             ),
             const SizedBox(height: 14),
 
-            // 2 Top Tabs: Catat Cepat vs Impor PDF
+            // 3 Top Tabs: Catat Cepat | Impor PDF | Foto Struk
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -109,10 +113,16 @@ class _CaptureSheetState extends State<CaptureSheet> {
                     onTap: () => setState(() => _tab = 0),
                   ),
                   _TabPill(
-                    label: 'Impor Mutasi PDF',
+                    label: 'Impor PDF',
                     active: _tab == 1,
                     palette: p,
                     onTap: () => setState(() => _tab = 1),
+                  ),
+                  _TabPill(
+                    label: 'Foto Struk',
+                    active: _tab == 2,
+                    palette: p,
+                    onTap: () => setState(() => _tab = 2),
                   ),
                 ],
               ),
@@ -305,13 +315,105 @@ class _CaptureSheetState extends State<CaptureSheet> {
                   ),
                 ),
               ),
-            ] else ...[
+            ] else if (_tab == 1) ...[
               // TAB B: IMPOR E-STATEMENT PDF NYATA (8 Bank, Syncfusion PDF on-device,
               // Password prompt, Anti-Duplikat Fingerprint, & StagingReviewScreen)
               const SizedBox(height: 360, child: ImportTab()),
+            ] else ...[
+              // TAB C: FOTO STRUK
+              const _ReceiptCaptureTab(),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Tab sederhana untuk memilih foto struk dari kamera atau galeri.
+class _ReceiptCaptureTab extends StatefulWidget {
+  const _ReceiptCaptureTab();
+
+  @override
+  State<_ReceiptCaptureTab> createState() => _ReceiptCaptureTabState();
+}
+
+class _ReceiptCaptureTabState extends State<_ReceiptCaptureTab> {
+  final _picker = ImagePicker();
+  File? _image;
+  bool _loading = false;
+
+  Future<void> _pick(ImageSource source) async {
+    setState(() => _loading = true);
+    try {
+      final xfile = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+      );
+      if (xfile != null) setState(() => _image = File(xfile.path));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 360,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (_image != null) ...[
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.file(_image!, fit: BoxFit.contain),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Foto struk terpilih. Fitur ekstraksi otomatis segera hadir.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.6),
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => setState(() => _image = null),
+              child: const Text('Ganti Foto'),
+            ),
+          ] else if (_loading) ...[
+            const CircularProgressIndicator(),
+          ] else ...[
+            const Icon(Icons.receipt_long_rounded, size: 56),
+            const SizedBox(height: 16),
+            const Text(
+              'Foto struk belanja untuk dicatat',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => _pick(ImageSource.camera),
+                  icon: const Icon(Icons.camera_alt_rounded, size: 18),
+                  label: const Text('Kamera'),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _pick(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_rounded, size: 18),
+                  label: const Text('Galeri'),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

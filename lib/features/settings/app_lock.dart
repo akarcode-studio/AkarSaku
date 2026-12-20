@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 import '../../core/theme/app_tokens.dart';
 import '../../shared/providers/preferences_provider.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Aktif/nonaktif kunci biometrik (disimpan lokal).
 final biometricLockEnabledProvider =
@@ -123,11 +124,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.lock_rounded,
-                      color: Colors.white,
-                      size: 40,
-                    ),
+                    const Icon(AkarIcons.lock, color: Colors.white, size: 40),
                     const SizedBox(height: 12),
                     const Text(
                       'AkarSaku terkunci',

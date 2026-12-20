@@ -11,6 +11,7 @@ import '../../core/utils/card_number.dart';
 import '../../core/utils/currency_input_formatter.dart';
 import '../../core/widgets/formatters.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Custom painter untuk motif background kartu (Ombak, Grid, Topo).
 class CardPatternPainter extends CustomPainter {
@@ -639,7 +640,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
               children: [
                 OutlinedButton.icon(
                   onPressed: _pickImage,
-                  icon: const Icon(Icons.photo_library_rounded, size: 18),
+                  icon: const Icon(AkarIcons.photo, size: 18),
                   label: Text(hasImage ? 'Ganti Gambar' : 'Pilih dari Galeri'),
                 ),
                 if (hasImage) ...[
@@ -650,7 +651,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
                       _clearImage = true;
                     }),
                     icon: const Icon(
-                      Icons.delete_outline_rounded,
+                      AkarIcons.delete,
                       size: 18,
                       color: AkarSemanticColors.danger,
                     ),

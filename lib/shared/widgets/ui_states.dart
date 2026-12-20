@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../../core/theme/app_tokens.dart';
 import '../i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Skeleton shimmer berbentuk identik kartu Bento (zero layout shift).
 class SkeletonBox extends StatefulWidget {
@@ -234,7 +235,7 @@ class WarningBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Banner(
     color: AppTokens.semanticAmber,
-    icon: Icons.warning_amber_rounded,
+    icon: AkarIcons.warning,
     message: message,
     action: action,
   );

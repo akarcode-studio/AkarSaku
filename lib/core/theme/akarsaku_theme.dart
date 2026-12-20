@@ -4,6 +4,58 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'app_tokens.dart';
 
+/// 4 preset tampilan siap pakai yang mengatur canvas/card/hero + aksen.
+enum AkarThemePreset {
+  linenEmerald(
+    'Linen Emerald',
+    'Terang & hangat',
+    Color(0xFFF5F0E8), // canvas
+    Color(0xFFFFFFFF), // card
+    Color(0xFF10B981), // accent
+    false,
+  ),
+  obsidian(
+    'Obsidian',
+    'Gelap elegan',
+    Color(0xFF0D0F0E), // canvas
+    Color(0xFF161A18), // card
+    Color(0xFF10B981), // accent
+    true,
+  ),
+  softSage(
+    'Soft Sage',
+    'Hijau lembut',
+    Color(0xFFF0F4F0), // canvas
+    Color(0xFFFFFFFF), // card
+    Color(0xFF4ADE80), // accent
+    false,
+  ),
+  warmSand(
+    'Warm Sand',
+    'Pasir hangat',
+    Color(0xFFFAF7F0), // canvas
+    Color(0xFFFFF8F0), // card
+    Color(0xFFF59E0B), // accent
+    false,
+  );
+
+  final String label;
+  final String description;
+  final Color canvas;
+  final Color card;
+  final Color accent;
+  final bool isDark;
+
+  const AkarThemePreset(
+    this.label,
+    this.description,
+    this.canvas,
+    this.card,
+    this.accent,
+    this.isDark,
+  );
+}
+
 enum AkarAccent {
   emerald('Emerald', Color(0xFF10B981), Color(0xFF0B3C2D)),
   mint('Mint Teal', Color(0xFF20D4BF), Color(0xFF0F766E)),
@@ -50,16 +102,21 @@ class AkarPalette {
   final bool isDark;
   final AkarAccent accentOption;
   final AkarDensity density;
+  final AkarThemePreset? preset;
 
   const AkarPalette({
     required this.isDark,
     required this.accentOption,
     required this.density,
+    this.preset,
   });
 
   Color get canvas =>
-      isDark ? const Color(0xFF090E0C) : const Color(0xFFF8FAFC);
-  Color get card => isDark ? const Color(0xFF121A17) : const Color(0xFFFFFFFF);
+      preset?.canvas ??
+      (isDark ? const Color(0xFF090E0C) : const Color(0xFFF8FAFC));
+  Color get card =>
+      preset?.card ??
+      (isDark ? const Color(0xFF121A17) : const Color(0xFFFFFFFF));
   Color get cardElevated =>
       isDark ? const Color(0xFF192420) : const Color(0xFFF1F5F9);
   Color get border =>

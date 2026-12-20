@@ -5,6 +5,7 @@ import '../data/default_categories.dart';
 import '../models/transaction.dart';
 import 'privacy_amount_text.dart';
 import '../i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 class TransactionTile extends StatelessWidget {
   const TransactionTile({
@@ -24,7 +25,7 @@ class TransactionTile extends StatelessWidget {
     final cat = categoryById(tx.categoryId);
     final color = switch (tx.type) {
       TxType.income => AppTokens.brandEmerald,
-      TxType.expense => t.textPrimary,
+      TxType.expense || TxType.savingTransfer => t.textPrimary,
       TxType.transfer => t.textMuted,
     };
     final hh = tx.date.hour.toString().padLeft(2, '0');
@@ -77,7 +78,10 @@ class TransactionTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 PrivacyAmountText(
-                  tx.type == TxType.expense ? -tx.amount : tx.amount,
+                  (tx.type == TxType.expense ||
+                          tx.type == TxType.savingTransfer)
+                      ? -tx.amount
+                      : tx.amount,
                   signed: tx.type == TxType.income,
                   color: color,
                   textAlign: TextAlign.right,
@@ -91,7 +95,7 @@ class TransactionTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.verified_rounded,
+                          AkarIcons.verified,
                           size: 12,
                           color: AppTokens.brandEmerald,
                         ),
