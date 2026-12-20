@@ -1,4 +1,6 @@
+import 'balance_validator.dart';
 import 'bank_detector.dart';
+import 'parsers/generic_parser.dart';
 import 'statement_models.dart';
 
 /// Kontrak parser per bank. Implementasi menerima teks hasil ekstraksi PDF
@@ -8,27 +10,44 @@ abstract interface class StatementParser {
   ParsedStatement parse(String text);
 }
 
-/// Registry parser. Parser per bank didaftarkan di sini setelah
-/// diverifikasi dengan sampel e-statement asli (lihat TASKS.md 1.3).
+/// Registry parser. Bank dengan parser khusus (diverifikasi dengan sampel
+/// e-statement asli, TASKS.md 1.3) memakai parser itu; bank lain — dan
+/// parser khusus yang gagal / saldonya tidak cocok — memakai
+/// [GenericStatementParser].
 class StatementParserRegistry {
   StatementParserRegistry([Iterable<StatementParser> parsers = const []])
     : _parsers = {for (final p in parsers) p.bank: p};
 
   final Map<BankCode, StatementParser> _parsers;
 
+  /// Bank dengan parser khusus.
   Set<BankCode> get supported => _parsers.keys.toSet();
 
   ParsedStatement parse(String text) {
-    final bank = BankDetector.detect(text);
-    if (bank == null) {
-      throw StatementParseException('Bank tidak dikenali dari header dokumen.');
+    final bank = BankDetector.detect(text) ?? BankCode.other;
+    final specific = _parsers[bank];
+    if (specific == null) return GenericStatementParser(bank).parse(text);
+
+    final ParsedStatement result;
+    try {
+      result = specific.parse(text);
+    } on StatementParseException {
+      final generic = _tryGeneric(bank, text);
+      if (generic != null) return generic;
+      rethrow;
     }
-    final parser = _parsers[bank];
-    if (parser == null) {
-      throw StatementParseException(
-        'Format e-statement ${bank.label} belum didukung.',
-      );
+    if (BalanceValidator.validate(result).isBalanced) return result;
+    final generic = _tryGeneric(bank, text);
+    return generic != null && BalanceValidator.validate(generic).isBalanced
+        ? generic
+        : result;
+  }
+
+  static ParsedStatement? _tryGeneric(BankCode bank, String text) {
+    try {
+      return GenericStatementParser(bank).parse(text);
+    } on StatementParseException {
+      return null;
     }
-    return parser.parse(text);
   }
 }

@@ -1,0 +1,17 @@
+PT Bank Mandiri (Persero) Tbk
+Rekening Koran / Account Statement
+Nama : BUDI CONTOH
+Nomor Rekening : 1230009876543
+Periode : 01/10/2026 - 31/10/2026
+Mata Uang : IDR
+Saldo Awal 1.500.000,00
+Tanggal Keterangan Dana Masuk Dana Keluar Saldo
+01/10/2026 09:15:22 Transfer BI-FAST dari ANDI CONTOH 2.000.000,00 0,00 3.500.000,00
+03/10/2026 QRIS STARBUCKS SCBD 0,00 55.000,00 3.445.000,00
+05/10/2026 Pembayaran PLN Prabayar
+123456789012 0,00 250.000,00 3.195.000,00
+Halaman 1 dari 2
+Tanggal Keterangan Dana Masuk Dana Keluar Saldo
+10/10/2026 Biaya Administrasi 0,00 12.500,00 3.182.500,00
+31/10/2026 Bunga 1.234,56 0,00 3.183.734,56
+Saldo Akhir 3.183.734,56

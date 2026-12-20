@@ -9,7 +9,35 @@ enum BankCode {
   seabank('SeaBank'),
   superbank('Superbank'),
   jenius('Jenius'),
-  jago('Bank Jago');
+  jago('Bank Jago'),
+  blu('blu by BCA Digital'),
+  bsi('BSI'),
+  btn('BTN'),
+  cimb('CIMB Niaga'),
+  permata('Permata'),
+  danamon('Danamon'),
+  ocbc('OCBC'),
+  maybank('Maybank'),
+  panin('Panin'),
+  mega('Bank Mega'),
+  sinarmas('Bank Sinarmas'),
+  uob('UOB'),
+  dbs('DBS'),
+  hsbc('HSBC'),
+  btpn('BTPN'),
+  muamalat('Muamalat'),
+  bankDki('Bank DKI'),
+  bjb('bank bjb'),
+  jatim('Bank Jatim'),
+  jateng('Bank Jateng'),
+  allo('Allo Bank'),
+  neo('Bank Neo Commerce'),
+  lineBank('Hana / LINE Bank'),
+  krom('Krom'),
+  raya('Bank Raya'),
+
+  /// Bank tidak dikenali — dibaca dengan parser generik.
+  other('Bank Lain');
 
   const BankCode(this.label);
   final String label;

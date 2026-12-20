@@ -233,7 +233,7 @@ void main() {
           isA<StatementParseException>().having(
             (e) => e.message,
             'message',
-            contains('belum didukung'),
+            contains('Tidak ada transaksi'),
           ),
         ),
       );

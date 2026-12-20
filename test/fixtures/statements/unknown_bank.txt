@@ -1,0 +1,14 @@
+REKENING KORAN
+Periode: 1 Agustus 2026 - 31 Agustus 2026
+Saldo Awal Rp 250.000
+Tanggal Deskripsi Nominal Saldo
+03 Agu 2026
+14:02
+Pembelian Pulsa Telkomsel
+-Rp 50.000 Rp 200.000
+10 Agu 2026
+Transfer masuk dari SITI
++Rp 1.000.000 Rp 1.200.000
+20 Agu 2026
+Belanja Indomaret
+-Rp 75.500 Rp 1.124.500
