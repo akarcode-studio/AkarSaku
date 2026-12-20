@@ -47,9 +47,7 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
     final ex = _existing;
     final now = ref.read(clockProvider)();
     _titleCtrl = TextEditingController(text: ex?.title ?? '');
-    _amountCtrl = TextEditingController(
-      text: ex != null ? '${ex.amount}' : '',
-    );
+    _amountCtrl = TextEditingController(text: ex != null ? '${ex.amount}' : '');
     _tenorCtrl = TextEditingController(
       text: ex?.remainingTenor != null ? '${ex!.remainingTenor}' : '',
     );
@@ -76,14 +74,16 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
     final notifier = ref.read(financeProvider.notifier);
     final ex = _existing;
     if (ex != null) {
-      notifier.updateCommitment(ex.copyWith(
-        title: title,
-        type: _type,
-        amount: amount,
-        frequency: _frequency,
-        nextDueDate: _dueDate,
-        remainingTenor: (tenor != null && tenor > 0) ? tenor : null,
-      ));
+      notifier.updateCommitment(
+        ex.copyWith(
+          title: title,
+          type: _type,
+          amount: amount,
+          frequency: _frequency,
+          nextDueDate: _dueDate,
+          remainingTenor: (tenor != null && tenor > 0) ? tenor : null,
+        ),
+      );
     } else {
       notifier.addCommitment(
         Commitment(
