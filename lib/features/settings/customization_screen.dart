@@ -9,6 +9,7 @@ import '../../shared/providers/customization_provider.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/i18n/app_text.dart';
 import '../../core/theme/akar_icons.dart';
+import '../../core/theme/akarsaku_theme.dart';
 
 /// Halaman Kustomisasi penuh: Bahasa (ID/EN), Warna Aksen & Kerapatan Kartu,
 /// Tata Letak Home Bento, Target Rasio Budget, dan Kategori Custom User.
@@ -59,6 +60,28 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                 HapticFeedback.selectionClick();
                 notifier.setLocale(v.first);
               },
+            ),
+          ),
+          const SizedBox(height: AppTokens.bentoGap),
+
+          // 1b. Theme Preset
+          BentoCard(
+            title: tr(loc, 'Preset Tampilan', 'Theme Preset'),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final p in AkarThemePreset.values)
+                  ChoiceChip(
+                    avatar: CircleAvatar(backgroundColor: p.accent, radius: 7),
+                    label: Text(p.label),
+                    selected: c.themePreset == p,
+                    onSelected: (_) {
+                      HapticFeedback.selectionClick();
+                      notifier.setThemePreset(c.themePreset == p ? null : p);
+                    },
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: AppTokens.bentoGap),

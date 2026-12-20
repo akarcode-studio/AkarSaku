@@ -9,6 +9,7 @@ import '../../core/widgets/formatters.dart';
 import '../../shared/data/default_categories.dart';
 import '../../shared/i18n/app_text.dart';
 import '../../shared/models/category.dart';
+import '../../shared/models/goal.dart';
 import '../../shared/widgets/add_category_dialog.dart';
 import '../../core/theme/akar_icons.dart';
 
@@ -689,6 +690,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
     final targetCtrl = TextEditingController();
     final monthlyCtrl = TextEditingController();
     bool isEmergency = false;
+    GoalInstrument? instrument;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -749,6 +751,25 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final ins in GoalInstrument.values)
+                    ChoiceChip(
+                      label: Text(
+                        ins.label,
+                        style: TextStyle(color: p.textPrimary, fontSize: 12),
+                      ),
+                      selected: instrument == ins,
+                      onSelected: (_) => setModalState(
+                        () => instrument = instrument == ins ? null : ins,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
@@ -793,6 +814,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                       targetAmount: target,
                       monthlyContribution: monthly,
                       isEmergencyFund: isEmergency,
+                      instrument: instrument,
                     );
                     Navigator.pop(ctx);
                   },

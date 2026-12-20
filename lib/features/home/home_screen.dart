@@ -20,6 +20,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenSearch;
   final VoidCallback onGoToWallet;
   final VoidCallback onOpenOnboarding;
+  final void Function(int tab)? onOpenCapture;
 
   const HomeScreen({
     super.key,
@@ -28,6 +29,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenSearch,
     required this.onGoToWallet,
     required this.onOpenOnboarding,
+    this.onOpenCapture,
   });
 
   @override
@@ -192,9 +194,17 @@ class HomeScreen extends StatelessWidget {
           SizedBox(height: gap),
 
           // HERO FROSTED CARD — Jatah Harian (Safe-to-Spend) + Mode Defisit
-          _HeroSafeToSpendCard(state: state, palette: p, isEn: isEn),
+          _HeroSafeToSpendCard(
+            state: state,
+            palette: p,
+            isEn: isEn,
+            onOpenCapture: onOpenCapture,
+          ),
 
           SizedBox(height: gap),
+
+          // Budget banners (over-budget merah, tagihan H≤7 kuning)
+          ..._buildBudgetBanners(context, state, p, isEn),
 
           // 2-Column Bento: Kartu Terbaik & Tagihan Terdekat
           Row(
@@ -478,45 +488,14 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          // Transaction List — tampilkan Top 10 terbaru saja (Swipe-to-Act + Undo Snackbar)
+          // Transaction List — tampilkan Top 10 terbaru saja
           ...List.generate(
             state.transactions.length > 10 ? 10 : state.transactions.length,
             (index) {
               final tx = state.transactions[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Dismissible(
-                  key: ValueKey(tx.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
-                    decoration: BoxDecoration(
-                      color: AkarSemanticColors.danger.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      AkarIcons.delete,
-                      color: AkarSemanticColors.danger,
-                    ),
-                  ),
-                  onDismissed: (_) {
-                    final removed = state.removeTransactionAt(index);
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Transaksi "${removed.title}" dihapus'),
-                        behavior: SnackBarBehavior.floating,
-                        duration: const Duration(seconds: 4),
-                        action: SnackBarAction(
-                          label: context.str('BATAL'),
-                          onPressed: () =>
-                              state.insertTransactionAt(index, removed),
-                        ),
-                      ),
-                    );
-                  },
-                  child: BentoCard(
+                child: BentoCard(
                     palette: p,
                     radius: 18,
                     padding: const EdgeInsets.symmetric(
@@ -601,7 +580,6 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
               );
             },
           ),
@@ -638,17 +616,119 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  List<Widget> _buildBudgetBanners(
+    BuildContext context,
+    AkarSakuUiState state,
+    AkarPalette p,
+    bool isEn,
+  ) {
+    final banners = <Widget>[];
+    // Over-budget banner (merah)
+    final overBudget = state.budgets.where((b) => b.usedPercent >= 100).toList();
+    if (overBudget.isNotEmpty) {
+      banners.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AkarSemanticColors.danger.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AkarSemanticColors.danger.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(AkarIcons.budget, size: 16, color: AkarSemanticColors.danger),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${overBudget.length} budget telah melewati batas bulan ini',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AkarSemanticColors.danger,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    // Tagihan mendesak H≤7 (kuning)
+    final urgentBills = state.bills.where((b) {
+      if (b.isPaid) return false;
+      final due = b.daysUntil;
+      return due != null && due <= 7;
+    }).toList();
+    if (urgentBills.isNotEmpty) {
+      banners.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: GestureDetector(
+            onTap: () {
+              if (urgentBills.isNotEmpty) {
+                state.onEditBill?.call(context, urgentBills.first.id);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.40),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: Color(0xFFF59E0B),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${urgentBills.length} tagihan jatuh tempo dalam 7 hari — tap untuk lihat',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFF59E0B),
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: Color(0xFFF59E0B),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return banners;
+  }
 }
 
 class _HeroSafeToSpendCard extends StatelessWidget {
   final AkarSakuUiState state;
   final AkarPalette palette;
   final bool isEn;
+  final void Function(int tab)? onOpenCapture;
 
   const _HeroSafeToSpendCard({
     required this.state,
     required this.palette,
     required this.isEn,
+    this.onOpenCapture,
   });
 
   @override
@@ -679,6 +759,56 @@ class _HeroSafeToSpendCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Month selector
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  state.goToPreviousMonth();
+                },
+                child: Icon(
+                  Icons.chevron_left_rounded,
+                  size: 20,
+                  color: palette.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                () {
+                  const months = [
+                    '', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+                    'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des',
+                  ];
+                  return '${months[state.selectedMonth.month]} '
+                      '${state.selectedMonth.year}';
+                }(),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: state.canGoNextMonth
+                    ? () {
+                        HapticFeedback.lightImpact();
+                        state.goToNextMonth();
+                      }
+                    : null,
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: state.canGoNextMonth
+                      ? palette.textSecondary
+                      : palette.textMuted,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -788,7 +918,82 @@ class _HeroSafeToSpendCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          // 3 Tombol Cepat
+          Row(
+            children: [
+              _QuickBtn(
+                label: isEn ? 'Expense' : 'Keluar',
+                icon: AkarIcons.arrowExpense,
+                palette: palette,
+                onTap: () => onOpenCapture?.call(0),
+              ),
+              const SizedBox(width: 8),
+              _QuickBtn(
+                label: isEn ? 'Income' : 'Masuk',
+                icon: AkarIcons.income,
+                palette: palette,
+                onTap: () => onOpenCapture?.call(0),
+              ),
+              const SizedBox(width: 8),
+              _QuickBtn(
+                label: 'Impor PDF',
+                icon: AkarIcons.pdf,
+                palette: palette,
+                onTap: () => onOpenCapture?.call(1),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickBtn extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final AkarPalette palette;
+  final VoidCallback? onTap;
+
+  const _QuickBtn({
+    required this.label,
+    required this.icon,
+    required this.palette,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap?.call();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: palette.cardElevated,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: palette.border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: palette.accent),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

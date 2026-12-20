@@ -40,7 +40,7 @@ class NotificationService {
 
   bool get _privacy => _ref.read(privacyModeProvider);
 
-  /// Jadwalkan pengingat tagihan H-1 & hari-H pukul 09:00.
+  /// Jadwalkan pengingat tagihan H-3, H-1 & hari-H pukul 09:00.
   Future<void> scheduleBillReminders({
     required int baseId,
     required String billTitle,
@@ -48,7 +48,7 @@ class NotificationService {
     required DateTime dueDate,
   }) async {
     await init();
-    for (final (offset, dueToday) in [(1, false), (0, true)]) {
+    for (final (offset, dueToday) in [(3, false), (1, false), (0, true)]) {
       final day = DateTime(
         dueDate.year,
         dueDate.month,
@@ -72,6 +72,40 @@ class NotificationService {
         body: copy.body,
       );
     }
+  }
+
+  static const _dailyReminderId = 9000001;
+
+  /// Jadwalkan (atau batalkan) pengingat harian pukul 20:00 WIB.
+  Future<void> scheduleDailyReminder(bool enabled) async {
+    await init();
+    await _plugin.cancel(id: _dailyReminderId);
+    if (!enabled) return;
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, 20);
+    if (scheduled.isBefore(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    await _plugin.zonedSchedule(
+      id: _dailyReminderId,
+      title: 'Hei, sudah catat pengeluaran hari ini?',
+      body: 'Jangan lupa update AkarSaku sebelum tidur.',
+      scheduledDate: scheduled,
+      notificationDetails: _details,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  /// Kirim notifikasi uji coba.
+  Future<void> testNotification() async {
+    await init();
+    await _plugin.show(
+      id: _dailyReminderId + 1,
+      title: 'Notifikasi AkarSaku Aktif!',
+      body: 'Pengingat tagihan & harian akan muncul di sini.',
+      notificationDetails: _details,
+    );
   }
 
   Future<void> showBudgetAlert({

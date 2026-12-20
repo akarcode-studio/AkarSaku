@@ -20,13 +20,15 @@ service cloud.firestore {
 
     function validProfile(d) {
       return d.keys().hasOnly(['displayName', 'incomeType', 'paydayDate', 'displayCurrency',
-                               'privacyMode', 'themePreset', 'createdAt', 'updatedAt'])
+                               'privacyMode', 'themePreset', 'dailyReminderEnabled',
+                               'createdAt', 'updatedAt'])
         && optString(d, 'displayName')
         && (!('incomeType' in d) || d.incomeType in ['fixed', 'mixed', 'irregular'])
         && (!('paydayDate' in d) || (d.paydayDate is int && d.paydayDate >= 1 && d.paydayDate <= 31))
         && (!('displayCurrency' in d) || isCurrency(d.displayCurrency))
         && optBool(d, 'privacyMode')
         && optString(d, 'themePreset')
+        && optBool(d, 'dailyReminderEnabled')
         && optTs(d, 'createdAt') && optTs(d, 'updatedAt');
     }
 
@@ -45,9 +47,9 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'type', 'currency', 'balance', 'order', 'accountNumber',
                                'maskedNumber', 'expiry', 'cardTheme', 'cardWallpaper',
                                'completenessPct', 'lastReconciledAt', 'lastStatementEndDate',
-                               'ccMeta', 'bankCode'])
+                               'ccMeta', 'bankCode', 'excludeFromDailyAllowance'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 60
-        && d.type in ['bank', 'ewallet', 'cash', 'credit_card', 'debt']
+        && d.type in ['bank', 'ewallet', 'cash', 'credit_card', 'debt', 'investment']
         && isCurrency(d.currency)
         && d.balance is int
         && d.order is int
@@ -64,14 +66,16 @@ service cloud.firestore {
         && optTs(d, 'lastReconciledAt')
         && optTs(d, 'lastStatementEndDate')
         && (!('ccMeta' in d) || validCcMeta(d.ccMeta))
-        && optString(d, 'bankCode');
+        && optString(d, 'bankCode')
+        && optBool(d, 'excludeFromDailyAllowance');
     }
 
     function validTransaction(d) {
       return d.keys().hasOnly(['accountId', 'type', 'amount', 'currency', 'categoryId', 'title',
-                               'note', 'date', 'isVerifiedByPdf', 'pairedTransferId', 'mood'])
+                               'note', 'date', 'isVerifiedByPdf', 'pairedTransferId', 'mood',
+                               'targetGoalId'])
         && d.accountId is string && d.accountId.size() > 0
-        && d.type in ['expense', 'income', 'transfer']
+        && d.type in ['expense', 'income', 'transfer', 'saving_transfer']
         && d.amount is int && d.amount > 0
         && isCurrency(d.currency)
         && d.categoryId is string
@@ -80,7 +84,8 @@ service cloud.firestore {
         && d.date is timestamp
         && d.isVerifiedByPdf is bool
         && optString(d, 'pairedTransferId')
-        && optString(d, 'mood');
+        && optString(d, 'mood')
+        && optString(d, 'targetGoalId');
     }
 
     function validCommitment(d) {
@@ -105,14 +110,16 @@ service cloud.firestore {
 
     function validGoal(d) {
       return d.keys().hasOnly(['title', 'targetAmount', 'currentAmount', 'monthlyContribution',
-                               'payYourselfFirstPct', 'isEmergencyFund'])
+                               'payYourselfFirstPct', 'isEmergencyFund', 'instrument'])
         && d.title is string && d.title.size() <= 100
         && d.targetAmount is int && d.targetAmount > 0
         && d.currentAmount is int && d.currentAmount >= 0
         && d.monthlyContribution is int && d.monthlyContribution >= 0
         && (!('payYourselfFirstPct' in d) || d.payYourselfFirstPct == null
             || (d.payYourselfFirstPct is int && d.payYourselfFirstPct >= 0 && d.payYourselfFirstPct <= 100))
-        && d.isEmergencyFund is bool;
+        && d.isEmergencyFund is bool
+        && (!('instrument' in d) || d.instrument == null
+            || d.instrument in ['rdpu', 'obligasi_sbn', 'deposito', 'emas']);
     }
 
     function validCategory(d) {

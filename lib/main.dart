@@ -27,6 +27,7 @@ import 'shared/providers/finance_providers.dart';
 import 'shared/providers/preferences_provider.dart';
 import 'shared/services/app_data_sync_service.dart';
 import 'shared/services/home_widget_sync_service.dart';
+import 'shared/services/notification_service.dart';
 import 'shared/services/settings_sync_service.dart';
 import 'shared/widgets/app_splash_overlay.dart';
 
@@ -206,6 +207,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
           required int targetAmount,
           required int monthlyContribution,
           bool isEmergencyFund = false,
+          GoalInstrument? instrument,
         }) {
           final n = ref.read(financeProvider.notifier);
           n.addGoal(
@@ -216,6 +218,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
               currentAmount: 0,
               monthlyContribution: monthlyContribution,
               isEmergencyFund: isEmergencyFund,
+              instrument: instrument,
             ),
           );
         };
@@ -490,6 +493,25 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
     _uiState.onSignOut = () => signOutAll(ref.read(firebaseAuthProvider));
     _uiState.onResetAllData = () =>
         ref.read(financeProvider.notifier).resetAllData();
+    _uiState.onSetDailyReminder = (enabled) async {
+      await ref
+          .read(financeProvider.notifier)
+          .updateProfile(
+            ref
+                .read(financeProvider)
+                .profile
+                .copyWith(dailyReminderEnabled: enabled),
+          );
+      await ref
+          .read(notificationServiceProvider)
+          .scheduleDailyReminder(enabled);
+    };
+    _uiState.onTestNotification = () {
+      ref
+          .read(notificationServiceProvider)
+          .testNotification()
+          .catchError((Object _) {});
+    };
     _uiState.onAddCustomCategory =
         ({
           required String name,

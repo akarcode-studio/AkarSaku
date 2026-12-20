@@ -43,6 +43,7 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
   String? _bank;
   var _billing = 20;
   var _due = 5;
+  var _excludeFromAllowance = false;
 
   @override
   void dispose() {
@@ -74,6 +75,7 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
               creditLimit: _digits(_limit.text),
             )
           : null,
+      excludeFromDailyAllowance: _excludeFromAllowance,
     );
     Navigator.of(context).pop();
     await n.addAccount(account);
@@ -155,6 +157,20 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
                   prefixText: 'Rp ',
                 ),
               ),
+              if (_type == AccountType.investment) ...[
+                const SizedBox(height: 4),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: const Text('Kecualikan dari Jatah Harian'),
+                  subtitle: const Text(
+                    'Saldo akun ini tidak dihitung dalam uang jajan harian',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  value: _excludeFromAllowance,
+                  onChanged: (v) => setState(() => _excludeFromAllowance = v),
+                ),
+              ],
               if (_type == AccountType.creditCard) ...[
                 const SizedBox(height: 12),
                 TextFormField(

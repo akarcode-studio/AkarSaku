@@ -5,6 +5,7 @@ import '../../shared/data/default_categories.dart';
 import '../../shared/data/finance_state.dart';
 import '../../shared/models/account.dart';
 import '../../shared/models/category.dart';
+import '../../shared/models/goal.dart';
 import '../../shared/models/transaction.dart';
 import '../../shared/models/user_profile.dart';
 import '../theme/akarsaku_theme.dart';
@@ -74,6 +75,8 @@ class BudgetModel {
     required this.used,
     required this.limit,
   });
+
+  int get usedPercent => limit > 0 ? (used * 100 ~/ limit) : 0;
 }
 
 class GoalModel {
@@ -83,6 +86,7 @@ class GoalModel {
   final int currentAmount;
   final int monthlyContribution;
   final bool isEmergencyFund;
+  final String? instrumentLabel;
 
   const GoalModel({
     required this.id,
@@ -91,6 +95,7 @@ class GoalModel {
     required this.currentAmount,
     required this.monthlyContribution,
     this.isEmergencyFund = false,
+    this.instrumentLabel,
   });
 }
 
@@ -130,6 +135,7 @@ class BillModel {
   final String dueLabel;
   final int amount;
   bool isPaid;
+  final DateTime? nextDueDate;
 
   BillModel({
     required this.id,
@@ -137,7 +143,16 @@ class BillModel {
     required this.dueLabel,
     required this.amount,
     this.isPaid = false,
+    this.nextDueDate,
   });
+
+  int? get daysUntil {
+    if (nextDueDate == null) return null;
+    final today = DateTime.now();
+    final d = DateTime(nextDueDate!.year, nextDueDate!.month, nextDueDate!.day);
+    final t = DateTime(today.year, today.month, today.day);
+    return d.difference(t).inDays;
+  }
 }
 
 /// Bridge state UI AkarSaku v1.6.0 yang terhubung 100% ke data nyata
@@ -182,6 +197,28 @@ class AkarSakuUiState extends ChangeNotifier {
 
   int get monthlyCashflow => monthlyIncomeTotal - monthlyExpenseTotal;
 
+  /// Bulan yang sedang ditampilkan di Home (default = bulan ini).
+  DateTime selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
+
+  bool get canGoNextMonth {
+    final now = DateTime.now();
+    return selectedMonth.year < now.year ||
+        (selectedMonth.year == now.year && selectedMonth.month < now.month);
+  }
+
+  void goToPreviousMonth() {
+    selectedMonth = DateTime(selectedMonth.year, selectedMonth.month - 1);
+    notifyListeners();
+  }
+
+  void goToNextMonth() {
+    if (!canGoNextMonth) return;
+    selectedMonth = DateTime(selectedMonth.year, selectedMonth.month + 1);
+    notifyListeners();
+  }
+
+  bool dailyReminderEnabled = false;
+
   // Simulator & Insights
   int cuttingPercent = 30;
   int installmentPrice = 6000000;
@@ -221,6 +258,7 @@ class AkarSakuUiState extends ChangeNotifier {
     required int targetAmount,
     required int monthlyContribution,
     bool isEmergencyFund,
+    GoalInstrument? instrument,
   })?
   onAddGoal;
   void Function({
@@ -274,6 +312,8 @@ class AkarSakuUiState extends ChangeNotifier {
   onUpdateTransaction;
   VoidCallback? onSignOut;
   Future<void> Function()? onResetAllData;
+  Future<void> Function(bool enabled)? onSetDailyReminder;
+  VoidCallback? onTestNotification;
   Future<int> Function()? onAutoCategorizeAll;
   Future<void> Function({
     required String name,
@@ -299,6 +339,7 @@ class AkarSakuUiState extends ChangeNotifier {
         : (rawName.isEmpty ? 'Kamu' : rawName);
     if (email != null) userEmail = email;
     paydayDate = fs.profile.paydayDate;
+    dailyReminderEnabled = fs.profile.dailyReminderEnabled;
     incomeType = switch (fs.profile.incomeType) {
       IncomeType.fixed => 'Tetap',
       IncomeType.mixed => 'Campuran',
@@ -319,20 +360,21 @@ class AkarSakuUiState extends ChangeNotifier {
         )
         .fold<int>(0, (s, t) => s + t.amount);
 
-    final now = DateTime.now();
+    final filterYear = selectedMonth.year;
+    final filterMonth = selectedMonth.month;
     final monthExpenses = fs.transactions.where(
       (t) =>
           t.type == TxType.expense &&
-          t.date.year == now.year &&
-          t.date.month == now.month,
+          t.date.year == filterYear &&
+          t.date.month == filterMonth,
     );
     monthlyExpenseTotal = monthExpenses.fold<int>(0, (s, t) => s + t.amount);
     monthlyIncomeTotal = fs.transactions
         .where(
           (t) =>
               t.type == TxType.income &&
-              t.date.year == now.year &&
-              t.date.month == now.month,
+              t.date.year == filterYear &&
+              t.date.month == filterMonth,
         )
         .fold<int>(0, (s, t) => s + t.amount);
     unreconciledCount = fs.accounts
@@ -384,6 +426,7 @@ class AkarSakuUiState extends ChangeNotifier {
                 '${c.nextDueDate.day}/${c.nextDueDate.month}/${c.nextDueDate.year}',
             amount: c.amount,
             isPaid: c.isPaidThisCycle,
+            nextDueDate: c.nextDueDate,
           ),
       ]);
 
@@ -423,6 +466,7 @@ class AkarSakuUiState extends ChangeNotifier {
             currentAmount: g.currentAmount,
             monthlyContribution: g.monthlyContribution,
             isEmergencyFund: g.isEmergencyFund,
+            instrumentLabel: g.instrument?.label,
           ),
       ]);
 

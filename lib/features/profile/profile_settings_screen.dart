@@ -292,6 +292,64 @@ class ProfileSettingsScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               // Keamanan & Aplikasi
+              // Notifikasi
+              _SectionTitle('NOTIFIKASI', p),
+              BentoCard(
+                palette: p,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Pengingat Harian 20:00',
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Ingatkan untuk catat pengeluaran setiap malam',
+                        style: TextStyle(
+                          color: p.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      value: state.dailyReminderEnabled,
+                      activeThumbColor: p.accent,
+                      onChanged: (v) => state.onSetDailyReminder?.call(v),
+                    ),
+                    Divider(color: p.border, height: 1),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(AkarIcons.notification, color: p.accent),
+                      title: Text(
+                        'Tes Notifikasi Sekarang',
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      trailing: Icon(
+                        AkarIcons.chevronRight,
+                        color: p.textSecondary,
+                      ),
+                      onTap: () {
+                        state.onTestNotification?.call();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Notifikasi uji dikirim!'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+
               _SectionTitle('KEAMANAN & APLIKASI', p),
               BentoCard(
                 palette: p,
