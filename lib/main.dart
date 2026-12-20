@@ -10,6 +10,7 @@ import 'core/theme/akarsaku_theme.dart';
 import 'core/theme/ambient_backdrop.dart';
 import 'core/theme/app_tokens.dart';
 import 'features/auth/sign_in_screen.dart';
+import 'features/commitments/widgets/commitment_sheets.dart';
 import 'features/capture/import/category_guesser.dart';
 import 'features/shell/akarsaku_shell.dart';
 import 'shared/i18n/app_text.dart' show AppLocaleScope;
@@ -171,6 +172,16 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
 
     _uiState.onDeleteBill = (billId) {
       ref.read(financeProvider.notifier).deleteCommitment(billId);
+    };
+
+    _uiState.onEditBill = (context, billId) {
+      final c = ref
+          .read(financeProvider)
+          .commitments
+          .where((c) => c.id == billId)
+          .firstOrNull;
+      if (c == null) return;
+      AddCommitmentSheet.show(context, existing: c);
     };
 
     _uiState.onUpsertBudget =

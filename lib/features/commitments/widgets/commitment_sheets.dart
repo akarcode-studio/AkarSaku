@@ -11,36 +11,51 @@ import '../../../shared/models/goal.dart';
 import '../../../shared/providers/finance_providers.dart';
 import '../../../shared/i18n/app_text.dart';
 
-/// Modal tambah tagihan / cicilan / langganan nyata user.
+/// Modal tambah/edit tagihan / cicilan / langganan nyata user.
 class AddCommitmentSheet extends ConsumerStatefulWidget {
-  const AddCommitmentSheet({super.key});
+  const AddCommitmentSheet({super.key, this.existing});
 
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => const AddCommitmentSheet(),
-  );
+  final Commitment? existing;
+
+  static Future<void> show(BuildContext context, {Commitment? existing}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => AddCommitmentSheet(existing: existing),
+      );
 
   @override
   ConsumerState<AddCommitmentSheet> createState() => _AddCommitmentSheetState();
 }
 
 class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
-  final _titleCtrl = TextEditingController();
-  final _amountCtrl = TextEditingController();
-  final _tenorCtrl = TextEditingController();
-  CommitmentType _type = CommitmentType.bill;
-  Frequency _frequency = Frequency.monthly;
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _amountCtrl;
+  late final TextEditingController _tenorCtrl;
+  late CommitmentType _type;
+  late Frequency _frequency;
   late DateTime _dueDate;
+
+  Commitment? get _existing => widget.existing;
 
   @override
   void initState() {
     super.initState();
+    final ex = _existing;
     final now = ref.read(clockProvider)();
-    _dueDate = DateTime(now.year, now.month, now.day + 7);
+    _titleCtrl = TextEditingController(text: ex?.title ?? '');
+    _amountCtrl = TextEditingController(
+      text: ex != null ? '${ex.amount}' : '',
+    );
+    _tenorCtrl = TextEditingController(
+      text: ex?.remainingTenor != null ? '${ex!.remainingTenor}' : '',
+    );
+    _type = ex?.type ?? CommitmentType.bill;
+    _frequency = ex?.frequency ?? Frequency.monthly;
+    _dueDate = ex?.nextDueDate ?? DateTime(now.year, now.month, now.day + 7);
   }
 
   @override
@@ -59,23 +74,42 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
     final tenor = int.tryParse(_tenorCtrl.text.replaceAll(RegExp(r'\D'), ''));
     HapticFeedback.lightImpact();
     final notifier = ref.read(financeProvider.notifier);
-    notifier.addCommitment(
-      Commitment(
-        id: notifier.newId(),
+    final ex = _existing;
+    if (ex != null) {
+      notifier.updateCommitment(ex.copyWith(
         title: title,
         type: _type,
         amount: amount,
         frequency: _frequency,
         nextDueDate: _dueDate,
         remainingTenor: (tenor != null && tenor > 0) ? tenor : null,
-      ),
-    );
+      ));
+    } else {
+      notifier.addCommitment(
+        Commitment(
+          id: notifier.newId(),
+          title: title,
+          type: _type,
+          amount: amount,
+          frequency: _frequency,
+          nextDueDate: _dueDate,
+          remainingTenor: (tenor != null && tenor > 0) ? tenor : null,
+        ),
+      );
+    }
+    Navigator.of(context).pop();
+  }
+
+  void _delete() {
+    HapticFeedback.mediumImpact();
+    ref.read(financeProvider.notifier).deleteCommitment(_existing!.id);
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final isEdit = _existing != null;
     return Container(
       decoration: BoxDecoration(
         color: t.bgCard,
@@ -94,9 +128,29 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Tambah Tagihan / Cicilan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isEdit
+                        ? context.str('Edit Tagihan / Cicilan')
+                        : context.str('Tambah Tagihan / Cicilan'),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (isEdit)
+                  IconButton(
+                    tooltip: context.str('Hapus'),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: Colors.redAccent,
+                    ),
+                    onPressed: _delete,
+                  ),
+              ],
             ),
             const SizedBox(height: 12),
             TextField(
@@ -112,6 +166,7 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
             TextField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
                 labelText: context.str('Nominal (Rp)'),
                 prefixText: 'Rp ',
@@ -185,6 +240,7 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
             TextField(
               controller: _tenorCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
                 labelText: context.str(
                   'Sisa tenor (opsional, kosongkan bila rutin terus)',
@@ -197,7 +253,11 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _save,
-                child: const Text('Simpan Komitmen'),
+                child: Text(
+                  isEdit
+                      ? context.str('Simpan Perubahan')
+                      : context.str('Simpan Komitmen'),
+                ),
               ),
             ),
           ],
