@@ -118,9 +118,7 @@ class TabScreen extends ConsumerWidget {
                             : context.str('Sembunyikan nominal'),
                         onPressed: () =>
                             ref.read(privacyModeProvider.notifier).toggle(),
-                        icon: Icon(
-                          privacy ? AkarIcons.eyeOff : AkarIcons.eye,
-                        ),
+                        icon: Icon(privacy ? AkarIcons.eyeOff : AkarIcons.eye),
                       ),
                       IconButton(
                         tooltip: context.str('Profil'),

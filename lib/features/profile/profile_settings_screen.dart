@@ -371,10 +371,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     Divider(color: p.border, height: 1),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        AkarIcons.info,
-                        color: p.accent,
-                      ),
+                      leading: Icon(AkarIcons.info, color: p.accent),
                       title: Text(
                         'Tentang AkarSaku',
                         style: TextStyle(
@@ -438,10 +435,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     ],
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        AkarIcons.logout,
-                        color: p.textSecondary,
-                      ),
+                      leading: Icon(AkarIcons.logout, color: p.textSecondary),
                       title: Text(
                         'Keluar Akun',
                         style: TextStyle(
@@ -602,10 +596,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                                 });
                               }
                             },
-                            icon: const Icon(
-                              AkarIcons.photo,
-                              size: 16,
-                            ),
+                            icon: const Icon(AkarIcons.photo, size: 16),
                             label: Text(hasPhoto ? 'Ganti Foto' : 'Pilih Foto'),
                           ),
                           if (hasPhoto)

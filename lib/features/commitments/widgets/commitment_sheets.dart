@@ -145,10 +145,7 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
                 if (isEdit)
                   IconButton(
                     tooltip: context.str('Hapus'),
-                    icon: const Icon(
-                      AkarIcons.delete,
-                      color: Colors.redAccent,
-                    ),
+                    icon: const Icon(AkarIcons.delete, color: Colors.redAccent),
                     onPressed: _delete,
                   ),
               ],

@@ -124,11 +124,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      AkarIcons.lock,
-                      color: Colors.white,
-                      size: 40,
-                    ),
+                    const Icon(AkarIcons.lock, color: Colors.white, size: 40),
                     const SizedBox(height: 12),
                     const Text(
                       'AkarSaku terkunci',

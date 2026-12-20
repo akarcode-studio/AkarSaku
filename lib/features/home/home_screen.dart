@@ -208,11 +208,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            AkarIcons.bankCard,
-                            size: 15,
-                            color: p.accent,
-                          ),
+                          Icon(AkarIcons.bankCard, size: 15, color: p.accent),
                           const SizedBox(width: 6),
                           Text(
                             isEn ? 'BEST CARD' : 'KARTU TERBAIK',

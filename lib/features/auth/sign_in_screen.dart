@@ -235,7 +235,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ),
                     TextButton(
                       key: const Key('auth-toggle'),
-                      onPressed: _busy ? null : () => setState(() {
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() {
                               _register = !_register;
                               _error = null;
                             }),

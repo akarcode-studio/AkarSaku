@@ -125,10 +125,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   onChanged: (v) => setState(() => _query = v.trim()),
                   style: TextStyle(color: p.textPrimary, fontSize: 14),
                   decoration: InputDecoration(
-                    prefixIcon: Icon(
-                      AkarIcons.search,
-                      color: p.textSecondary,
-                    ),
+                    prefixIcon: Icon(AkarIcons.search, color: p.textSecondary),
                     suffixIcon: _query.isNotEmpty
                         ? IconButton(
                             onPressed: () {

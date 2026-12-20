@@ -41,7 +41,9 @@ class _WalletScreenState extends State<WalletScreen> {
     // Hitung tinggi area tumpukan agar responsif
     const double cardHeight = 192.0;
     const double collapsedOverlap = 64.0;
-    final double stackHeight = wallets.isEmpty ? 120.0 : (isExpanded
+    final double stackHeight = wallets.isEmpty
+        ? 120.0
+        : (isExpanded
               ? 560.0
               : cardHeight + (wallets.length - 1) * collapsedOverlap + 24);
 
@@ -196,11 +198,7 @@ class _WalletScreenState extends State<WalletScreen> {
             padding: const EdgeInsets.all(22),
             child: Column(
               children: [
-                Icon(
-                  AkarIcons.wallet,
-                  size: 40,
-                  color: p.accent,
-                ),
+                Icon(AkarIcons.wallet, size: 40, color: p.accent),
                 const SizedBox(height: 10),
                 Text(
                   'Belum ada rekening atau kartu',

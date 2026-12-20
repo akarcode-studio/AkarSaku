@@ -555,17 +555,15 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                       return ChoiceChip(
                         label: Text(cat.name),
                         selected: sel,
-                        onSelected: existing != null ? null : (_) =>
+                        onSelected: existing != null
+                            ? null
+                            : (_) =>
                                   setModalState(() => selectedCatId = cat.id),
                       );
                     }),
                     if (existing == null)
                       ActionChip(
-                        avatar: Icon(
-                          AkarIcons.add,
-                          size: 16,
-                          color: p.accent,
-                        ),
+                        avatar: Icon(AkarIcons.add, size: 16, color: p.accent),
                         label: Text(
                           'Tambah Kategori',
                           style: TextStyle(

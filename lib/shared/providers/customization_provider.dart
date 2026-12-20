@@ -179,6 +179,7 @@ class CustomizationState {
   final HomeBentoLayout homeLayout;
   final TargetBudgetRatio targetRatio;
   final List<CustomCategoryItem> customCategories;
+
   /// null = gunakan warna dinamis (accent + dark/light), non-null = preset siap pakai.
   final AkarThemePreset? themePreset;
 
@@ -256,12 +257,10 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
             )
           : const TargetBudgetRatio(),
       customCategories: custom,
-      themePreset: AkarThemePreset.values
-          .cast<AkarThemePreset?>()
-          .firstWhere(
-            (p) => p?.name == m['themePreset'],
-            orElse: () => null,
-          ),
+      themePreset: AkarThemePreset.values.cast<AkarThemePreset?>().firstWhere(
+        (p) => p?.name == m['themePreset'],
+        orElse: () => null,
+      ),
     );
   }
 
@@ -313,10 +312,9 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
   Future<void> setDensity(CardDensity density) =>
       _save(state.copyWith(density: density));
 
-  Future<void> setThemePreset(AkarThemePreset? preset) =>
-      preset == null
-          ? _save(state.copyWith(clearPreset: true))
-          : _save(state.copyWith(themePreset: preset));
+  Future<void> setThemePreset(AkarThemePreset? preset) => preset == null
+      ? _save(state.copyWith(clearPreset: true))
+      : _save(state.copyWith(themePreset: preset));
 
   Future<void> updateHomeLayout(HomeBentoLayout layout) =>
       _save(state.copyWith(homeLayout: layout));

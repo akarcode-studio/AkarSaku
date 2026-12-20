@@ -111,9 +111,11 @@ class AkarPalette {
     this.preset,
   });
 
-  Color get canvas => preset?.canvas ??
+  Color get canvas =>
+      preset?.canvas ??
       (isDark ? const Color(0xFF090E0C) : const Color(0xFFF8FAFC));
-  Color get card => preset?.card ??
+  Color get card =>
+      preset?.card ??
       (isDark ? const Color(0xFF121A17) : const Color(0xFFFFFFFF));
   Color get cardElevated =>
       isDark ? const Color(0xFF192420) : const Color(0xFFF1F5F9);

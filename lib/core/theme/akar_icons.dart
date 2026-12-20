@@ -76,7 +76,8 @@ abstract final class AkarIcons {
   static const IconData lightMode = HugeIcons.strokeRoundedSun01;
   static const IconData palette = HugeIcons.strokeRoundedPaintBrush01;
   static const IconData notification = HugeIcons.strokeRoundedNotification01;
-  static const IconData notificationOff = HugeIcons.strokeRoundedNotificationOff01;
+  static const IconData notificationOff =
+      HugeIcons.strokeRoundedNotificationOff01;
   static const IconData calendar = HugeIcons.strokeRoundedCalendar01;
   static const IconData clock = HugeIcons.strokeRoundedClock01;
   static const IconData history = HugeIcons.strokeRoundedClockRewind;
