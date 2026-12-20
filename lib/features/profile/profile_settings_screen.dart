@@ -426,7 +426,10 @@ class ProfileSettingsScreen extends StatelessWidget {
                         ),
                         subtitle: Text(
                           'Hapus seluruh rekening, mutasi, budget & tabungan (mulai dari 0)',
-                          style: TextStyle(color: p.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: p.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                         onTap: () => _confirmReset(context, state, p),
                       ),
