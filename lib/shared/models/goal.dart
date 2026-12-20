@@ -10,10 +10,8 @@ enum GoalInstrument {
   final String wire;
   final String label;
 
-  static GoalInstrument fromWire(String v) => values.firstWhere(
-    (i) => i.wire == v,
-    orElse: () => GoalInstrument.rdpu,
-  );
+  static GoalInstrument fromWire(String v) =>
+      values.firstWhere((i) => i.wire == v, orElse: () => GoalInstrument.rdpu);
 }
 
 @immutable

@@ -310,10 +310,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                       ),
                       subtitle: Text(
                         'Ingatkan untuk catat pengeluaran setiap malam',
-                        style: TextStyle(
-                          color: p.textSecondary,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       value: state.dailyReminderEnabled,
                       activeThumbColor: p.accent,

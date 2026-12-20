@@ -496,90 +496,90 @@ class HomeScreen extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: BentoCard(
-                    palette: p,
-                    radius: 18,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    onTap: () => TransactionDetailSheet.show(
-                      context,
-                      state: state,
-                      tx: tx,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: p.cardElevated,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Icon(tx.icon, size: 19, color: p.accent),
+                  palette: p,
+                  radius: 18,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  onTap: () => TransactionDetailSheet.show(
+                    context,
+                    state: state,
+                    tx: tx,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: p.cardElevated,
+                          borderRadius: BorderRadius.circular(13),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      tx.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: p.textPrimary,
-                                      ),
+                        child: Icon(tx.icon, size: 19, color: p.accent),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    tx.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: p.textPrimary,
                                     ),
                                   ),
-                                  if (tx.verified) ...[
-                                    const SizedBox(width: 5),
-                                    const Icon(
-                                      AkarIcons.verified,
-                                      size: 13,
-                                      color: AkarSemanticColors.safe,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${tx.category} · ${tx.accountName} · ${tx.dateLabel}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: p.textSecondary,
                                 ),
+                                if (tx.verified) ...[
+                                  const SizedBox(width: 5),
+                                  const Icon(
+                                    AkarIcons.verified,
+                                    size: 13,
+                                    color: AkarSemanticColors.safe,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${tx.category} · ${tx.accountName} · ${tx.dateLabel}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: p.textSecondary,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          AkarFormat.rupiah(
-                            tx.amount,
-                            masked: state.privacyMode,
-                            showSign: !tx.isTransferPair,
-                          ),
-                          style: AkarFormat.tabularStyle.copyWith(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: tx.isTransferPair
-                                ? p.textSecondary
-                                : (tx.amount < 0
-                                      ? p.textPrimary
-                                      : AkarSemanticColors.safe),
-                          ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        AkarFormat.rupiah(
+                          tx.amount,
+                          masked: state.privacyMode,
+                          showSign: !tx.isTransferPair,
                         ),
-                      ],
-                    ),
+                        style: AkarFormat.tabularStyle.copyWith(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: tx.isTransferPair
+                              ? p.textSecondary
+                              : (tx.amount < 0
+                                    ? p.textPrimary
+                                    : AkarSemanticColors.safe),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
               );
             },
           ),
@@ -625,7 +625,9 @@ class HomeScreen extends StatelessWidget {
   ) {
     final banners = <Widget>[];
     // Over-budget banner (merah)
-    final overBudget = state.budgets.where((b) => b.usedPercent >= 100).toList();
+    final overBudget = state.budgets
+        .where((b) => b.usedPercent >= 100)
+        .toList();
     if (overBudget.isNotEmpty) {
       banners.add(
         Padding(
@@ -641,7 +643,11 @@ class HomeScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(AkarIcons.budget, size: 16, color: AkarSemanticColors.danger),
+                Icon(
+                  AkarIcons.budget,
+                  size: 16,
+                  color: AkarSemanticColors.danger,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -778,8 +784,19 @@ class _HeroSafeToSpendCard extends StatelessWidget {
               Text(
                 () {
                   const months = [
-                    '', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-                    'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des',
+                    '',
+                    'Jan',
+                    'Feb',
+                    'Mar',
+                    'Apr',
+                    'Mei',
+                    'Jun',
+                    'Jul',
+                    'Ags',
+                    'Sep',
+                    'Okt',
+                    'Nov',
+                    'Des',
                   ];
                   return '${months[state.selectedMonth.month]} '
                       '${state.selectedMonth.year}';
