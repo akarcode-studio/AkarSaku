@@ -85,7 +85,14 @@ abstract final class CategoryGuesser {
   }
 
   static const Map<String, List<String>> _creditRules = {
-    'salary': ['gaji', 'payroll', 'salary', 'upah', 'penghasilan'],
+    'salary': [
+      'gaji',
+      'payroll',
+      'salary',
+      'upah',
+      'penghasilan',
+      'pendapatan',
+    ],
     'bonus': ['bonus', 'thr', 'insentif', 'komisi', 'tunjangan'],
     'investment_return': [
       'bunga',
@@ -96,10 +103,30 @@ abstract final class CategoryGuesser {
       'kupon',
       'kupon sbn',
       'rdn',
+      'jasa giro',
+      'imbal hasil',
+      'nisbah',
+      'profit sharing',
     ],
-    'cashback': ['cashback', 'refund', 'reversal', 'koreksi', 'pengembalian'],
+    'cashback': [
+      'cashback',
+      'refund',
+      'reversal',
+      'koreksi',
+      'pengembalian',
+      'pembatalan',
+      'rebate',
+      'poin',
+    ],
     'freelance': ['freelance', 'invoice', 'proyek', 'project', 'jasa', 'fee'],
-    'business': ['settlement', 'qris cr', 'merchant', 'penjualan', 'omzet'],
+    'business': [
+      'settlement',
+      'qris cr',
+      'merchant',
+      'penjualan',
+      'omzet',
+      'edc',
+    ],
   };
 
   /// Urutan aturan penting: yang lebih spesifik (kopi, bensin, langganan, biaya bank)
@@ -168,6 +195,15 @@ abstract final class CategoryGuesser {
         'kuliner',
         'dapur',
         'bistro',
+        'gacoan',
+        'richeese',
+        'wingstop',
+        'pizza hut',
+        'yoshinoya',
+        'sederhana',
+        'bakmie',
+        'geprek',
+        'warteg',
       ],
     ),
     (
@@ -193,6 +229,12 @@ abstract final class CategoryGuesser {
         'supermarket',
         'familymart',
         'lawson',
+        'yomart',
+        'alfaexpress',
+        'circle k',
+        'grand lucky',
+        'foodhall',
+        'aeon',
       ],
     ),
     (
@@ -214,28 +256,9 @@ abstract final class CategoryGuesser {
         'flazz',
         'e-money',
         'brizzi',
-      ],
-    ),
-    (
-      'transport',
-      [
-        'gojek',
-        'goride',
-        'gocar',
-        'grab',
-        'bluebird',
-        'maxim',
-        'indrive',
-        'krl',
-        'commuter',
-        'kai ',
-        'mrt',
-        'lrt',
-        'transjakarta',
-        'jaklingko',
-        'whoosh',
-        'ojek',
-        'taxi',
+        'tapcash',
+        'jasa marga',
+        'astra tol',
       ],
     ),
     (
@@ -261,10 +284,95 @@ abstract final class CategoryGuesser {
       ],
     ),
     (
+      'savings',
+      [
+        'reksa dana',
+        'reksadana',
+        'bibit',
+        'bareksa',
+        'stockbit',
+        'ajaib',
+        'pluang',
+        'deposito',
+        'obligasi',
+        'sukuk',
+        'sbn',
+      ],
+    ),
+    (
+      'transfer',
+      [
+        'top up',
+        'topup',
+        'top-up',
+        'isi saldo',
+        'gopay',
+        'ovo',
+        'dana id',
+        'shopeepay',
+        'linkaja',
+        'isaku',
+        'flip',
+        'tarik tunai',
+        'tarikan atm',
+        'penarikan tunai',
+        'tarik atm',
+        'cash withdrawal',
+        'atm withdrawal',
+        'pemindahbukuan',
+        'antar rekening',
+        'pindah dana',
+        'movement between pockets',
+      ],
+    ),
+    (
+      'transport',
+      [
+        'gojek',
+        'goride',
+        'gocar',
+        'grab',
+        'grabcar',
+        'grabbike',
+        'bluebird',
+        'maxim',
+        'indrive',
+        'krl',
+        'commuter',
+        'kai ',
+        'mrt',
+        'lrt',
+        'transjakarta',
+        'jaklingko',
+        'whoosh',
+        'ojek',
+        'taxi',
+      ],
+    ),
+    (
       'bills',
       [
         'biaya txn',
         'biaya adm',
+        'adm bulanan',
+        'biaya kartu',
+        'iuran kartu',
+        'pembayaran kartu kredit',
+        'pembayaran kk',
+        'cicilan',
+        'angsuran',
+        'kredivo',
+        'akulaku',
+        'spaylater',
+        'paylater',
+        'home credit',
+        'adira',
+        'pinjaman',
+        'pajak bunga',
+        'pph',
+        'telkom',
+        'pgn',
+        'gas negara',
         'kartu kredit',
         'tagihan kartu',
         'biaya admin',
@@ -488,7 +596,24 @@ abstract final class CategoryGuesser {
         'digimap',
       ],
     ),
+    // Paling umum — hanya bila tak ada yang lebih spesifik.
+    ('bills', ['biaya', 'administrasi', 'materai', 'meterai', 'fee', 'charge']),
   ];
+
+  /// `keyword` → regex kata utuh. Kata kunci ≤4 huruf atau berakhiran spasi
+  /// harus utuh di kedua sisi (mis. `emas` ≠ "kemasan", `rs ` ≠ "transfers");
+  /// yang lebih panjang boleh jadi awalan (mis. `mcdonald` → "mcdonalds").
+  static final Map<String, RegExp> _compiled = {};
+
+  static RegExp _wordRe(String keyword) => _compiled.putIfAbsent(keyword, () {
+    final k = keyword.trim();
+    final whole = keyword.endsWith(' ') || k.length <= 4;
+    final body = RegExp.escape(k).replaceAll(' ', r'\s+');
+    return RegExp('(?<![a-z0-9])$body${whole ? '(?![a-z0-9])' : ''}');
+  });
+
+  static bool _has(String text, String keyword) =>
+      _wordRe(keyword).hasMatch(text);
 
   static String guess(String description, {required bool isCredit}) {
     // 1. Prioritaskan aturan yang pernah dikoreksi/dipelajari dari user.
@@ -502,7 +627,7 @@ abstract final class CategoryGuesser {
     if (isCredit) {
       for (final e in _creditRules.entries) {
         for (final k in e.value) {
-          if (d.contains(k)) return e.key;
+          if (_has(d, k)) return e.key;
         }
       }
       return 'other_income';
@@ -510,7 +635,7 @@ abstract final class CategoryGuesser {
 
     for (final (catId, keywords) in _debitRules) {
       for (final k in keywords) {
-        if (d.contains(k)) return catId;
+        if (_has(d, k)) return catId;
       }
     }
     return 'other';

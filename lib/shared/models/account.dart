@@ -181,14 +181,45 @@ class Account {
   /// Deteksi kode bank dari nama rekening (mis. "BCA Utama" → `BCA`).
   static String? inferBankCode(String name) {
     final u = name.toUpperCase();
-    if (u.contains('SEABANK') || u.contains('SEA BANK')) return 'SEABANK';
-    if (u.contains('SUPERBANK') || u.contains('SUPER BANK')) return 'SUPERBANK';
-    if (u.contains('JAGO')) return 'JAGO';
-    if (u.contains('JENIUS')) return 'JENIUS';
-    if (u.contains('MANDIRI')) return 'MANDIRI';
-    if (RegExp(r'\bBCA\b').hasMatch(u)) return 'BCA';
-    if (RegExp(r'\bBRI\b').hasMatch(u)) return 'BRI';
-    if (RegExp(r'\bBNI\b').hasMatch(u)) return 'BNI';
+    // Nilai = `BankCode.name.toUpperCase()`; yang spesifik lebih dulu.
+    const rules = [
+      (r'SEA\s*BANK', 'SEABANK'),
+      (r'SUPER\s*BANK', 'SUPERBANK'),
+      (r'JAGO', 'JAGO'),
+      (r'JENIUS', 'JENIUS'),
+      (r'\bBLU\b|BCA\s+DIGITAL', 'BLU'),
+      (r'BANK\s+RAYA', 'RAYA'),
+      (r'\bNEO\b|NEOBANK', 'NEO'),
+      (r'ALLO', 'ALLO'),
+      (r'LINE\s*BANK|HANA', 'LINEBANK'),
+      (r'\bKROM\b', 'KROM'),
+      (r'\bBSI\b|SYARIAH\s+INDONESIA', 'BSI'),
+      (r'MUAMALAT', 'MUAMALAT'),
+      (r'\bBTN\b', 'BTN'),
+      (r'\bDKI\b', 'BANKDKI'),
+      (r'\bBJB\b', 'BJB'),
+      (r'JATIM', 'JATIM'),
+      (r'JATENG', 'JATENG'),
+      (r'CIMB|OCTO', 'CIMB'),
+      (r'PERMATA', 'PERMATA'),
+      (r'DANAMON', 'DANAMON'),
+      (r'OCBC', 'OCBC'),
+      (r'MAYBANK', 'MAYBANK'),
+      (r'PANIN', 'PANIN'),
+      (r'BANK\s*MEGA', 'MEGA'),
+      (r'SINARMAS', 'SINARMAS'),
+      (r'\bUOB\b|TMRW', 'UOB'),
+      (r'\bDBS\b|DIGIBANK', 'DBS'),
+      (r'HSBC', 'HSBC'),
+      (r'BTPN', 'BTPN'),
+      (r'MANDIRI|LIVIN', 'MANDIRI'),
+      (r'\bBCA\b', 'BCA'),
+      (r'\bBRI\b', 'BRI'),
+      (r'\bBNI\b', 'BNI'),
+    ];
+    for (final (pattern, code) in rules) {
+      if (RegExp(pattern).hasMatch(u)) return code;
+    }
     return null;
   }
 

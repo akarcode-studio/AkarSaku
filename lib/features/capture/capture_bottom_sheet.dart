@@ -656,7 +656,7 @@ class _ImportTabState extends ConsumerState<ImportTab> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Didukung: $supported. '
+          'Semua bank Indonesia (format teruji: $supported). '
           'Diproses 100% di perangkat — file tidak diunggah.',
           style: TextStyle(color: t.textMuted, fontSize: 12),
         ),
