@@ -8,6 +8,7 @@ import '../../shared/widgets/bento_card.dart';
 import '../../shared/widgets/privacy_amount_text.dart';
 import 'domain/split_bill_provider.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Layar Smart Split Bill / Patungan & Piutang Teman.
 class SplitBillScreen extends ConsumerStatefulWidget {
@@ -173,7 +174,7 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
               BentoCard(
                 title: b.title,
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  icon: const Icon(AkarIcons.delete, size: 18),
                   onPressed: () =>
                       ref.read(splitBillProvider.notifier).deleteBill(b.id),
                 ),
@@ -215,7 +216,7 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                           children: [
                             Icon(
                               b.participants[i].isPaid
-                                  ? Icons.check_circle_rounded
+                                  ? AkarIcons.check
                                   : Icons.schedule_rounded,
                               size: 16,
                               color: b.participants[i].isPaid

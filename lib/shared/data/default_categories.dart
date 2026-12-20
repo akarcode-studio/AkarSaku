@@ -1,61 +1,62 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/category.dart';
+import '../../core/theme/akar_icons.dart';
 
 final List<Category> defaultCategories = [
   // ── Pengeluaran: Kebutuhan (Needs) ──
   Category(
     id: 'food',
     name: 'Makan',
-    icon: Icons.restaurant_rounded.codePoint,
+    icon: AkarIcons.catFood.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'groceries',
     name: 'Groceries',
-    icon: Icons.local_grocery_store_rounded.codePoint,
+    icon: AkarIcons.catGrocery.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'transport',
     name: 'Transport',
-    icon: Icons.directions_car_rounded.codePoint,
+    icon: AkarIcons.catTransport.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'fuel',
     name: 'Bensin & Parkir',
-    icon: Icons.local_gas_station_rounded.codePoint,
+    icon: AkarIcons.catFuel.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'bills',
     name: 'Tagihan',
-    icon: Icons.receipt_long_rounded.codePoint,
+    icon: AkarIcons.receipt.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'internet',
     name: 'Pulsa & Internet',
-    icon: Icons.wifi_rounded.codePoint,
+    icon: AkarIcons.online.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'housing',
     name: 'Kos & Rumah',
-    icon: Icons.home_rounded.codePoint,
+    icon: AkarIcons.home.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'health',
     name: 'Kesehatan',
-    icon: Icons.favorite_rounded.codePoint,
+    icon: AkarIcons.catCharity.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
     id: 'education',
     name: 'Pendidikan',
-    icon: Icons.school_rounded.codePoint,
+    icon: AkarIcons.catEducation.codePoint,
     group: SpendingGroup.needs,
   ),
   Category(
@@ -69,31 +70,31 @@ final List<Category> defaultCategories = [
   Category(
     id: 'coffee',
     name: 'Kopi & Jajan',
-    icon: Icons.local_cafe_rounded.codePoint,
+    icon: AkarIcons.catCafe.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
     id: 'shopping',
     name: 'Belanja',
-    icon: Icons.shopping_bag_rounded.codePoint,
+    icon: AkarIcons.catShopping.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
     id: 'entertainment',
     name: 'Hiburan',
-    icon: Icons.movie_rounded.codePoint,
+    icon: AkarIcons.catEntertainment.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
     id: 'subscription',
     name: 'Langganan',
-    icon: Icons.subscriptions_rounded.codePoint,
+    icon: AkarIcons.subscription.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
     id: 'personal_care',
     name: 'Perawatan Diri',
-    icon: Icons.spa_rounded.codePoint,
+    icon: AkarIcons.catSpa.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
@@ -105,19 +106,19 @@ final List<Category> defaultCategories = [
   Category(
     id: 'travel',
     name: 'Liburan & Travel',
-    icon: Icons.flight_rounded.codePoint,
+    icon: AkarIcons.catTravel.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
     id: 'gift',
     name: 'Hadiah & Donasi',
-    icon: Icons.volunteer_activism_rounded.codePoint,
+    icon: AkarIcons.catCharity.codePoint,
     group: SpendingGroup.wants,
   ),
   Category(
     id: 'pets',
     name: 'Hewan Peliharaan',
-    icon: Icons.pets_rounded.codePoint,
+    icon: AkarIcons.catPet.codePoint,
     group: SpendingGroup.wants,
   ),
 
@@ -125,13 +126,13 @@ final List<Category> defaultCategories = [
   Category(
     id: 'savings',
     name: 'Tabungan',
-    icon: Icons.savings_rounded.codePoint,
+    icon: AkarIcons.savings.codePoint,
     group: SpendingGroup.savings,
   ),
   Category(
     id: 'other',
     name: 'Lainnya',
-    icon: Icons.more_horiz_rounded.codePoint,
+    icon: AkarIcons.more.codePoint,
     group: SpendingGroup.wants,
   ),
 
@@ -139,13 +140,13 @@ final List<Category> defaultCategories = [
   Category(
     id: 'salary',
     name: 'Gaji',
-    icon: Icons.payments_rounded.codePoint,
+    icon: AkarIcons.money.codePoint,
     group: SpendingGroup.income,
   ),
   Category(
     id: 'bonus',
     name: 'Bonus & THR',
-    icon: Icons.card_giftcard_rounded.codePoint,
+    icon: AkarIcons.catGift.codePoint,
     group: SpendingGroup.income,
   ),
   Category(
@@ -157,25 +158,25 @@ final List<Category> defaultCategories = [
   Category(
     id: 'business',
     name: 'Bisnis',
-    icon: Icons.storefront_rounded.codePoint,
+    icon: AkarIcons.catShopping.codePoint,
     group: SpendingGroup.income,
   ),
   Category(
     id: 'investment_return',
     name: 'Dividen & Bunga',
-    icon: Icons.trending_up_rounded.codePoint,
+    icon: AkarIcons.arrowTrend.codePoint,
     group: SpendingGroup.income,
   ),
   Category(
     id: 'cashback',
     name: 'Cashback & Refund',
-    icon: Icons.redeem_rounded.codePoint,
+    icon: AkarIcons.catReward.codePoint,
     group: SpendingGroup.income,
   ),
   Category(
     id: 'other_income',
     name: 'Pemasukan Lain',
-    icon: Icons.south_west_rounded.codePoint,
+    icon: AkarIcons.arrowExpense.codePoint,
     group: SpendingGroup.income,
   ),
 
@@ -183,7 +184,7 @@ final List<Category> defaultCategories = [
   Category(
     id: 'transfer',
     name: 'Transfer Sendiri',
-    icon: Icons.swap_horiz_rounded.codePoint,
+    icon: AkarIcons.arrowSwap.codePoint,
     group: SpendingGroup.transfer,
   ),
 ];
@@ -229,12 +230,12 @@ Category categoryById(String id) => allCategories.firstWhere(
 
 /// Pilihan ikon konstan untuk kategori custom user (aman dari tree-shaking).
 const Map<String, IconData> customCategoryIconChoices = {
-  'tag': Icons.sell_rounded,
-  'coffee': Icons.local_cafe_rounded,
+  'tag': AkarIcons.catSell,
+  'coffee': AkarIcons.catCafe,
   'cart': Icons.shopping_cart_rounded,
-  'car': Icons.directions_car_rounded,
-  'home': Icons.home_rounded,
-  'heart': Icons.favorite_rounded,
+  'car': AkarIcons.catTransport,
+  'home': AkarIcons.home,
+  'heart': AkarIcons.catCharity,
   'book': Icons.menu_book_rounded,
   'star': Icons.star_rounded,
   'game': Icons.sports_esports_rounded,
@@ -250,34 +251,34 @@ IconData categoryIcon(String id) {
     return customCategoryIconChoices[customKey]!;
   }
   return switch (id) {
-    'food' => Icons.restaurant_rounded,
-    'groceries' => Icons.local_grocery_store_rounded,
-    'transport' => Icons.directions_car_rounded,
-    'fuel' => Icons.local_gas_station_rounded,
-    'bills' => Icons.receipt_long_rounded,
-    'internet' => Icons.wifi_rounded,
-    'housing' => Icons.home_rounded,
-    'health' => Icons.favorite_rounded,
-    'education' => Icons.school_rounded,
+    'food' => AkarIcons.catFood,
+    'groceries' => AkarIcons.catGrocery,
+    'transport' => AkarIcons.catTransport,
+    'fuel' => AkarIcons.catFuel,
+    'bills' => AkarIcons.receipt,
+    'internet' => AkarIcons.online,
+    'housing' => AkarIcons.home,
+    'health' => AkarIcons.catCharity,
+    'education' => AkarIcons.catEducation,
     'family' => Icons.family_restroom_rounded,
-    'coffee' => Icons.local_cafe_rounded,
-    'shopping' => Icons.shopping_bag_rounded,
-    'entertainment' => Icons.movie_rounded,
-    'subscription' => Icons.subscriptions_rounded,
-    'personal_care' => Icons.spa_rounded,
+    'coffee' => AkarIcons.catCafe,
+    'shopping' => AkarIcons.catShopping,
+    'entertainment' => AkarIcons.catEntertainment,
+    'subscription' => AkarIcons.subscription,
+    'personal_care' => AkarIcons.catSpa,
     'hobby' => Icons.fitness_center_rounded,
-    'travel' => Icons.flight_rounded,
-    'gift' => Icons.volunteer_activism_rounded,
-    'pets' => Icons.pets_rounded,
-    'savings' => Icons.savings_rounded,
-    'salary' => Icons.payments_rounded,
-    'bonus' => Icons.card_giftcard_rounded,
+    'travel' => AkarIcons.catTravel,
+    'gift' => AkarIcons.catCharity,
+    'pets' => AkarIcons.catPet,
+    'savings' => AkarIcons.savings,
+    'salary' => AkarIcons.money,
+    'bonus' => AkarIcons.catGift,
     'freelance' => Icons.laptop_mac_rounded,
-    'business' => Icons.storefront_rounded,
-    'investment_return' => Icons.trending_up_rounded,
-    'cashback' => Icons.redeem_rounded,
-    'other_income' => Icons.south_west_rounded,
-    'transfer' => Icons.swap_horiz_rounded,
-    _ => Icons.more_horiz_rounded,
+    'business' => AkarIcons.catShopping,
+    'investment_return' => AkarIcons.arrowTrend,
+    'cashback' => AkarIcons.catReward,
+    'other_income' => AkarIcons.arrowExpense,
+    'transfer' => AkarIcons.arrowSwap,
+    _ => AkarIcons.more,
   };
 }

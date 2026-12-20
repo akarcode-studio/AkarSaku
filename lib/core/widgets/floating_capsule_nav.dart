@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/akarsaku_theme.dart';
 import 'frosted_surface.dart';
+import '../../core/theme/akar_icons.dart';
 
 class FloatingCapsuleNav extends StatelessWidget {
   final int currentIndex;
@@ -33,7 +34,7 @@ class FloatingCapsuleNav extends StatelessWidget {
 
     final icons = const [
       Icons.today_rounded,
-      Icons.account_balance_wallet_rounded,
+      AkarIcons.wallet,
       Icons.event_repeat_rounded,
       Icons.insights_rounded,
     ];
@@ -109,7 +110,7 @@ class FloatingCapsuleNav extends StatelessWidget {
                         ],
                       ),
                       child: Icon(
-                        Icons.add_rounded,
+                        AkarIcons.add,
                         color: palette.onAccent,
                         size: 28,
                       ),

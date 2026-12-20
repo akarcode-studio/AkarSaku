@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../providers/privacy_mode_provider.dart';
 import '../i18n/app_text.dart';
+import 'akar_money_text.dart';
 
 /// SATU-SATUNYA komponen penampil nominal uang (SPEC.md §4).
 ///

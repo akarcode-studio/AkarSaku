@@ -8,6 +8,7 @@ import '../../shared/models/category.dart';
 import '../../shared/providers/customization_provider.dart';
 import '../../shared/widgets/bento_card.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Halaman Kustomisasi penuh: Bahasa (ID/EN), Warna Aksen & Kerapatan Kartu,
 /// Tata Letak Home Bento, Target Rasio Budget, dan Kategori Custom User.
@@ -304,7 +305,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                       );
                       _catNameCtrl.clear();
                     },
-                    icon: const Icon(Icons.add_rounded, size: 18),
+                    icon: const Icon(AkarIcons.add, size: 18),
                     label: Text(
                       tr(loc, 'Tambah Kategori Custom', 'Add Custom Category'),
                     ),
@@ -318,7 +319,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                       dense: true,
                       leading: Icon(
                         customCategoryIconChoices[item.iconKey] ??
-                            Icons.sell_rounded,
+                            AkarIcons.catSell,
                         color: c.accent.primary,
                       ),
                       title: Text(
@@ -331,7 +332,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen> {
                       ),
                       trailing: IconButton(
                         icon: const Icon(
-                          Icons.delete_outline_rounded,
+                          AkarIcons.delete,
                           size: 18,
                           color: AppTokens.semanticRose,
                         ),

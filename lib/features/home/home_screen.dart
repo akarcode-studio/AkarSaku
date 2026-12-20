@@ -12,6 +12,7 @@ import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../core/widgets/formatters.dart';
 import 'transaction_detail_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 class HomeScreen extends StatelessWidget {
   final AkarSakuUiState state;
@@ -111,15 +112,15 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               _HeaderIconBtn(
-                icon: Icons.search_rounded,
+                icon: AkarIcons.search,
                 palette: p,
                 onTap: onOpenSearch,
               ),
               const SizedBox(width: 8),
               _HeaderIconBtn(
                 icon: state.privacyMode
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
+                    ? AkarIcons.eyeOff
+                    : AkarIcons.eye,
                 palette: p,
                 active: state.privacyMode,
                 onTap: () {
@@ -178,7 +179,7 @@ class HomeScreen extends StatelessWidget {
                           border: Border.all(color: p.border),
                         ),
                         child: Icon(
-                          Icons.settings_rounded,
+                          AkarIcons.settings,
                           size: 10,
                           color: p.textPrimary,
                         ),
@@ -210,7 +211,7 @@ class HomeScreen extends StatelessWidget {
                       Row(
                         children: [
                           Icon(
-                            Icons.credit_card_rounded,
+                            AkarIcons.bankCard,
                             size: 15,
                             color: p.accent,
                           ),
@@ -501,7 +502,7 @@ class HomeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Icon(
-                      Icons.delete_outline_rounded,
+                      AkarIcons.delete,
                       color: AkarSemanticColors.danger,
                     ),
                   ),
@@ -566,7 +567,7 @@ class HomeScreen extends StatelessWidget {
                                   if (tx.verified) ...[
                                     const SizedBox(width: 5),
                                     const Icon(
-                                      Icons.verified_rounded,
+                                      AkarIcons.verified,
                                       size: 13,
                                       color: AkarSemanticColors.safe,
                                     ),

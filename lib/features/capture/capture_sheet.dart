@@ -7,6 +7,7 @@ import '../../core/widgets/formatters.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../shared/i18n/app_text.dart';
 import 'capture_bottom_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 class CaptureSheet extends StatefulWidget {
   final AkarSakuUiState state;
@@ -26,11 +27,11 @@ class _CaptureSheetState extends State<CaptureSheet> {
   String? _selectedWalletName;
 
   final List<Map<String, dynamic>> _quickCats = const [
-    {'label': 'Makan', 'icon': Icons.restaurant_rounded},
+    {'label': 'Makan', 'icon': AkarIcons.catFood},
     {'label': 'Kopi', 'icon': Icons.coffee_rounded},
-    {'label': 'Transport', 'icon': Icons.directions_car_rounded},
-    {'label': 'Belanja', 'icon': Icons.shopping_bag_rounded},
-    {'label': 'Tagihan', 'icon': Icons.receipt_rounded},
+    {'label': 'Transport', 'icon': AkarIcons.catTransport},
+    {'label': 'Belanja', 'icon': AkarIcons.catShopping},
+    {'label': 'Tagihan', 'icon': AkarIcons.receipt},
   ];
 
   @override

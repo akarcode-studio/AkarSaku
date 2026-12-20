@@ -14,6 +14,7 @@ import 'import/category_guesser.dart';
 import 'import/staging.dart';
 import 'import/statement_fingerprint.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Staging Review: semua impor WAJIB lewat layar ini sebelum disimpan.
 class StagingReviewScreen extends ConsumerStatefulWidget {
@@ -276,7 +277,7 @@ class _StagingReviewScreenState extends ConsumerState<StagingReviewScreen> {
             tilePadding: const EdgeInsets.symmetric(horizontal: 14),
             childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
             leading: const Icon(
-              Icons.verified_rounded,
+              AkarIcons.verified,
               size: 18,
               color: AppTokens.brandEmerald,
             ),
@@ -321,7 +322,7 @@ class _BalanceRow extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Icon(
-          ok ? Icons.check_circle_rounded : Icons.error_rounded,
+          ok ? AkarIcons.check : Icons.error_rounded,
           size: 16,
           color: ok ? AppTokens.brandEmerald : AppTokens.semanticAmber,
         ),

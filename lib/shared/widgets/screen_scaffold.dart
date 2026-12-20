@@ -10,6 +10,7 @@ import '../providers/auth_providers.dart';
 import '../providers/finance_providers.dart';
 import '../providers/privacy_mode_provider.dart';
 import '../i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Kerangka layar tab: judul besar, indikator status sync cloud,
 /// pull-to-refresh, tombol Privacy Mode 1-tap & Pengaturan,
@@ -108,7 +109,7 @@ class TabScreen extends ConsumerWidget {
                         key: const Key('global-search-btn'),
                         tooltip: context.str('Cari transaksi'),
                         onPressed: () => context.push('/mutasi'),
-                        icon: const Icon(Icons.search_rounded),
+                        icon: const Icon(AkarIcons.search),
                       ),
                       IconButton(
                         key: const Key('privacy-toggle'),
@@ -119,8 +120,8 @@ class TabScreen extends ConsumerWidget {
                             ref.read(privacyModeProvider.notifier).toggle(),
                         icon: Icon(
                           privacy
-                              ? Icons.visibility_off_rounded
-                              : Icons.visibility_rounded,
+                              ? AkarIcons.eyeOff
+                              : AkarIcons.eye,
                         ),
                       ),
                       IconButton(

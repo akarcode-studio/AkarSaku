@@ -10,6 +10,7 @@ import '../../shared/models/user_profile.dart';
 import '../theme/akarsaku_theme.dart';
 import '../utils/card_number.dart';
 import '../utils/date_helpers.dart';
+import '../../core/theme/akar_icons.dart';
 
 class WalletCardModel {
   final String id;
@@ -668,7 +669,7 @@ class AkarSakuUiState extends ChangeNotifier {
     required String accountName,
     required int amount,
     required bool isExpense,
-    IconData icon = Icons.receipt_long_rounded,
+    IconData icon = AkarIcons.receipt,
   }) {
     final signedAmount = isExpense ? -amount.abs() : amount.abs();
     transactions.insert(

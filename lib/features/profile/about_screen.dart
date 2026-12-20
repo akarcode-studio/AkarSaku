@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
 import '../../core/widgets/bento_card.dart';
+import '../../core/theme/akar_icons.dart';
 
 class AboutScreen extends StatefulWidget {
   final AkarSakuUiState state;
@@ -113,7 +114,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     ),
                   ),
                   child: const Icon(
-                    Icons.account_balance_wallet_rounded,
+                    AkarIcons.wallet,
                     color: Colors.white,
                     size: 36,
                   ),
@@ -224,7 +225,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     color: p.textPrimary,
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: p.textSecondary),
+                Icon(AkarIcons.chevronRight, color: p.textSecondary),
               ],
             ),
           ),

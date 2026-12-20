@@ -10,6 +10,7 @@ import '../../core/widgets/bento_card.dart';
 import '../../core/widgets/formatters.dart';
 import '../../shared/i18n/app_text.dart';
 import 'wallet_editor_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Layar Dompet — Apple Wallet Vertical Stacked Card Deck (60/120fps GPU-composited).
 /// Kartu persisten di widget tree dan hanya menganimasikan posisi & skala dengan kurva iOS.
@@ -162,7 +163,7 @@ class _WalletScreenState extends State<WalletScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.add_rounded, size: 15, color: p.onAccent),
+                          Icon(AkarIcons.add, size: 15, color: p.onAccent),
                           const SizedBox(width: 4),
                           Text(
                             'Tambah',
@@ -198,7 +199,7 @@ class _WalletScreenState extends State<WalletScreen> {
             child: Column(
               children: [
                 Icon(
-                  Icons.account_balance_wallet_outlined,
+                  AkarIcons.wallet,
                   size: 40,
                   color: p.accent,
                 ),
@@ -228,7 +229,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                   onPressed: () =>
                       WalletEditorSheet.show(context, state: state),
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(AkarIcons.add, size: 18),
                   label: const Text(
                     'Tambah Rekening / Kartu',
                     style: TextStyle(fontWeight: FontWeight.w800),
@@ -534,7 +535,7 @@ class _ExpandedWalletDetail extends StatelessWidget {
                   state: state,
                   existing: wallet.pocketCards?.first ?? wallet,
                 ),
-                icon: const Icon(Icons.edit_rounded, size: 16),
+                icon: const Icon(AkarIcons.edit, size: 16),
                 label: const Text(
                   'Edit & Kustomisasi Kartu',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -589,7 +590,7 @@ class _ExpandedWalletDetail extends StatelessWidget {
                   onDeleted();
                 }
               },
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              icon: const Icon(AkarIcons.delete, size: 18),
             ),
           ],
         ),
@@ -816,7 +817,7 @@ class _ExpandedWalletDetail extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.add_rounded,
+                              AkarIcons.add,
                               size: 14,
                               color: palette.accent,
                             ),
@@ -895,7 +896,7 @@ class _ExpandedWalletDetail extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Icon(
-                              Icons.chevron_right_rounded,
+                              AkarIcons.chevronRight,
                               size: 16,
                               color: palette.textMuted,
                             ),

@@ -8,6 +8,7 @@ import '../../../shared/providers/finance_providers.dart';
 import '../../../shared/widgets/privacy_amount_text.dart';
 import '../domain/reconciliation_service.dart';
 import '../../../shared/i18n/app_text.dart';
+import '../../../core/theme/akar_icons.dart';
 
 /// Modal Bottom Sheet untuk alur "Cocokkan Saldo" (rekonsiliasi rekening).
 class ReconcileBalanceSheet extends ConsumerStatefulWidget {
@@ -190,8 +191,8 @@ class _ReconcileBalanceSheetState extends ConsumerState<ReconcileBalanceSheet> {
                 children: [
                   Icon(
                     plan.isMatched
-                        ? Icons.check_circle_rounded
-                        : Icons.warning_amber_rounded,
+                        ? AkarIcons.check
+                        : AkarIcons.warning,
                     size: 18,
                     color: plan.isMatched
                         ? AppTokens.brandEmerald

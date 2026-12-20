@@ -10,6 +10,7 @@ import '../../../shared/models/commitment.dart';
 import '../../../shared/models/goal.dart';
 import '../../../shared/providers/finance_providers.dart';
 import '../../../shared/i18n/app_text.dart';
+import '../../../core/theme/akar_icons.dart';
 
 /// Modal tambah/edit tagihan / cicilan / langganan nyata user.
 class AddCommitmentSheet extends ConsumerStatefulWidget {
@@ -145,7 +146,7 @@ class _AddCommitmentSheetState extends ConsumerState<AddCommitmentSheet> {
                   IconButton(
                     tooltip: context.str('Hapus'),
                     icon: const Icon(
-                      Icons.delete_outline_rounded,
+                      AkarIcons.delete,
                       color: Colors.redAccent,
                     ),
                     onPressed: _delete,

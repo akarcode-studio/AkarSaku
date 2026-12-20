@@ -5,6 +5,7 @@ import '../data/default_categories.dart';
 import '../models/transaction.dart';
 import 'privacy_amount_text.dart';
 import '../i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 class TransactionTile extends StatelessWidget {
   const TransactionTile({
@@ -91,7 +92,7 @@ class TransactionTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.verified_rounded,
+                          AkarIcons.verified,
                           size: 12,
                           color: AppTokens.brandEmerald,
                         ),

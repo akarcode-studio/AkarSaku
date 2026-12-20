@@ -12,6 +12,7 @@ import '../../core/widgets/bento_card.dart';
 import '../../shared/i18n/app_text.dart';
 import 'about_screen.dart';
 import 'changelog_screen.dart';
+import '../../core/theme/akar_icons.dart';
 
 class ProfileSettingsScreen extends StatelessWidget {
   final AkarSakuUiState state;
@@ -103,7 +104,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                                     border: Border.all(color: p.card, width: 2),
                                   ),
                                   child: Icon(
-                                    Icons.camera_alt_rounded,
+                                    AkarIcons.camera,
                                     size: 11,
                                     color: p.onAccent,
                                   ),
@@ -158,7 +159,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                       child: FilledButton.tonalIcon(
                         onPressed: () =>
                             _showEditProfileSheet(context, state, p),
-                        icon: const Icon(Icons.edit_rounded, size: 16),
+                        icon: const Icon(AkarIcons.edit, size: 16),
                         label: const Text(
                           'Edit Profil',
                           style: TextStyle(
@@ -343,7 +344,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.history_rounded, color: p.accent),
+                      leading: Icon(AkarIcons.history, color: p.accent),
                       title: Text(
                         'Changelog (Riwayat Pembaruan)',
                         style: TextStyle(
@@ -357,7 +358,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       trailing: Icon(
-                        Icons.chevron_right_rounded,
+                        AkarIcons.chevronRight,
                         color: p.textSecondary,
                       ),
                       onTap: () => Navigator.push(
@@ -371,7 +372,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
-                        Icons.info_outline_rounded,
+                        AkarIcons.info,
                         color: p.accent,
                       ),
                       title: Text(
@@ -387,7 +388,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       trailing: Icon(
-                        Icons.chevron_right_rounded,
+                        AkarIcons.chevronRight,
                         color: p.textSecondary,
                       ),
                       onTap: () => Navigator.push(
@@ -413,7 +414,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(
-                          Icons.restart_alt_rounded,
+                          AkarIcons.reset,
                           color: AkarSemanticColors.danger,
                         ),
                         title: const Text(
@@ -438,7 +439,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
-                        Icons.logout_rounded,
+                        AkarIcons.logout,
                         color: p.textSecondary,
                       ),
                       title: Text(
@@ -602,7 +603,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                               }
                             },
                             icon: const Icon(
-                              Icons.photo_library_rounded,
+                              AkarIcons.photo,
                               size: 16,
                             ),
                             label: Text(hasPhoto ? 'Ganti Foto' : 'Pilih Foto'),

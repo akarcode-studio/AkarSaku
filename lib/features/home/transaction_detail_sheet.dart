@@ -10,6 +10,7 @@ import '../../shared/data/default_categories.dart';
 import '../../shared/i18n/app_text.dart';
 import '../../shared/models/category.dart';
 import '../../shared/widgets/add_category_dialog.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Modal Detail & Edit Transaksi: ketuk transaksi mana saja di layar Hari Ini
 /// atau Pencarian untuk melihat detail, mengedit judul/nominal/tipe/kategori,
@@ -173,7 +174,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                             if (widget.tx.verified) ...[
                               const SizedBox(width: 6),
                               const Icon(
-                                Icons.verified_rounded,
+                                AkarIcons.verified,
                                 size: 15,
                                 color: AkarSemanticColors.safe,
                               ),
@@ -279,7 +280,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                       },
                     ),
                   ActionChip(
-                    avatar: Icon(Icons.add_rounded, size: 16, color: p.accent),
+                    avatar: Icon(AkarIcons.add, size: 16, color: p.accent),
                     label: Text(
                       'Tambah Kategori',
                       style: TextStyle(
@@ -317,7 +318,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                         minimumSize: const Size.fromHeight(46),
                       ),
                       onPressed: _delete,
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      icon: const Icon(AkarIcons.delete, size: 18),
                       label: const Text('Hapus Transaksi'),
                     ),
                   ),

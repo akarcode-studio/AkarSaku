@@ -17,6 +17,7 @@ import '../../shared/widgets/transaction_tile.dart';
 import '../../shared/widgets/ui_states.dart';
 import '../capture/import/category_guesser.dart';
 import '../../shared/i18n/app_text.dart';
+import '../../core/theme/akar_icons.dart';
 
 /// Layar Riwayat Mutasi lengkap dengan pencarian, filter, lazy loading (25/batch),
 /// Auto-Kategori Ulang 1-tap, Edit Massal (Bulk Edit), Lampiran Struk, dan Undo Hapus.
@@ -255,7 +256,7 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                     ),
                     TextButton.icon(
                       onPressed: _bulkMarkTransfer,
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      icon: const Icon(AkarIcons.arrowSwap, size: 18),
                       label: const Text('Transfer'),
                     ),
                     TextButton.icon(
@@ -263,7 +264,7 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                         foregroundColor: AppTokens.semanticRose,
                       ),
                       onPressed: _bulkDeleteWithUndo,
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      icon: const Icon(AkarIcons.delete, size: 18),
                       label: const Text('Hapus'),
                     ),
                   ],
@@ -286,11 +287,11 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                       hintText: context.str(
                         'Cari mutasi, kategori, atau catatan...',
                       ),
-                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      prefixIcon: const Icon(AkarIcons.search, size: 20),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 18),
+                              icon: const Icon(AkarIcons.close, size: 18),
                               onPressed: () {
                                 _searchCtrl.clear();
                                 setState(() {
@@ -340,7 +341,7 @@ class _MutationsScreenState extends ConsumerState<MutationsScreen> {
                         ],
                         FilterChip(
                           avatar: const Icon(
-                            Icons.verified_rounded,
+                            AkarIcons.verified,
                             size: 15,
                             color: AppTokens.brandEmerald,
                           ),
@@ -704,7 +705,7 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.verified_rounded,
+                          AkarIcons.verified,
                           size: 13,
                           color: AppTokens.brandEmerald,
                         ),
@@ -789,7 +790,7 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
                               Icon(
                                 _editingCategory
                                     ? Icons.expand_less_rounded
-                                    : Icons.edit_rounded,
+                                    : AkarIcons.edit,
                                 size: 13,
                                 color: AppTokens.brandEmerald,
                               ),
@@ -852,7 +853,7 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
                   onPressed: () => ref
                       .read(receiptAttachmentProvider.notifier)
                       .remove(tx.id),
-                  icon: const Icon(Icons.close_rounded, size: 16),
+                  icon: const Icon(AkarIcons.close, size: 16),
                   label: const Text('Hapus Foto Struk'),
                 ),
               ),
@@ -861,7 +862,7 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   onPressed: _attachReceipt,
-                  icon: const Icon(Icons.receipt_rounded, size: 18),
+                  icon: const Icon(AkarIcons.receipt, size: 18),
                   label: const Text('Lampirkan Foto Struk'),
                 ),
               ),
@@ -885,7 +886,7 @@ class _MutationDetailSheetState extends ConsumerState<_MutationDetailSheet> {
                     }
                   }
                 },
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                icon: const Icon(AkarIcons.delete, size: 18),
                 label: const Text('Hapus Mutasi'),
               ),
             ),

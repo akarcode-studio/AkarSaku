@@ -10,6 +10,7 @@ import '../../core/widgets/formatters.dart';
 import '../../shared/i18n/app_text.dart';
 import '../../shared/models/category.dart';
 import '../home/transaction_detail_sheet.dart';
+import '../../core/theme/akar_icons.dart';
 
 class InsightsScreen extends StatefulWidget {
   final AkarSakuUiState state;
@@ -754,7 +755,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                               ),
                               const SizedBox(width: 4),
                               Icon(
-                                Icons.chevron_right_rounded,
+                                AkarIcons.chevronRight,
                                 size: 16,
                                 color: p.textMuted,
                               ),

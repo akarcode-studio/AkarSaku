@@ -6,6 +6,7 @@ import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../home/transaction_detail_sheet.dart';
 import '../../core/widgets/formatters.dart';
+import '../../core/theme/akar_icons.dart';
 
 class SearchSheet extends StatefulWidget {
   final AkarSakuUiState state;
@@ -56,7 +57,7 @@ class _SearchSheetState extends State<SearchSheet> {
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
               hintText: context.str('Cari transaksi, merchant, atau bank...'),
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(AkarIcons.search),
               filled: true,
               fillColor: p.cardElevated,
               border: OutlineInputBorder(
