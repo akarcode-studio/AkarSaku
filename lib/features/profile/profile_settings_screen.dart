@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart' hide Text;
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../core/constants/owner.dart';
 import '../../core/state/akarsaku_ui_state.dart';
 import '../../core/theme/akarsaku_theme.dart';
 import '../../core/widgets/bento_card.dart';
@@ -406,27 +408,33 @@ class ProfileSettingsScreen extends StatelessWidget {
                 palette: p,
                 child: Column(
                   children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(
-                        Icons.restart_alt_rounded,
-                        color: AkarSemanticColors.danger,
-                      ),
-                      title: const Text(
-                        'Reset Semua Data',
-                        style: TextStyle(
+                    if (FirebaseAuth.instance.currentUser?.uid ==
+                        kOwnerUid) ...[
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(
+                          Icons.restart_alt_rounded,
                           color: AkarSemanticColors.danger,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
                         ),
+                        title: const Text(
+                          'Reset Semua Data',
+                          style: TextStyle(
+                            color: AkarSemanticColors.danger,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Hapus seluruh rekening, mutasi, budget & tabungan (mulai dari 0)',
+                          style: TextStyle(
+                            color: p.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                        onTap: () => _confirmReset(context, state, p),
                       ),
-                      subtitle: Text(
-                        'Hapus seluruh rekening, mutasi, budget & tabungan (mulai dari 0)',
-                        style: TextStyle(color: p.textSecondary, fontSize: 12),
-                      ),
-                      onTap: () => _confirmReset(context, state, p),
-                    ),
-                    Divider(color: p.border, height: 1),
+                      Divider(color: p.border, height: 1),
+                    ],
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(

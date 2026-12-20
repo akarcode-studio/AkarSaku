@@ -565,6 +565,15 @@ class FinanceNotifier extends Notifier<FinanceState> {
     return _persist(FinanceChange(upsertCommitments: changed));
   }
 
+  Future<void> updateCommitment(Commitment updated) {
+    state = state.copyWith(
+      commitments: [
+        for (final c in state.commitments) c.id == updated.id ? updated : c,
+      ],
+    );
+    return _persist(FinanceChange(upsertCommitments: [updated]));
+  }
+
   /// Tambah tagihan / cicilan / langganan baru + jadwalkan pengingat H-1/hari-H jam 09:00.
   Future<void> addCommitment(Commitment commitment) {
     state = state.copyWith(commitments: [...state.commitments, commitment]);

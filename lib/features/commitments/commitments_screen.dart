@@ -165,6 +165,16 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                       const SizedBox(width: 4),
                       IconButton(
                         visualDensity: VisualDensity.compact,
+                        onPressed: () =>
+                            state.onEditBill?.call(context, bill.id),
+                        icon: Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: p.textMuted,
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
                         onPressed: () => state.onDeleteBill?.call(bill.id),
                         icon: Icon(
                           Icons.delete_outline_rounded,

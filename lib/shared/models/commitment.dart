@@ -79,15 +79,19 @@ class Commitment {
       occurrencesBetween(from, until).length * amount;
 
   Commitment copyWith({
+    String? title,
+    CommitmentType? type,
+    int? amount,
+    Frequency? frequency,
     DateTime? nextDueDate,
     bool? isPaidThisCycle,
     int? remainingTenor,
   }) => Commitment(
     id: id,
-    title: title,
-    type: type,
-    amount: amount,
-    frequency: frequency,
+    title: title ?? this.title,
+    type: type ?? this.type,
+    amount: amount ?? this.amount,
+    frequency: frequency ?? this.frequency,
     nextDueDate: nextDueDate ?? this.nextDueDate,
     remainingTenor: remainingTenor ?? this.remainingTenor,
     isPaidThisCycle: isPaidThisCycle ?? this.isPaidThisCycle,

@@ -382,6 +382,7 @@ const enStrings = <String, String>{
   'Jatah Harian jadi': 'Daily Allowance becomes',
   'Dampak per hari': 'Impact per day',
   'Tambah Tagihan / Cicilan': 'Add Bill / Installment',
+  'Edit Tagihan / Cicilan': 'Edit Bill / Installment',
   'Nama (mis. Internet Rumah, Cicilan Laptop)':
       'Name (e.g. Home Internet, Laptop Installment)',
   'Nominal (Rp)': 'Amount (Rp)',

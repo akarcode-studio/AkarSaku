@@ -211,6 +211,7 @@ class AkarSakuUiState extends ChangeNotifier {
   })?
   onAddBill;
   void Function(String billId)? onDeleteBill;
+  void Function(BuildContext context, String billId)? onEditBill;
   void Function({String? id, required String categoryId, required int limit})?
   onUpsertBudget;
   void Function(String budgetId)? onDeleteBudget;
