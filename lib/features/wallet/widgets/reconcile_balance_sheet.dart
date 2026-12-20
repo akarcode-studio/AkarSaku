@@ -190,9 +190,7 @@ class _ReconcileBalanceSheetState extends ConsumerState<ReconcileBalanceSheet> {
               child: Row(
                 children: [
                   Icon(
-                    plan.isMatched
-                        ? AkarIcons.check
-                        : AkarIcons.warning,
+                    plan.isMatched ? AkarIcons.check : AkarIcons.warning,
                     size: 18,
                     color: plan.isMatched
                         ? AppTokens.brandEmerald

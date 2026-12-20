@@ -41,9 +41,7 @@ class _WalletScreenState extends State<WalletScreen> {
     // Hitung tinggi area tumpukan agar responsif
     const double cardHeight = 192.0;
     const double collapsedOverlap = 64.0;
-    final double stackHeight = wallets.isEmpty
-        ? 120.0
-        : (isExpanded
+    final double stackHeight = wallets.isEmpty ? 120.0 : (isExpanded
               ? 560.0
               : cardHeight + (wallets.length - 1) * collapsedOverlap + 24);
 

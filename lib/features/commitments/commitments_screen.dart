@@ -555,9 +555,7 @@ class _CommitmentsScreenState extends State<CommitmentsScreen> {
                       return ChoiceChip(
                         label: Text(cat.name),
                         selected: sel,
-                        onSelected: existing != null
-                            ? null
-                            : (_) =>
+                        onSelected: existing != null ? null : (_) =>
                                   setModalState(() => selectedCatId = cat.id),
                       );
                     }),

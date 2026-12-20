@@ -118,9 +118,7 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _HeaderIconBtn(
-                icon: state.privacyMode
-                    ? AkarIcons.eyeOff
-                    : AkarIcons.eye,
+                icon: state.privacyMode ? AkarIcons.eyeOff : AkarIcons.eye,
                 palette: p,
                 active: state.privacyMode,
                 onTap: () {

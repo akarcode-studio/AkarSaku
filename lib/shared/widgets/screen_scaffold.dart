@@ -119,9 +119,7 @@ class TabScreen extends ConsumerWidget {
                         onPressed: () =>
                             ref.read(privacyModeProvider.notifier).toggle(),
                         icon: Icon(
-                          privacy
-                              ? AkarIcons.eyeOff
-                              : AkarIcons.eye,
+                          privacy ? AkarIcons.eyeOff : AkarIcons.eye,
                         ),
                       ),
                       IconButton(

@@ -54,7 +54,9 @@ class AkarMoneyText extends ConsumerWidget {
       }
 
       final showDecimal =
-          currency == 'IDR' && !compact && CurrencyFormatter.minorDigits(currency) == 0;
+          currency == 'IDR' &&
+          !compact &&
+          CurrencyFormatter.minorDigits(currency) == 0;
       final main = compact
           ? CurrencyFormatter.compact(value)
           : CurrencyFormatter.format(value, currency: currency, signed: signed);

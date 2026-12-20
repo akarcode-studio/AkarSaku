@@ -32,7 +32,10 @@ int parseRupiahInput(String text, {bool allowNegative = false}) {
 class RupiahInputFormatter extends TextInputFormatter {
   final bool allowNegative;
   final bool showDecimal;
-  const RupiahInputFormatter({this.allowNegative = false, this.showDecimal = false});
+  const RupiahInputFormatter({
+    this.allowNegative = false,
+    this.showDecimal = false,
+  });
 
   @override
   TextEditingValue formatEditUpdate(
@@ -47,7 +50,10 @@ class RupiahInputFormatter extends TextInputFormatter {
     final parts = raw.split(',');
     final intPart = parts[0];
     final hasDec = parts.length > 1;
-    final decPart = hasDec ? parts[1].replaceAll(RegExp(r'\D'), '').substring(0, parts[1].replaceAll(RegExp(r'\D'), '').length.clamp(0, 2)) : null;
+    final decRaw = hasDec ? parts[1].replaceAll(RegExp(r'\D'), '') : '';
+    final decPart = hasDec
+        ? decRaw.substring(0, decRaw.length.clamp(0, 2))
+        : null;
 
     final digits = intPart.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty && !hasDec) {
@@ -62,7 +68,9 @@ class RupiahInputFormatter extends TextInputFormatter {
             );
     }
     // Hilangkan leading zero kecuali tunggal '0'
-    final normalized = digits.isEmpty ? '0' : digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    final normalized = digits.isEmpty
+        ? '0'
+        : digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
     final parsed = int.tryParse(normalized);
     if (parsed == null) return oldValue;
     final formatted = formatRupiahInput(neg ? -parsed : parsed);
