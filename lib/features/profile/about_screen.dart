@@ -141,7 +141,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       border: Border.all(color: p.border),
                     ),
                     child: Text(
-                      'v1.6.0 (build 32)',
+                      'v1.8.0 (build 34)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -211,7 +211,7 @@ class _AboutScreenState extends State<AboutScreen> {
             onTap: () => showLicensePage(
               context: context,
               applicationName: 'AkarSaku',
-              applicationVersion: '1.6.0',
+              applicationVersion: '1.8.0',
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

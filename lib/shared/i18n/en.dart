@@ -639,6 +639,13 @@ const enStrings = <String, String>{
   'Mode Gelap (Obsidian)': 'Dark Mode (Obsidian)',
   'Matikan untuk Alabaster Light': 'Turn off for Alabaster Light',
   'Lihat apa yang baru di v1.6.0': 'See what is new in v1.6.0',
+  'Lihat apa yang baru di v1.8.0': 'See what is new in v1.8.0',
+  'Edit Tagihan langsung di halaman Komitmen & tombol Reset khusus owner.':
+      'Edit bills directly in Commitments & owner-only Reset button.',
+  'Parser e-statement SeaBank, input No. Rekening auto-match PDF, & kelola Kantong Jago.': 'SeaBank e-statement parser, account number auto-match for PDF import, & Bank Jago Pockets.',
+  'Bedah Pengeluaran real-time (donut chart, cashflow, top 5) + auto-kategori & auto-learn.': 'Real-time Spending Insights (donut chart, cashflow, top 5) + auto-categorize & auto-learn.',
+  'Format input nominal Rupiah real-time, tambah kategori custom, & halaman penuh Riwayat Mutasi.': 'Real-time Rupiah input formatting, custom categories, & full Transaction History view.',
+  'Cocokkan Saldo & pengaturan tampilan tersinkron ke cloud, indikator Online/Offline, serta sinkron nama Google otomatis.': 'Cloud-synced Balance Reconciliation & appearance settings, Online/Offline indicator, and auto Google name sync.',
   'Desember 2026': 'December 2026',
   'November 2026': 'November 2026',
   'Oktober 2026': 'October 2026',

@@ -5,6 +5,19 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan
 
 ---
 
+## [1.8.0] - 2026-12-20
+
+### Ditambahkan
+- **Edit Tagihan & Reset Khusus Owner:** Tagihan/komitmen kini dapat diedit langsung dari halaman Komitmen, serta tombol *Reset Semua Data* hanya ditampilkan untuk akun owner.
+- **SeaBankParser & Auto-Match Rekening PDF:** Dukungan impor e-statement **SeaBank** (terverifikasi 0 selisih saldo), input Nomor Rekening untuk auto-match impor PDF, dan pengelolaan **Kantong Bank Jago**.
+- **Bedah Pengeluaran Real-Time & Auto-Learn:** Donut chart kategori, ranking pengeluaran, top 5 mutasi, grafik cashflow real-time, serta auto-kategori yang mempelajari koreksi pengguna.
+- **Format Nominal Real-Time & Kategori Custom:** Pemisah ribuan Rupiah otomatis saat mengetik nominal di seluruh halaman, fitur tambah kategori custom, dan halaman penuh **Riwayat Mutasi** (beranda dibatasi top 10).
+
+### Diperbaiki
+- **Sinkronisasi Cloud & Beranda:** Menghubungkan *Cocokkan Saldo* nyata ke Firestore, persist & cloud-sync pengaturan tampilan, validasi format `EXP`, indikator **Online (hijau) / Offline (merah)**, sinkronisasi nama Google otomatis, serta mencegah Mode Defisit saat belum ada rekening.
+
+---
+
 ## [1.6.0] - 2026-12-19
 
 ### Ditambahkan

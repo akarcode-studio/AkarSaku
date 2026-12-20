@@ -17,6 +17,32 @@ class ChangelogScreen extends StatelessWidget {
 
     final entries = const [
       {
+        'ver': 'v1.8.0',
+        'date': 'Desember 2026',
+        'items': [
+          {
+            'tag': 'Baru',
+            'text': 'Edit Tagihan langsung di halaman Komitmen & tombol Reset khusus owner.',
+          },
+          {
+            'tag': 'Baru',
+            'text': 'Parser e-statement SeaBank, input No. Rekening auto-match PDF, & kelola Kantong Jago.',
+          },
+          {
+            'tag': 'Baru',
+            'text': 'Bedah Pengeluaran real-time (donut chart, cashflow, top 5) + auto-kategori & auto-learn.',
+          },
+          {
+            'tag': 'Peningkatan',
+            'text': 'Format input nominal Rupiah real-time, tambah kategori custom, & halaman penuh Riwayat Mutasi.',
+          },
+          {
+            'tag': 'Perbaikan',
+            'text': 'Cocokkan Saldo & pengaturan tampilan tersinkron ke cloud, indikator Online/Offline, serta sinkron nama Google otomatis.',
+          },
+        ],
+      },
+      {
         'ver': 'v1.6.0',
         'date': 'Desember 2026',
         'items': [

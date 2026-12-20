@@ -353,7 +353,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        'Lihat apa yang baru di v1.6.0',
+                        'Lihat apa yang baru di v1.8.0',
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       trailing: Icon(
@@ -383,7 +383,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        'v1.6.0 · Akarcode Studio',
+                        'v1.8.0 · Akarcode Studio',
                         style: TextStyle(color: p.textSecondary, fontSize: 12),
                       ),
                       trailing: Icon(
