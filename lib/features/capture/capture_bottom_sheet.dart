@@ -550,7 +550,7 @@ class _ImportTabState extends ConsumerState<ImportTab> {
     );
   }
 
-  Future<String?> _askPassword() {
+  Future<String?> _askPassword({bool wrongPassword = false}) {
     final c = TextEditingController();
     return showDialog<String>(
       context: context,
@@ -563,6 +563,9 @@ class _ImportTabState extends ConsumerState<ImportTab> {
           autofocus: true,
           decoration: InputDecoration(
             labelText: context.str('Password e-statement'),
+            errorText: wrongPassword
+                ? context.str('Password PDF salah. Coba lagi.')
+                : null,
             helperText: context.str(
               'Biasanya tanggal lahir / kombinasi dari bank.',
             ),
@@ -594,7 +597,7 @@ class _ImportTabState extends ConsumerState<ImportTab> {
     try {
       final file = await ref.read(statementFilePickerProvider)();
       if (file == null) return;
-      String text;
+      String? text;
       try {
         text = StatementTextExtractor.fromBytes(
           file.bytes,
@@ -602,13 +605,22 @@ class _ImportTabState extends ConsumerState<ImportTab> {
         );
       } on Object catch (e) {
         if (!_isPasswordError(e) || !mounted) rethrow;
-        final pw = await _askPassword();
-        if (pw == null || pw.isEmpty) return;
-        text = StatementTextExtractor.fromBytes(
-          file.bytes,
-          extension: file.extension,
-          password: pw,
-        );
+        var wrong = false;
+        while (text == null && mounted) {
+          final pw = await _askPassword(wrongPassword: wrong);
+          if (pw == null || pw.isEmpty) return;
+          try {
+            text = StatementTextExtractor.fromBytes(
+              file.bytes,
+              extension: file.extension,
+              password: pw,
+            );
+          } on Object catch (pwErr) {
+            if (!_isPasswordError(pwErr)) rethrow;
+            wrong = true;
+          }
+        }
+        if (text == null) return;
       }
       final statement = ref.read(parserRegistryProvider).parse(text);
       if (!mounted) return;

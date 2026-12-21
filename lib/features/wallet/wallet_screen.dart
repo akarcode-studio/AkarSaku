@@ -277,42 +277,45 @@ class _WalletScreenState extends State<WalletScreen> {
                             ],
                           ),
                         )
-                      : AnimatedContainer(
-                          duration: _animDuration,
-                          curve: _iosCurve,
+                      : SizedBox(
                           height: stackHeight,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              // Detail Panel di bawah kartu yang sedang terbuka
-                              AnimatedPositioned(
-                                duration: _animDuration,
-                                curve: _iosCurve,
-                                top: isExpanded
-                                    ? cardHeight + 14
-                                    : cardHeight + 60,
+                              // Detail Panel di bawah kartu yang sedang terbuka (GPU slide + fade)
+                              Positioned(
+                                top: cardHeight + 14,
                                 left: 0,
                                 right: 0,
-                                child: AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 280),
-                                  opacity: isExpanded ? 1.0 : 0.0,
-                                  child: IgnorePointer(
-                                    ignoring: !isExpanded,
-                                    child: selectedWallet != null
-                                        ? _ExpandedWalletDetail(
-                                            wallet: selectedWallet,
-                                            state: state,
-                                            palette: p,
-                                            onDeleted: () => setState(
-                                              () => _selectedCardId = null,
-                                            ),
-                                          )
-                                        : const SizedBox.shrink(),
+                                child: AnimatedSlide(
+                                  duration: _animDuration,
+                                  curve: _iosCurve,
+                                  offset: isExpanded
+                                      ? Offset.zero
+                                      : const Offset(0, 0.08),
+                                  child: AnimatedOpacity(
+                                    duration: const Duration(milliseconds: 240),
+                                    opacity: isExpanded ? 1.0 : 0.0,
+                                    child: IgnorePointer(
+                                      ignoring: !isExpanded,
+                                      child: RepaintBoundary(
+                                        child: selectedWallet != null
+                                            ? _ExpandedWalletDetail(
+                                                wallet: selectedWallet,
+                                                state: state,
+                                                palette: p,
+                                                onDeleted: () => setState(
+                                                  () => _selectedCardId = null,
+                                                ),
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
 
-                              // 5 Kartu Visual Persisten di DOM
+                              // Kartu Visual Persisten — 100% GPU-composited Transform + RepaintBoundary
                               ...List.generate(wallets.length, (index) {
                                 final wallet = wallets[index];
                                 final isThisSelected =
@@ -320,7 +323,6 @@ class _WalletScreenState extends State<WalletScreen> {
 
                                 double topOffset;
                                 double scale;
-                                double opacity = 1.0;
 
                                 if (!isExpanded) {
                                   topOffset = index * collapsedOverlap;
@@ -336,49 +338,61 @@ class _WalletScreenState extends State<WalletScreen> {
                                       .indexWhere((w) => w.id == wallet.id);
                                   topOffset = 468.0 + (otherIndex * 14.0);
                                   scale = 0.94 - (otherIndex * 0.015);
-                                  opacity = 0.92;
                                 }
 
-                                return AnimatedPositioned(
+                                return Positioned(
                                   key: ValueKey(wallet.id),
-                                  duration: _animDuration,
-                                  curve: _iosCurve,
-                                  top: topOffset,
+                                  top: 0,
                                   left: 0,
                                   right: 0,
-                                  child: AnimatedScale(
+                                  child: TweenAnimationBuilder<Offset>(
+                                    tween: Tween<Offset>(
+                                      end: Offset(topOffset, scale),
+                                    ),
                                     duration: _animDuration,
                                     curve: _iosCurve,
-                                    scale: scale,
-                                    alignment: Alignment.topCenter,
-                                    child: AnimatedOpacity(
-                                      duration: const Duration(
-                                        milliseconds: 260,
-                                      ),
-                                      opacity: opacity,
-                                      child: ListenableBuilder(
-                                        listenable: _scroll,
-                                        builder: (context, child) =>
-                                            Transform.translate(
-                                              offset: Offset(
-                                                0,
-                                                isExpanded
-                                                    ? 0
-                                                    : index * _stretch,
-                                              ),
-                                              child: child,
-                                            ),
-                                        child: _Pressable(
-                                          onTap: () {
-                                            HapticFeedback.mediumImpact();
-                                            setState(() {
-                                              if (isThisSelected) {
-                                                _selectedCardId = null;
-                                              } else {
-                                                _selectedCardId = wallet.id;
-                                              }
-                                            });
-                                          },
+                                    builder: (context, anim, child) =>
+                                        Transform.translate(
+                                          offset: Offset(0, anim.dx),
+                                          child: Transform.scale(
+                                            scale: anim.dy,
+                                            alignment: Alignment.topCenter,
+                                            child: child,
+                                          ),
+                                        ),
+                                    child: ListenableBuilder(
+                                      listenable: _scroll,
+                                      builder: (context, child) {
+                                        final dy = isExpanded
+                                            ? 0.0
+                                            : index * _stretch;
+                                        return dy == 0.0
+                                            ? child!
+                                            : Transform.translate(
+                                                offset: Offset(0, dy),
+                                                child: child,
+                                              );
+                                      },
+                                      child: _Pressable(
+                                        onTap: () {
+                                          HapticFeedback.mediumImpact();
+                                          final opening = !isThisSelected;
+                                          setState(() {
+                                            _selectedCardId = opening
+                                                ? wallet.id
+                                                : null;
+                                          });
+                                          if (opening &&
+                                              _scroll.hasClients &&
+                                              _scroll.offset > 0) {
+                                            _scroll.animateTo(
+                                              0,
+                                              duration: _animDuration,
+                                              curve: _iosCurve,
+                                            );
+                                          }
+                                        },
+                                        child: RepaintBoundary(
                                           child: _VisualWalletCard(
                                             wallet: wallet,
                                             masked: state.privacyMode,
@@ -458,10 +472,8 @@ class _VisualWalletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage =
-        wallet.cardImagePath != null &&
-        wallet.cardImagePath!.isNotEmpty &&
-        File(wallet.cardImagePath!).existsSync();
+    final imagePath = wallet.cardImagePath;
+    final hasImage = imagePath != null && imagePath.isNotEmpty;
     String money(int v) => showUsd
         ? AkarFormat.usd(v, masked: masked)
         : AkarFormat.rupiah(v, masked: masked);
@@ -481,9 +493,9 @@ class _VisualWalletCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.28),
-            blurRadius: 18,
-            offset: const Offset(0, -4),
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 14,
+            offset: const Offset(0, -3),
           ),
         ],
       ),
@@ -493,7 +505,14 @@ class _VisualWalletCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (hasImage)
-              Image.file(File(wallet.cardImagePath!), fit: BoxFit.cover),
+              Image.file(
+                File(imagePath),
+                fit: BoxFit.cover,
+                cacheWidth: 900,
+                errorBuilder: (_, _, _) => CustomPaint(
+                  painter: CardPatternPainter(wallet.cardBackground),
+                ),
+              ),
             if (hasImage)
               Container(
                 decoration: BoxDecoration(
