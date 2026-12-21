@@ -187,6 +187,7 @@ class Account {
       (r'SUPER\s*BANK', 'SUPERBANK'),
       (r'JAGO', 'JAGO'),
       (r'JENIUS', 'JENIUS'),
+      (r'HONEST', 'HONEST'),
       (r'\bBLU\b|BCA\s+DIGITAL', 'BLU'),
       (r'BANK\s+RAYA', 'RAYA'),
       (r'\bNEO\b|NEOBANK', 'NEO'),

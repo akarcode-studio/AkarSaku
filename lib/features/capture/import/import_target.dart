@@ -34,11 +34,15 @@ abstract final class ImportTargetResolver {
   /// - Cek `accountNumber` dulu, lalu `maskedNumber`.
   /// - Bila rekening bank tsb belum punya nomor rekening sama sekali dan hanya 1, pakai itu.
   /// - Bila semua rekening bank tsb punya nomor rekening BERBEDA → return null (buat baru otomatis).
+  static AccountType _accountType(BankCode b) =>
+      b.isCreditCard ? AccountType.creditCard : AccountType.bank;
+
   static Account? match(List<Account> accounts, ParsedStatement s) {
     final code = bankCodeOf(s.bank);
+    final type = _accountType(s.bank);
     final sameBank = [
       for (final a in accounts)
-        if (a.type == AccountType.bank &&
+        if (a.type == type &&
             ((a.bankCode?.toUpperCase() ?? Account.inferBankCode(a.name)) ==
                 code))
           a,
@@ -74,7 +78,7 @@ abstract final class ImportTargetResolver {
     return Account(
       id: id,
       name: s.bank.label,
-      type: AccountType.bank,
+      type: _accountType(s.bank),
       balance: rupiah,
       bankCode: bankCodeOf(s.bank),
       accountNumber: last4,

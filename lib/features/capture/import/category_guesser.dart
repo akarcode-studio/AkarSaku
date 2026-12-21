@@ -550,6 +550,10 @@ abstract final class CategoryGuesser {
         'kado',
         'hadiah',
         'angpao',
+        'buymeacoffee',
+        'trakteer',
+        'saweria',
+        'patreon',
       ],
     ),
     (
