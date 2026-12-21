@@ -25,19 +25,27 @@ class AkarFormat {
     int amount, {
     bool masked = false,
     bool showSign = false,
+    bool isEnglish = false,
   }) {
     if (masked) return 'Rp ••••';
     final isNeg = amount < 0;
     final absVal = amount.abs();
     final sign = isNeg ? '-' : (showSign && amount > 0 ? '+' : '');
     if (absVal >= 1000000000) {
-      return '${sign}Rp ${(absVal / 1000000000).toStringAsFixed(2).replaceAll('.', ',')} M';
+      final num = (absVal / 1000000000).toStringAsFixed(2);
+      return isEnglish
+          ? '${sign}Rp ${num}B'
+          : '${sign}Rp ${num.replaceAll('.', ',')} M';
     }
     if (absVal >= 1000000) {
-      return '${sign}Rp ${(absVal / 1000000).toStringAsFixed(1).replaceAll('.', ',')} jt';
+      final num = (absVal / 1000000).toStringAsFixed(1);
+      return isEnglish
+          ? '${sign}Rp ${num}M'
+          : '${sign}Rp ${num.replaceAll('.', ',')} jt';
     }
     if (absVal >= 1000) {
-      return '${sign}Rp ${(absVal / 1000).toStringAsFixed(0)} rb';
+      final num = (absVal / 1000).toStringAsFixed(0);
+      return isEnglish ? '${sign}Rp ${num}K' : '${sign}Rp $num rb';
     }
     return rupiah(amount, showSign: showSign);
   }

@@ -25,8 +25,8 @@ class WalletScreen extends StatefulWidget {
 
 class _WalletScreenState extends State<WalletScreen> {
   String? _selectedCardId;
-  static const Curve _iosCurve = Cubic(0.32, 0.72, 0, 1);
-  static const Duration _animDuration = Duration(milliseconds: 440);
+  static const Curve _iosCurve = Curves.easeOutCubic;
+  static const Duration _animDuration = Duration(milliseconds: 340);
   final ScrollController _scroll = ScrollController();
 
   @override
@@ -217,13 +217,13 @@ class _WalletScreenState extends State<WalletScreen> {
                     : ((box.maxHeight - 118 - cardHeight - 24) /
                               (wallets.length - 1))
                           .clamp(64.0, 110.0);
+                final double collapsedHeight =
+                    cardHeight + (wallets.length - 1) * collapsedOverlap + 24;
                 final double stackHeight = wallets.isEmpty
                     ? 120.0
                     : (isExpanded
-                          ? 560.0
-                          : cardHeight +
-                                (wallets.length - 1) * collapsedOverlap +
-                                24);
+                          ? (collapsedHeight > 560.0 ? collapsedHeight : 560.0)
+                          : collapsedHeight);
                 return SingleChildScrollView(
                   controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(

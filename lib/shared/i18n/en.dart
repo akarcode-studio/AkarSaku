@@ -638,6 +638,21 @@ const enStrings = <String, String>{
       '14 BCA transactions imported & verified!',
   'Mode Gelap (Obsidian)': 'Dark Mode (Obsidian)',
   'Matikan untuk Alabaster Light': 'Turn off for Alabaster Light',
+  'Foto Struk': 'Receipt Photo',
+  'Input Manual': 'Manual Entry',
+  'Foto struk belanja untuk dicatat': 'Take a receipt photo to log',
+  'Foto struk terpilih. Fitur ekstraksi otomatis segera hadir.':
+      'Receipt photo selected. Auto-extraction coming soon.',
+  'Ingatkan untuk catat pengeluaran setiap malam':
+      'Remind to log expenses every evening',
+  'Notifikasi uji dikirim!': 'Test notification sent!',
+  'Pengingat Harian 20:00': 'Daily Reminder 20:00',
+  'Tes Notifikasi Sekarang': 'Send Test Notification',
+  'Tipe Penghasilan': 'Income Type',
+  'Saldo akun ini tidak dihitung dalam uang jajan harian':
+      'This account balance is excluded from daily safe-to-spend',
+  'Tagihan · limit belum diisi': 'Statement · limit not set',
+  'Investasi': 'Investment',
   'Lihat apa yang baru di v1.6.0': 'See what is new in v1.6.0',
   'Lihat apa yang baru di v1.8.0': 'See what is new in v1.8.0',
   'Edit Tagihan langsung di halaman Komitmen & tombol Reset khusus owner.':
@@ -1012,5 +1027,17 @@ final enPatterns = <(RegExp, String)>[
   (
     RegExp(r'^Saldo (.+) berhasil dicocokkan 100%$'),
     r'$1 balance reconciled 100%',
+  ),
+  (
+    RegExp(r'^(\d+) budget telah melewati batas bulan ini$'),
+    r'$1 budgets exceeded limit this month',
+  ),
+  (
+    RegExp(r'^(\d+) tagihan jatuh tempo dalam 7 hari — tap untuk lihat$'),
+    r'$1 bills due within 7 days — tap to view',
+  ),
+  (
+    RegExp(r'^Sisa limit · tagihan (.+) dari (.+)$'),
+    r'Available limit · spent $1 of $2',
   ),
 ];
