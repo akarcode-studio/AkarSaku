@@ -27,6 +27,18 @@ class _WalletScreenState extends State<WalletScreen> {
   String? _selectedCardId;
   static const Curve _iosCurve = Cubic(0.32, 0.72, 0, 1);
   static const Duration _animDuration = Duration(milliseconds: 440);
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // Tarikan ke bawah di puncak (overscroll) merenggangkan tumpukan kartu.
+  double get _stretch => _scroll.hasClients && _scroll.offset < 0
+      ? (-_scroll.offset * 0.15).clamp(0.0, 24.0)
+      : 0.0;
 
   @override
   Widget build(BuildContext context) {
@@ -40,12 +52,6 @@ class _WalletScreenState extends State<WalletScreen> {
 
     // Hitung tinggi area tumpukan agar responsif
     const double cardHeight = 192.0;
-    const double collapsedOverlap = 64.0;
-    final double stackHeight = wallets.isEmpty
-        ? 120.0
-        : (isExpanded
-              ? 560.0
-              : cardHeight + (wallets.length - 1) * collapsedOverlap + 24);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -203,156 +209,235 @@ class _WalletScreenState extends State<WalletScreen> {
 
           // Hanya tumpukan kartu yang di-scroll; header di atas tetap.
           Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 118),
-              child: wallets.isEmpty
-                  ? BentoCard(
-                      palette: p,
-                      padding: const EdgeInsets.all(22),
-                      child: Column(
-                        children: [
-                          Icon(AkarIcons.wallet, size: 40, color: p.accent),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Belum ada rekening atau kartu',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: p.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Tambahkan rekening bank, e-wallet, kartu kredit, atau dompet tunai dengan desain & foto latar pilihanmu.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: p.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: p.accent,
-                              foregroundColor: p.onAccent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // Jarak antar kartu menyesuaikan ruang: kartu sedikit = lebih lega.
+                final double collapsedOverlap = wallets.length < 2
+                    ? 64.0
+                    : ((box.maxHeight - 118 - cardHeight - 24) /
+                              (wallets.length - 1))
+                          .clamp(64.0, 110.0);
+                final double stackHeight = wallets.isEmpty
+                    ? 120.0
+                    : (isExpanded
+                          ? 560.0
+                          : cardHeight +
+                                (wallets.length - 1) * collapsedOverlap +
+                                24);
+                return SingleChildScrollView(
+                  controller: _scroll,
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.only(bottom: 118),
+                  child: wallets.isEmpty
+                      ? BentoCard(
+                          palette: p,
+                          padding: const EdgeInsets.all(22),
+                          child: Column(
+                            children: [
+                              Icon(AkarIcons.wallet, size: 40, color: p.accent),
+                              const SizedBox(height: 10),
+                              Text(
+                                'Belum ada rekening atau kartu',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.textPrimary,
+                                ),
                               ),
-                            ),
-                            onPressed: () =>
-                                WalletEditorSheet.show(context, state: state),
-                            icon: const Icon(AkarIcons.add, size: 18),
-                            label: const Text(
-                              'Tambah Rekening / Kartu',
-                              style: TextStyle(fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : AnimatedContainer(
-                      duration: _animDuration,
-                      curve: _iosCurve,
-                      height: stackHeight,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // Detail Panel di bawah kartu yang sedang terbuka
-                          AnimatedPositioned(
-                            duration: _animDuration,
-                            curve: _iosCurve,
-                            top: isExpanded ? cardHeight + 14 : cardHeight + 60,
-                            left: 0,
-                            right: 0,
-                            child: AnimatedOpacity(
-                              duration: const Duration(milliseconds: 280),
-                              opacity: isExpanded ? 1.0 : 0.0,
-                              child: IgnorePointer(
-                                ignoring: !isExpanded,
-                                child: selectedWallet != null
-                                    ? _ExpandedWalletDetail(
-                                        wallet: selectedWallet,
-                                        state: state,
-                                        palette: p,
-                                        onDeleted: () => setState(
-                                          () => _selectedCardId = null,
-                                        ),
-                                      )
-                                    : const SizedBox.shrink(),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Tambahkan rekening bank, e-wallet, kartu kredit, atau dompet tunai dengan desain & foto latar pilihanmu.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: p.textSecondary,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 16),
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: p.accent,
+                                  foregroundColor: p.onAccent,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                onPressed: () => WalletEditorSheet.show(
+                                  context,
+                                  state: state,
+                                ),
+                                icon: const Icon(AkarIcons.add, size: 18),
+                                label: const Text(
+                                  'Tambah Rekening / Kartu',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ],
                           ),
-
-                          // 5 Kartu Visual Persisten di DOM
-                          ...List.generate(wallets.length, (index) {
-                            final wallet = wallets[index];
-                            final isThisSelected = wallet.id == _selectedCardId;
-
-                            double topOffset;
-                            double scale;
-                            double opacity = 1.0;
-
-                            if (!isExpanded) {
-                              topOffset = index * collapsedOverlap;
-                              scale = 1.0;
-                            } else if (isThisSelected) {
-                              topOffset = 0.0;
-                              scale = 1.0;
-                            } else {
-                              // Kartu lain merapat rapi jadi tumpukan mini di bawah
-                              final otherIndex = wallets
-                                  .where((w) => w.id != _selectedCardId)
-                                  .toList()
-                                  .indexWhere((w) => w.id == wallet.id);
-                              topOffset = 468.0 + (otherIndex * 14.0);
-                              scale = 0.94 - (otherIndex * 0.015);
-                              opacity = 0.92;
-                            }
-
-                            return AnimatedPositioned(
-                              key: ValueKey(wallet.id),
-                              duration: _animDuration,
-                              curve: _iosCurve,
-                              top: topOffset,
-                              left: 0,
-                              right: 0,
-                              child: AnimatedScale(
+                        )
+                      : AnimatedContainer(
+                          duration: _animDuration,
+                          curve: _iosCurve,
+                          height: stackHeight,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              // Detail Panel di bawah kartu yang sedang terbuka
+                              AnimatedPositioned(
                                 duration: _animDuration,
                                 curve: _iosCurve,
-                                scale: scale,
-                                alignment: Alignment.topCenter,
+                                top: isExpanded
+                                    ? cardHeight + 14
+                                    : cardHeight + 60,
+                                left: 0,
+                                right: 0,
                                 child: AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 260),
-                                  opacity: opacity,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.mediumImpact();
-                                      setState(() {
-                                        if (isThisSelected) {
-                                          _selectedCardId = null;
-                                        } else {
-                                          _selectedCardId = wallet.id;
-                                        }
-                                      });
-                                    },
-                                    child: _VisualWalletCard(
-                                      wallet: wallet,
-                                      masked: state.privacyMode,
-                                      showUsd: state.showUsd,
-                                      height: cardHeight,
-                                    ),
+                                  duration: const Duration(milliseconds: 280),
+                                  opacity: isExpanded ? 1.0 : 0.0,
+                                  child: IgnorePointer(
+                                    ignoring: !isExpanded,
+                                    child: selectedWallet != null
+                                        ? _ExpandedWalletDetail(
+                                            wallet: selectedWallet,
+                                            state: state,
+                                            palette: p,
+                                            onDeleted: () => setState(
+                                              () => _selectedCardId = null,
+                                            ),
+                                          )
+                                        : const SizedBox.shrink(),
                                   ),
                                 ),
                               ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
+
+                              // 5 Kartu Visual Persisten di DOM
+                              ...List.generate(wallets.length, (index) {
+                                final wallet = wallets[index];
+                                final isThisSelected =
+                                    wallet.id == _selectedCardId;
+
+                                double topOffset;
+                                double scale;
+                                double opacity = 1.0;
+
+                                if (!isExpanded) {
+                                  topOffset = index * collapsedOverlap;
+                                  scale = 1.0;
+                                } else if (isThisSelected) {
+                                  topOffset = 0.0;
+                                  scale = 1.0;
+                                } else {
+                                  // Kartu lain merapat rapi jadi tumpukan mini di bawah
+                                  final otherIndex = wallets
+                                      .where((w) => w.id != _selectedCardId)
+                                      .toList()
+                                      .indexWhere((w) => w.id == wallet.id);
+                                  topOffset = 468.0 + (otherIndex * 14.0);
+                                  scale = 0.94 - (otherIndex * 0.015);
+                                  opacity = 0.92;
+                                }
+
+                                return AnimatedPositioned(
+                                  key: ValueKey(wallet.id),
+                                  duration: _animDuration,
+                                  curve: _iosCurve,
+                                  top: topOffset,
+                                  left: 0,
+                                  right: 0,
+                                  child: AnimatedScale(
+                                    duration: _animDuration,
+                                    curve: _iosCurve,
+                                    scale: scale,
+                                    alignment: Alignment.topCenter,
+                                    child: AnimatedOpacity(
+                                      duration: const Duration(
+                                        milliseconds: 260,
+                                      ),
+                                      opacity: opacity,
+                                      child: ListenableBuilder(
+                                        listenable: _scroll,
+                                        builder: (context, child) =>
+                                            Transform.translate(
+                                              offset: Offset(
+                                                0,
+                                                isExpanded
+                                                    ? 0
+                                                    : index * _stretch,
+                                              ),
+                                              child: child,
+                                            ),
+                                        child: _Pressable(
+                                          onTap: () {
+                                            HapticFeedback.mediumImpact();
+                                            setState(() {
+                                              if (isThisSelected) {
+                                                _selectedCardId = null;
+                                              } else {
+                                                _selectedCardId = wallet.id;
+                                              }
+                                            });
+                                          },
+                                          child: _VisualWalletCard(
+                                            wallet: wallet,
+                                            masked: state.privacyMode,
+                                            showUsd: state.showUsd,
+                                            height: cardHeight,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                );
+              },
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Umpan balik sentuh: kartu sedikit mengecil & terangkat saat ditekan.
+class _Pressable extends StatefulWidget {
+  final VoidCallback onTap;
+  final Widget child;
+  const _Pressable({required this.onTap, required this.child});
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => _set(true),
+      onTapUp: (_) => _set(false),
+      onTapCancel: () => _set(false),
+      onTap: widget.onTap,
+      child: AnimatedSlide(
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        offset: _down ? const Offset(0, -0.015) : Offset.zero,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          scale: _down ? 0.97 : 1.0,
+          child: widget.child,
+        ),
       ),
     );
   }

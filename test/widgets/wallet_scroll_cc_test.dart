@@ -61,4 +61,32 @@ void main() {
     expect(find.textContaining('Sisa limit'), findsOneWidget);
     expect(find.textContaining('18.500.633'), findsOneWidget);
   });
+
+  testWidgets('kartu sedikit lebih renggang; tap tetap membuka', (t) async {
+    AppTheme.useGoogleFonts = false;
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+
+    final state = AkarSakuUiState();
+    state.wallets.addAll([_w('0'), _w('1'), _w('2')]);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: WalletScreen(state: state)),
+      ),
+    );
+
+    final gap =
+        t.getTopLeft(find.text('Kartu 1')).dy -
+        t.getTopLeft(find.text('Kartu 0')).dy;
+    expect(gap, greaterThan(64));
+
+    await t.tap(find.text('Kartu 2'));
+    await t.pumpAndSettle();
+    expect(
+      t.getTopLeft(find.text('Kartu 2')).dy,
+      lessThan(t.getTopLeft(find.text('Kartu 0')).dy),
+    );
+    expect(t.takeException(), isNull);
+  });
 }
