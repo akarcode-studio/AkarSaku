@@ -96,6 +96,8 @@ class ParsedStatement {
     this.accountNumberMasked,
     this.periodStart,
     this.periodEnd,
+    this.creditLimitCents,
+    this.dueDate,
   });
 
   final BankCode bank;
@@ -105,6 +107,12 @@ class ParsedStatement {
   final String? accountNumberMasked;
   final DateTime? periodStart;
   final DateTime? periodEnd;
+
+  /// Limit kredit (tagihan kartu kredit saja).
+  final int? creditLimitCents;
+
+  /// Tanggal jatuh tempo pembayaran (tagihan kartu kredit saja).
+  final DateTime? dueDate;
 
   /// Daftar kantong unik (multi-pocket).
   Set<String> get pockets =>

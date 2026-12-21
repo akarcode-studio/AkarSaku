@@ -256,6 +256,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
           required String cardTheme,
           required String cardBackground,
           String? cardImagePath,
+          int? creditLimit,
         }) {
           final n = ref.read(financeProvider.notifier);
           final wp = (cardImagePath != null && cardImagePath.isNotEmpty)
@@ -274,6 +275,13 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
               cardTheme: cardTheme,
               cardWallpaper: wp,
               bankCode: Account.inferBankCode(name),
+              ccMeta: type == 'cc'
+                  ? CreditCardMeta(
+                      billingDate: 20,
+                      dueDate: 5,
+                      creditLimit: creditLimit ?? 0,
+                    )
+                  : null,
             ),
           );
         };
@@ -291,6 +299,7 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
           required String cardBackground,
           String? cardImagePath,
           bool clearImage = false,
+          int? creditLimit,
         }) {
           final fs = ref.read(financeProvider);
           final found = fs.accounts.where((a) => a.id == id);
@@ -320,7 +329,14 @@ class _AkarSakuAppState extends ConsumerState<AkarSakuApp> {
                   completenessPct: old.completenessPct,
                   lastReconciledAt: old.lastReconciledAt,
                   lastStatementEndDate: old.lastStatementEndDate,
-                  ccMeta: old.ccMeta,
+                  ccMeta: type != 'cc'
+                      ? old.ccMeta
+                      : (old.ccMeta ??
+                                const CreditCardMeta(
+                                  billingDate: 20,
+                                  dueDate: 5,
+                                ))
+                            .copyWith(creditLimit: creditLimit),
                   bankCode: Account.inferBankCode(name) ?? old.bankCode,
                 ),
               );

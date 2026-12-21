@@ -55,6 +55,26 @@ void main() {
       );
     });
 
+    test('limit kredit & jatuh tempo dari tagihan', () {
+      expect(s.creditLimitCents, 1000000000);
+      expect(s.dueDate, DateTime(2026, 8, 26));
+    });
+
+    test('rekening Honest lama bertipe Bank → jadi Kartu Kredit + limit', () {
+      const legacy = Account(
+        id: 'h1',
+        name: 'Honest',
+        type: AccountType.bank,
+        balance: 0,
+      );
+      expect(ImportTargetResolver.match([legacy], s)?.id, 'h1');
+      final u = ImportTargetResolver.withStatementInfo(legacy, s);
+      expect(u.type, AccountType.creditCard);
+      expect(u.ccMeta!.creditLimit, 10000000);
+      expect(u.ccMeta!.billingDate, 10);
+      expect(u.ccMeta!.dueDate, 26);
+    });
+
     test('impor ke rekening kartu kredit, bukan rekening bank', () {
       const card = Account(
         id: 'cc1',

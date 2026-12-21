@@ -36,6 +36,16 @@ class WalletCardModel {
   final int? dueDaysLeft;
   final List<WalletCardModel>? pocketCards;
 
+  /// Limit kartu kredit (Rupiah); null bila bukan kartu kredit / belum diisi.
+  final int? creditLimit;
+
+  /// Kartu kredit: tagihan berjalan (saldo disimpan negatif = utang).
+  int get outstanding => balance < 0 ? -balance : 0;
+
+  /// Kartu kredit: sisa limit yang masih bisa dipakai.
+  int? get availableLimit =>
+      creditLimit == null ? null : creditLimit! + balance;
+
   const WalletCardModel({
     required this.id,
     required this.name,
@@ -58,6 +68,7 @@ class WalletCardModel {
     this.rewardCapMax,
     this.dueDaysLeft,
     this.pocketCards,
+    this.creditLimit,
   });
 }
 
@@ -278,6 +289,7 @@ class AkarSakuUiState extends ChangeNotifier {
     required String cardTheme,
     required String cardBackground,
     String? cardImagePath,
+    int? creditLimit,
   })?
   onAddWallet;
   void Function({
@@ -292,6 +304,7 @@ class AkarSakuUiState extends ChangeNotifier {
     required String cardBackground,
     String? cardImagePath,
     bool clearImage,
+    int? creditLimit,
   })?
   onUpdateWallet;
   void Function(String walletId)? onDeleteWallet;
@@ -535,6 +548,9 @@ class AkarSakuUiState extends ChangeNotifier {
       rewardCapUsed: a.ccMeta?.rewardEarnedThisMonth,
       rewardCapMax: a.ccMeta?.rewardCapMonthly,
       dueDaysLeft: a.ccMeta?.dueDate,
+      creditLimit: isCc && (a.ccMeta?.creditLimit ?? 0) > 0
+          ? a.ccMeta!.creditLimit
+          : null,
     );
   }
 
