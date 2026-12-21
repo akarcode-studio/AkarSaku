@@ -11,6 +11,10 @@ abstract final class BankDetector {
     (BankCode.bri, _re(r'e-StatementBRImo|STATEMENT OF FINANCIAL TRANSACTION')),
     (BankCode.bca, _re(r'BCA berhak setiap saat|REKENING TAHAPAN')),
     (
+      BankCode.honest,
+      _re(r'Honest Card|PT Honest Financial Technologies|akun Honest'),
+    ),
+    (
       BankCode.seabank,
       _re(r'NO\.?\s*REKENING\s+SEABANK|cs@seabank\.co\.id|aplikasi\s+SeaBank'),
     ),

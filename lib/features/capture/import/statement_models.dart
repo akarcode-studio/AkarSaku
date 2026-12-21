@@ -35,12 +35,16 @@ enum BankCode {
   lineBank('Hana / LINE Bank'),
   krom('Krom'),
   raya('Bank Raya'),
+  honest('Honest', isCreditCard: true),
 
   /// Bank tidak dikenali — dibaca dengan parser generik.
   other('Bank Lain');
 
-  const BankCode(this.label);
+  const BankCode(this.label, {this.isCreditCard = false});
   final String label;
+
+  /// Penerbit kartu kredit saja → impor ke rekening Kartu Kredit.
+  final bool isCreditCard;
 }
 
 /// Satu baris mutasi hasil parse.
