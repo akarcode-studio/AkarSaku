@@ -104,6 +104,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
   late final TextEditingController _accountNumberCtrl;
   late final TextEditingController _last4Ctrl;
   late final TextEditingController _expiryCtrl;
+  late final TextEditingController _limitCtrl;
 
   late String _type;
   late String _cardTheme;
@@ -139,8 +140,13 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
     super.initState();
     final e = widget.existing;
     _nameCtrl = TextEditingController(text: e?.name ?? widget.presetName ?? '');
+    // Kartu kredit: isian = tagihan (positif); disimpan negatif (utang).
+    final isCc = e?.type == 'cc';
     _balanceCtrl = TextEditingController(
-      text: formatRupiahInput(e?.balance ?? 0),
+      text: formatRupiahInput(isCc ? -(e?.balance ?? 0) : (e?.balance ?? 0)),
+    );
+    _limitCtrl = TextEditingController(
+      text: e?.creditLimit == null ? '' : formatRupiahInput(e!.creditLimit!),
     );
     _accountNumberCtrl = TextEditingController(text: e?.accountNumber ?? '');
     _last4Ctrl = TextEditingController(text: e?.rawLast4 ?? '');
@@ -158,6 +164,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
     _accountNumberCtrl.dispose();
     _last4Ctrl.dispose();
     _expiryCtrl.dispose();
+    _limitCtrl.dispose();
     super.dispose();
   }
 
@@ -197,7 +204,11 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
       );
       return;
     }
-    final balance = parseRupiahInput(_balanceCtrl.text, allowNegative: true);
+    final input = parseRupiahInput(_balanceCtrl.text, allowNegative: true);
+    final isCc = _type == 'cc';
+    final balance = isCc ? -input.abs() : input;
+    final limit = parseRupiahInput(_limitCtrl.text);
+    final creditLimit = isCc && limit > 0 ? limit : null;
     final accountNumber = _accountNumberCtrl.text.replaceAll(
       RegExp(r'[^0-9]'),
       '',
@@ -227,6 +238,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
         cardTheme: _cardTheme,
         cardBackground: _cardBackground,
         cardImagePath: _imagePath,
+        creditLimit: creditLimit,
       );
     } else {
       widget.state.onUpdateWallet?.call(
@@ -241,6 +253,7 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
         cardBackground: _cardBackground,
         cardImagePath: _clearImage ? null : _imagePath,
         clearImage: _clearImage,
+        creditLimit: creditLimit,
       );
     }
     Navigator.of(context).pop();
@@ -454,7 +467,11 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
                 fontWeight: FontWeight.w700,
               ),
               decoration: InputDecoration(
-                labelText: context.str('Saldo Saat Ini (Rp)'),
+                labelText: context.str(
+                  _type == 'cc'
+                      ? 'Tagihan Saat Ini (Rp)'
+                      : 'Saldo Saat Ini (Rp)',
+                ),
                 prefixText: 'Rp ',
                 filled: true,
                 fillColor: p.cardElevated,
@@ -465,6 +482,32 @@ class _WalletEditorSheetState extends State<WalletEditorSheet> {
               ),
             ),
             const SizedBox(height: 12),
+            if (_type == 'cc') ...[
+              TextField(
+                key: const Key('wallet-credit-limit'),
+                controller: _limitCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: const [RupiahInputFormatter()],
+                style: AkarFormat.tabularStyle.copyWith(
+                  color: p.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+                decoration: InputDecoration(
+                  labelText: context.str('Limit Kredit (Rp)'),
+                  helperText: context.str(
+                    'Kartu menampilkan sisa limit = limit − tagihan',
+                  ),
+                  prefixText: 'Rp ',
+                  filled: true,
+                  fillColor: p.cardElevated,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
 
             // NO. REKENING / POCKET ID (untuk auto-match e-statement PDF)
             TextField(

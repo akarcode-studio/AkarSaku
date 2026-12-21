@@ -39,14 +39,20 @@ abstract final class ImportTargetResolver {
 
   static Account? match(List<Account> accounts, ParsedStatement s) {
     final code = bankCodeOf(s.bank);
-    final type = _accountType(s.bank);
-    final sameBank = [
+    bool isBank(Account a) =>
+        (a.bankCode?.toUpperCase() ?? Account.inferBankCode(a.name)) == code;
+    var sameBank = [
       for (final a in accounts)
-        if (a.type == type &&
-            ((a.bankCode?.toUpperCase() ?? Account.inferBankCode(a.name)) ==
-                code))
-          a,
+        if (a.type == _accountType(s.bank) && isBank(a)) a,
     ];
+    // Kartu kredit yang dulu tercatat sebagai "Bank" tetap dipakai;
+    // tipenya diperbaiki oleh [withStatementInfo] saat impor disimpan.
+    if (sameBank.isEmpty && s.bank.isCreditCard) {
+      sameBank = [
+        for (final a in accounts)
+          if (a.type == AccountType.bank && isBank(a)) a,
+      ];
+    }
     if (sameBank.isEmpty) return null;
     final last4 = _last4(s.accountNumberMasked);
     if (last4 != null) {
@@ -75,14 +81,36 @@ abstract final class ImportTargetResolver {
     final last4 = _last4(s.accountNumberMasked);
     final c = s.openingBalanceCents;
     final rupiah = c >= 0 ? (c + 50) ~/ 100 : -((-c + 50) ~/ 100);
-    return Account(
-      id: id,
-      name: s.bank.label,
-      type: _accountType(s.bank),
-      balance: rupiah,
-      bankCode: bankCodeOf(s.bank),
-      accountNumber: last4,
-      maskedNumber: last4 == null ? null : '•••• $last4',
+    return withStatementInfo(
+      Account(
+        id: id,
+        name: s.bank.label,
+        type: _accountType(s.bank),
+        balance: rupiah,
+        bankCode: bankCodeOf(s.bank),
+        accountNumber: last4,
+        maskedNumber: last4 == null ? null : '•••• $last4',
+      ),
+      s,
+    );
+  }
+
+  /// Tagihan kartu kredit: jadikan rekening bertipe Kartu Kredit dan simpan
+  /// limit, tanggal cetak & jatuh tempo dari tagihan. Rekening bank tidak
+  /// berubah.
+  static Account withStatementInfo(Account a, ParsedStatement s) {
+    if (!s.bank.isCreditCard) return a;
+    final limit = s.creditLimitCents;
+    final base =
+        a.ccMeta ??
+        const CreditCardMeta(billingDate: 20, dueDate: 5); // = Tambah Akun
+    return a.copyWith(
+      type: AccountType.creditCard,
+      ccMeta: base.copyWith(
+        creditLimit: limit == null ? null : (limit + 50) ~/ 100,
+        billingDate: s.periodEnd?.day,
+        dueDate: s.dueDate?.day,
+      ),
     );
   }
 

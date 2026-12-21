@@ -226,6 +226,7 @@ class Account {
 
   Account copyWith({
     String? name,
+    AccountType? type,
     int? balance,
     int? order,
     String? accountNumber,
@@ -243,7 +244,7 @@ class Account {
   }) => Account(
     id: id,
     name: name ?? this.name,
-    type: type,
+    type: type ?? this.type,
     currency: currency,
     balance: balance ?? this.balance,
     order: order ?? this.order,

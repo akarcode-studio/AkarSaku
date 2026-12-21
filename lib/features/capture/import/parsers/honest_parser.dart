@@ -28,6 +28,11 @@ class HonestParser implements StatementParser {
   );
   static final _fx = RegExp(r'^[A-Z]{3}\s+[\d.,]+\s*x\s*[A-Z]{3}\s+[\d.,]+$');
   static final _rp = RegExp('Rp\\s?($_amount)(?![\\d.,])');
+  static final _rpOnly = RegExp('^Rp\\s?($_amount)\$');
+  // `Rp 1,499,367Rp 91,37826 Agu 2026` → total, minimum, jatuh tempo.
+  static final _due = RegExp(
+    'Rp\\s?($_amount)\\s*Rp\\s?$_amount\\s*(\\d{1,2})\\s+([A-Za-z]{3,9})\\s+(\\d{4})',
+  );
 
   /// Baris lebih tua dari ini terhadap transaksi terbaru = template.
   static const _maxCycleDays = 62;
@@ -90,7 +95,32 @@ class HonestParser implements StatementParser {
       rows: rows,
       periodStart: earliest,
       periodEnd: latest,
+      creditLimitCents: summary == null ? null : _limit(lines, summary.total),
+      dueDate: summary == null ? null : _dueDate(text, summary.total),
     );
+  }
+
+  /// "Limit Kredit" & "Sisa Limit Kredit" tercetak sebagai dua baris `Rp …`
+  /// berurutan; pasangan yang benar memenuhi limit − sisa == total tagihan.
+  static int? _limit(List<String> lines, int total) {
+    for (var i = 0; i + 1 < lines.length; i++) {
+      final a = _rpOnly.firstMatch(lines[i]);
+      final b = _rpOnly.firstMatch(lines[i + 1]);
+      if (a == null || b == null) continue;
+      final limit = ParseUtils.enCents(a.group(1)!);
+      if (limit - ParseUtils.enCents(b.group(1)!) == total) return limit;
+    }
+    return null;
+  }
+
+  static DateTime? _dueDate(String text, int total) {
+    for (final m in _due.allMatches(text)) {
+      if (ParseUtils.enCents(m.group(1)!) != total) continue;
+      final month = ParseUtils.monthFromShort(m.group(3)!);
+      if (month == null) continue;
+      return DateTime(int.parse(m.group(4)!), month, int.parse(m.group(2)!));
+    }
+    return null;
   }
 
   /// Baris ringkasan: Tagihan Sebelumnya + Pembelanjaan − Pembayaran/Kredit

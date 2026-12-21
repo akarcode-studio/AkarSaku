@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/date_helpers.dart';
 import '../../features/capture/import/category_guesser.dart';
+import '../../features/capture/import/import_target.dart';
 import '../../features/capture/import/staging.dart';
 import '../../features/capture/import/statement_fingerprint.dart';
 import '../../features/capture/notification/pending_captures.dart';
@@ -396,10 +397,13 @@ class FinanceNotifier extends Notifier<FinanceState> {
             : a.lastStatementEndDate;
         final nextBalance =
             overrideFinalBalance ?? (a.balance + c.balanceDelta);
-        updatedTargetAccount = a.copyWith(
-          balance: nextBalance,
-          completenessPct: 100,
-          lastStatementEndDate: nextEnd,
+        updatedTargetAccount = ImportTargetResolver.withStatementInfo(
+          a.copyWith(
+            balance: nextBalance,
+            completenessPct: 100,
+            lastStatementEndDate: nextEnd,
+          ),
+          session.statement,
         );
         accounts.add(updatedTargetAccount);
       } else {
